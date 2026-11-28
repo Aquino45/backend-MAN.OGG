@@ -4,7 +4,7 @@ import pytest
 from django.contrib.gis.geos import Point
 from django.urls import reverse
 
-from apps.censo.admin_geometrias import MapaEditable
+from apps.censo.admin.mapa import MapaEditable
 from apps.censo.models import Arbol, Sector
 from apps.censo.servicios import geometrias
 from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, ESTADO_REGISTRO_PUBLICADO

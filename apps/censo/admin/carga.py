@@ -8,18 +8,17 @@ cancelarlo, y solo con el permiso `cargar_planilla`. La lógica vive en
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect
-from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.decorators import method_decorator
 from django.views.decorators.http import require_POST
 from unfold.admin import ModelAdmin
 
-from apps.censo.admin_listas import chip_de_lote
+from apps.censo.admin.carga_pantallas import PantallasDeCarga
+from apps.censo.admin.listas import chip_de_lote
 from apps.censo.models import LoteCarga
 from apps.censo.servicios.carga_planilla import evaluar
 from apps.censo.servicios.lectura_planilla import leer
 from apps.censo.servicios.lote_carga import (
-    campos_a_corregir,
     cancelar_lote,
     codigo_con_varias_conservadas,
     confirmar_lote,
@@ -54,7 +53,6 @@ from config.constantes.carga import (
     PREFIJO_CONSERVAR_CARGA,
     TAMANO_MAXIMO_PLANILLA_BYTES,
     TEXTOS_CARGA_PLANILLA,
-    TIPO_CAMPO_LISTA,
 )
 from config.constantes.general import BYTES_POR_MB
 from config.constantes.panel import ETIQUETAS_COLUMNAS_ADMIN, PAGINA_ADMIN
@@ -72,7 +70,7 @@ RUTAS = (
 
 
 @admin.register(LoteCarga)
-class CargaPlanillaAdmin(ModelAdmin):
+class CargaPlanillaAdmin(PantallasDeCarga, ModelAdmin):
     """«Cargar planilla» en el índice del panel; la lista de lotes es la pantalla de subida."""
 
     list_display = ("nombre_archivo", "fecha", "chip_estado", "filas_leidas")
@@ -252,14 +250,6 @@ class CargaPlanillaAdmin(ModelAdmin):
             raise PermissionDenied
         return lote
 
-    def _url(self, nombre, lote):
-        return reverse(
-            f"admin:{self.opts.app_label}_{self.opts.model_name}_{nombre}", args=[lote.pk]
-        )
-
-    def _url_de_subida(self):
-        return reverse(f"admin:{self.opts.app_label}_{self.opts.model_name}_changelist")
-
     def _lote_cerrado(self, request):
         messages.error(request, MENSAJE_CARGA_LOTE_CERRADO)
         return redirect(self._url_de_subida())
@@ -298,49 +288,3 @@ class CargaPlanillaAdmin(ModelAdmin):
                 error = str(problema)
         messages.error(request, error)
         return None
-
-    def _pantalla_de_revision(self, request, lote, filas, activos, enviado):
-        """Las filas con problemas; con `enviado` (el POST) se conserva lo que el usuario puso."""
-        revisadas = []
-        for fila in filas:
-            campos = campos_a_corregir(fila, activos)
-            for campo in campos:
-                nombre = f"{PREFIJO_CAMPO_CARGA}{fila.pk}-{campo['campo']}"
-                if enviado is not None:
-                    campo["valor"] = enviado.get(nombre, campo["valor"])
-                campo["nombre"] = nombre
-                campo["en_planilla"] = (
-                    TEXTOS_CARGA_PLANILLA["texto_en_planilla"].format(
-                        valor=campo["valor_en_planilla"]
-                    )
-                    if campo["valor_en_planilla"]
-                    else ""
-                )
-                campo["fuera_de_la_lista"] = (
-                    campo["tipo"] == TIPO_CAMPO_LISTA
-                    and campo["valor"] != ""
-                    and campo["valor"] not in campo["opciones"]
-                )
-            revisadas.append(
-                {
-                    "fila": fila,
-                    "motivos": [motivo["porque"] for motivo in fila.motivos],
-                    "campos": campos,
-                    "nombre_conservar": f"{PREFIJO_CONSERVAR_CARGA}{fila.pk}",
-                    "conservar": enviado is not None
-                    and bool(enviado.get(f"{PREFIJO_CONSERVAR_CARGA}{fila.pk}")),
-                }
-            )
-        return self._pantalla(request, "revisar", lote=lote, revisadas=revisadas)
-
-    def _pantalla(self, request, plantilla, **contexto):
-        textos = TEXTOS_CARGA_PLANILLA
-        contexto = {
-            **self.admin_site.each_context(request),
-            "opts": self.opts,
-            "title": textos["titulo"],
-            "textos": textos,
-            "url_de_subida": self._url_de_subida(),
-            **contexto,
-        }
-        return TemplateResponse(request, f"admin/censo/carga/{plantilla}.html", contexto)
