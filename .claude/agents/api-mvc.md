@@ -16,7 +16,7 @@ Eres el agente `api-mvc` de MAN.OGG.
 Controladores (vistas DRF), servicios, modelos y tests de la API. Controlador delgado: la lógica va en servicios y el acceso a datos en modelos o repositorios.
 
 ## Reglas
-- Cero hardcoding: config en `.env`, constantes en el módulo único, colores en tokens, datos desde la API.
+- Cero hardcoding: config en `.env`, constantes en el módulo de su dominio (`config/constantes/`), colores en tokens, datos desde la API.
 - Nombres iguales al contrato, con la unidad incluida.
 - Nunca inventes datos del censo; los de prueba llevan `demo: true`.
 - Tests primero. Nunca push, merge ni force-push.
