@@ -56,6 +56,13 @@ MENSAJE_INGRESO_FALLIDO = "ingreso fallido usuario=%s ip=%s"
 MENSAJE_SALIDA = "salida usuario=%s ip=%s"
 """Una línea por evento: el usuario y la IP, nunca la contraseña ni el cuerpo del pedido."""
 
+LARGO_MAXIMO_DE_USUARIO_EN_REGISTRO = 150
+"""Lo más que se anota de un nombre de usuario en el registro (el largo máximo de un usuario de
+Django); lo que pase de ahí se corta."""
+
+CARACTER_NO_IMPRIMIBLE_EN_REGISTRO = "?"
+"""Por qué se cambia cada salto de línea o carácter de control de un nombre de usuario anotado."""
+
 VALOR_DESCONOCIDO = "desconocido"
 """Lo que se anota cuando un evento no trae usuario o IP."""
 
