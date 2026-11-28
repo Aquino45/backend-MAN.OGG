@@ -2,6 +2,8 @@
 
 Este documento es el plan de seguridad del back. Dice qué hay que cuidar, qué controles existen, qué faltaba y qué se deja para después, con su razón. Se revisa cada vez que cambia la superficie del sistema: una ruta nueva, un rol nuevo o una dependencia nueva.
 
+Fuentes: [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) y la [lista de despliegue de Django 5.2](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/).
+
 ## 1. Qué se protege
 | Qué | Por qué importa | Dónde vive |
 |---|---|---|
@@ -74,6 +76,7 @@ Un código de un solo uso (TOTP, con una aplicación de autenticación) después
 | Paginación de las listas de la API | Cambia el contrato: necesita su ticket de contrato |
 | Tope de destacados con bloqueo en la base | Dos personas a la vez pueden pasarse del tope; ya estaba anotado en `docs/ESTADO.md` |
 | Rotación periódica de la clave secreta y de la clave de la base | Depende de dónde se publique |
+| Quién puede leer el registro de accesos | El registro anota el usuario que se escribió (recortado y sin saltos de línea). Si alguien escribe su contraseña en el campo de usuario, queda ahí: el registro se trata como dato sensible y se define quién lo lee al publicar |
 | Detrás del proxy de la plataforma: `SECURE_PROXY_SSL_HEADER` y `PANEL_PROXIES_DELANTE` | Depende de dónde se publique; va con el ticket de despliegue. Sin eso, el bloqueo ve la IP del proxy y no la de la persona |
 | `'unsafe-inline'` y `'unsafe-eval'` fuera de la CSP | Hay que marcar cada script del panel con un `nonce` y comprobarlo con el panel publicado |
 | La lista de sectores del panel sin tope propio de página | `SectorAdmin` usa los 100 por defecto de Django; se ajusta con la reorganización del panel (queda como fallo esperado en `tests/core/test_rutas_protegidas.py`) |
