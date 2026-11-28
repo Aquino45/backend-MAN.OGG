@@ -7,10 +7,11 @@ Cubre la consola (`importar_planilla`) y la carga del panel (`aplicar_decisiones
 import pytest
 
 from apps.censo.models import Arbol, Especie, GrupoBrigada, ValorCatalogo
-from apps.censo.servicios.carga_planilla import aplicar_decisiones, evaluar
+from apps.censo.selectores import texto_de
+from apps.censo.servicios.carga_planilla import evaluar
+from apps.censo.servicios.decisiones_planilla import aplicar_decisiones
 from apps.censo.servicios.importar_planilla import importar_planilla
 from apps.censo.servicios.lectura_planilla import leer
-from apps.censo.servicios.resolver_campos import texto_de
 from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, ESTADO_REGISTRO_PUBLICADO
 from config.constantes.carga import DECISION_CONSERVAR
 from config.constantes.catalogos import MOTIVO_ESPECIE_NO_REGISTRADA

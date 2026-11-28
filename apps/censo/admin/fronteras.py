@@ -1,7 +1,8 @@
 """Fronteras del sector en el panel: el polígono editable en el mapa y su vista previa.
 
 Si el polígono nuevo deja árboles fuera, el formulario pide «Guardar igual»; al guardar la frontera
-se recalcula la calidad de los árboles del sector. La lógica vive en `servicios/geometrias.py`.
+se recalcula la calidad de los árboles del sector. La lógica vive en
+`servicios/fronteras_del_sector.py`.
 """
 
 from django import forms
@@ -10,7 +11,7 @@ from django.core.exceptions import ValidationError
 
 import config.constantes.geometrias as constantes_geometrias
 from apps.censo.admin.mapa import MapaEditableAdmin
-from apps.censo.servicios import geometrias
+from apps.censo.servicios import fronteras_del_sector
 
 
 class FormularioDeSector(forms.ModelForm):
@@ -23,10 +24,10 @@ class FormularioDeSector(forms.ModelForm):
         nuevo = datos.get("geom")
         if self.instance.pk is None or nuevo is None or "geom" not in self.changed_data:
             return datos
-        cuantos = geometrias.contar_arboles_fuera(self.instance.pk, nuevo)
+        cuantos = fronteras_del_sector.contar_arboles_fuera(self.instance.pk, nuevo)
         if cuantos and not self.data.get(constantes_geometrias.CAMPO_GUARDAR_IGUAL):
             self.pide_confirmar = True
-            raise ValidationError(geometrias.mensaje_vista_previa(cuantos))
+            raise ValidationError(fronteras_del_sector.mensaje_vista_previa(cuantos))
         return datos
 
 
@@ -51,7 +52,7 @@ class FronterasDelSectorAdmin(MapaEditableAdmin):
         super().save_model(request, obj, form, change)
         if not change or "geom" not in form.changed_data:
             return
-        resultado = geometrias.recalcular_calidad_del_sector(obj)
+        resultado = fronteras_del_sector.recalcular_calidad_del_sector(obj)
         if resultado.a_revision:
-            aviso = geometrias.mensaje_a_revision(resultado.a_revision)
+            aviso = fronteras_del_sector.mensaje_a_revision(resultado.a_revision)
             self.message_user(request, aviso, messages.WARNING)

@@ -1,21 +1,19 @@
-"""Lee la hoja de la brigada (.xlsx) y convierte sus valores; no toca la BD ni evalúa nada.
+"""Lee la hoja de la brigada (.xlsx); no toca la BD ni evalúa nada.
 
-Solo mira los valores guardados: no se evalúa ninguna fórmula ni macro.
+Solo mira los valores guardados: no se evalúa ninguna fórmula ni macro. La conversión de cada
+celda (texto, número, fecha, sector) vive en `conversiones_planilla`.
 """
 
-import re
 from dataclasses import dataclass, field
-from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
 from pathlib import Path
 
 from django.contrib.gis.geos import Point
-from django.db import models
 from openpyxl import load_workbook
 from openpyxl.utils.cell import range_boundaries
 
-from apps.censo.models import Arbol
+from apps.censo.servicios.conversiones_planilla import texto_de
 from apps.censo.servicios.geometrias import en_rango
 from config.constantes.carga import MENSAJE_CARGA_MUCHAS_FILAS
 from config.constantes.general import SRID_MAPA, SRID_UTM_CENSO
@@ -34,18 +32,9 @@ from config.constantes.planilla import (
     ENCABEZADOS_LONGITUD_PLANILLA,
     FILA_ENCABEZADOS_PLANILLA,
     FORMATO_COORDENADAS_NO_RECONOCIDAS,
-    FORMATOS_FECHA_PLANILLA,
     HOJA_PLANILLA,
-    PATRON_ROTULO_SECTOR_PLANILLA,
     TEXTO_CELDA_VACIA_COORDENADAS,
 )
-
-CAMPOS_DECIMALES = {
-    campo.name: campo
-    for campo in Arbol._meta.get_fields()
-    if isinstance(campo, models.DecimalField)
-}
-"""Campos decimales del modelo: de ellos salen los límites de dígitos (`max_digits`, etc.)."""
 
 ENCABEZADO_POR_CAMPO = {
     campo: encabezado
@@ -246,80 +235,3 @@ def _decimal_de(valor):
     except InvalidOperation:
         return None
     return numero if numero.is_finite() else None
-
-
-# --- conversiones ------------------------------------------------------------
-
-
-def a_json(valor):
-    """El valor leído de una celda, listo para guardarse como JSON (las fechas, en ISO)."""
-    if isinstance(valor, datetime):
-        return valor.date().isoformat()
-    if isinstance(valor, date):
-        return valor.isoformat()
-    if valor is None or isinstance(valor, (str, int, float, bool)):
-        return valor
-    return str(valor)
-
-
-def entero_sector(valor):
-    """El número de sector de la celda: un número o el rótulo «S» + número («S01», «s 1»)."""
-    texto = str(valor).strip()
-    rotulado = re.fullmatch(PATRON_ROTULO_SECTOR_PLANILLA, texto, re.IGNORECASE)
-    try:
-        return int(Decimal(rotulado.group(1) if rotulado else texto))
-    except (InvalidOperation, ValueError) as error:
-        raise ValueError(f"Sector no válido en la planilla: «{valor}».") from error
-
-
-def texto_de(valor):
-    """Texto sin espacios en los bordes; None si está vacío."""
-    if valor is None:
-        return None
-    return str(valor).strip() or None
-
-
-def numero_de(valor, campo):
-    """Devuelve (Decimal o None, texto no válido o None). Vacío es None sin aviso.
-
-    No es válido lo que no es número ni cabe en el campo decimal del modelo.
-    """
-    texto = texto_de(valor)
-    if texto is None:
-        return None, None
-    try:
-        numero = Decimal(texto.replace(",", "."))
-    except InvalidOperation:
-        return None, texto
-    if isinstance(valor, bool) or not numero.is_finite() or not cabe(numero, campo):
-        return None, texto
-    return numero, None
-
-
-def cabe(numero, campo):
-    """True si el número cabe en el DecimalField del modelo (los campos sin modelo, siempre)."""
-    campo_modelo = CAMPOS_DECIMALES.get(campo)
-    if campo_modelo is None:
-        return True
-    try:
-        redondeado = numero.quantize(Decimal(1).scaleb(-campo_modelo.decimal_places))
-    except InvalidOperation:
-        return False
-    return len(redondeado.as_tuple().digits) <= campo_modelo.max_digits
-
-
-def fecha_de(valor):
-    """Devuelve (date o None, texto no válido o None). Vacío es None sin aviso."""
-    if isinstance(valor, datetime):
-        return valor.date(), None
-    if isinstance(valor, date):
-        return valor, None
-    texto = texto_de(valor)
-    if texto is None:
-        return None, None
-    for formato in FORMATOS_FECHA_PLANILLA:
-        try:
-            return datetime.strptime(texto, formato).date(), None
-        except ValueError:
-            continue
-    return None, texto

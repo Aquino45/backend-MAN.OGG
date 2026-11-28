@@ -15,9 +15,9 @@ from simple_history.models import HistoricalRecords
 from apps.censo.models.brigadas import GrupoBrigada
 from apps.censo.models.campos import (
     LARGO_CODIGO,
-    _medida,
-    _texto_opcional,
-    _valor_del_catalogo,
+    medida,
+    texto_opcional,
+    valor_del_catalogo,
 )
 from apps.censo.models.especies import Especie
 from apps.censo.models.sector import Sector
@@ -107,9 +107,9 @@ class Arbol(models.Model):
         related_name="arboles",
         verbose_name="grupo de la brigada",
     )
-    tipo_individuo = _valor_del_catalogo("tipo_individuo", "tipo de individuo")
-    identificacion = _valor_del_catalogo("identificacion", "identificación")
-    condicion_conservacion = _valor_del_catalogo(
+    tipo_individuo = valor_del_catalogo("tipo_individuo", "tipo de individuo")
+    identificacion = valor_del_catalogo("identificacion", "identificación")
+    condicion_conservacion = valor_del_catalogo(
         "condicion_conservacion", "condición de conservación"
     )
     ubicacion = models.PointField(
@@ -121,22 +121,20 @@ class Arbol(models.Model):
     fecha_ubicacion_editada = models.DateTimeField(
         null=True, blank=True, verbose_name=ETIQUETA_FECHA_UBICACION_EDITADA
     )
-    altura_total_m = _medida("altura total (m)")
-    dap_cm = _medida("DAP (cm)")
-    copa_ns_m = _medida("copa norte-sur (m)")
-    copa_eo_m = _medida("copa este-oeste (m)")
-    co2_almacenado_kg = _medida("CO₂ almacenado (kg)")
-    co2_captura_anual_kg = _medida("CO₂ capturado por año (kg)")
+    altura_total_m = medida("altura total (m)")
+    dap_cm = medida("DAP (cm)")
+    copa_ns_m = medida("copa norte-sur (m)")
+    copa_eo_m = medida("copa este-oeste (m)")
+    co2_almacenado_kg = medida("CO₂ almacenado (kg)")
+    co2_captura_anual_kg = medida("CO₂ capturado por año (kg)")
     co2_simulado = models.BooleanField(default=False, verbose_name=ETIQUETA_CO2_SIMULADO)
-    estado_general = _valor_del_catalogo("estado_general", "estado general")
-    estado_copa = _valor_del_catalogo("estado_copa", "estado de la copa")
-    tronco_danos = _valor_del_catalogo("tronco_danos", "daños del tronco")
-    raices_base = _valor_del_catalogo("raices_base", "raíces y base")
-    interferencia_entorno = _valor_del_catalogo(
-        "interferencia_entorno", "interferencia del entorno"
-    )
-    foto_archivo = _texto_opcional("archivo de la foto")
-    foto_detalle_archivo = _texto_opcional("archivo de la foto de detalle")
+    estado_general = valor_del_catalogo("estado_general", "estado general")
+    estado_copa = valor_del_catalogo("estado_copa", "estado de la copa")
+    tronco_danos = valor_del_catalogo("tronco_danos", "daños del tronco")
+    raices_base = valor_del_catalogo("raices_base", "raíces y base")
+    interferencia_entorno = valor_del_catalogo("interferencia_entorno", "interferencia del entorno")
+    foto_archivo = texto_opcional("archivo de la foto")
+    foto_detalle_archivo = texto_opcional("archivo de la foto de detalle")
     observaciones = models.TextField(null=True, blank=True, verbose_name="observaciones")
     valores_originales = models.JSONField(
         default=dict, blank=True, verbose_name="valores originales de la planilla"

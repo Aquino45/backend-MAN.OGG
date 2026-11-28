@@ -3,7 +3,7 @@
 El widget es el de GeoDjango (OpenLayers) con capas de fondo (Esri si hay clave, OpenStreetMap si
 no), los sectores y los demás árboles de referencia y la sincronía entre el pin y las coordenadas.
 Dos endpoints JSON del propio admin convierten coordenadas y entregan el contexto. La lógica vive
-en `servicios/geometrias.py`.
+en `servicios/mapa_del_panel.py`.
 """
 
 from django.conf import settings
@@ -15,7 +15,7 @@ from django.urls import path, reverse
 
 import config.constantes.geometrias as constantes_geometrias
 import config.constantes.mapa as constantes_mapa
-from apps.censo.servicios import geometrias
+from apps.censo.servicios import mapa_del_panel
 
 CAMPOS_DEL_MAPA = {
     campo: f"id_{campo}"
@@ -49,7 +49,7 @@ class MapaEditable(OpenLayersWidget):
 
     def get_context(self, name, value, attrs):
         contexto = super().get_context(name, value, attrs)
-        capas = geometrias.capas_de_fondo(settings.ESRI_CLAVE)
+        capas = mapa_del_panel.capas_de_fondo(settings.ESRI_CLAVE)
         contexto["capas"] = capas
         contexto["id_configuracion"] = f"{contexto['id']}_configuracion"
         contexto["ancho_px"], contexto["alto_px"] = (
@@ -118,7 +118,7 @@ class MapaEditableAdmin(GeoModelAdminMixin):
     def convertir_coordenadas(self, request):
         """Convierte UTM a grados (o al revés) y dice si el punto cae en el campus."""
         self._exigir_cambio(request)
-        respuesta = geometrias.convertir_parametros(request.GET)
+        respuesta = mapa_del_panel.convertir_parametros(request.GET)
         return JsonResponse(respuesta, status=400 if "utm_este_m" not in respuesta else 200)
 
     def contexto_del_mapa(self, request):
@@ -134,7 +134,7 @@ class MapaEditableAdmin(GeoModelAdminMixin):
                 {"mensaje": constantes_geometrias.MENSAJE_IDENTIFICADOR_ILEGIBLE}, status=400
             )
         argumentos = {f"{self.parametro_de_contexto}_id": identificador}
-        return JsonResponse(geometrias.contexto_del_mapa(**argumentos))
+        return JsonResponse(mapa_del_panel.contexto_del_mapa(**argumentos))
 
     def _exigir_cambio(self, request):
         if not self.has_change_permission(request):

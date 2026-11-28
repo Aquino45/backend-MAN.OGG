@@ -8,7 +8,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from simple_history.models import HistoricalRecords
 
-from apps.censo.models.campos import _texto_opcional
+from apps.censo.models.campos import texto_opcional
 from config.constantes.catalogos import (
     CAMPO_ORIGEN,
     DECIMALES_DENSIDAD_MADERA,
@@ -31,11 +31,11 @@ class Especie(models.Model):
     nombre_cientifico = models.CharField(
         max_length=LARGO_TEXTO, unique=True, verbose_name="nombre científico"
     )
-    nombre_comun = _texto_opcional("nombre común")
+    nombre_comun = texto_opcional("nombre común")
     alias = models.TextField(
         blank=True, help_text="Otros nombres de la especie, uno por línea.", verbose_name="alias"
     )
-    familia = _texto_opcional("familia")
+    familia = texto_opcional("familia")
     origen = models.ForeignKey(
         "censo.ValorCatalogo",
         null=True,

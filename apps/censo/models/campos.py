@@ -20,7 +20,7 @@ DECIMALES_MEDIDA = 3
 """Decimales de las medidas (altura, DAP, copas, CO₂)."""
 
 
-def _medida(etiqueta):
+def medida(etiqueta):
     """Campo decimal opcional: null significa «Sin dato»."""
     return models.DecimalField(
         max_digits=DIGITOS_MEDIDA,
@@ -31,12 +31,12 @@ def _medida(etiqueta):
     )
 
 
-def _texto_opcional(etiqueta):
+def texto_opcional(etiqueta):
     """Texto corto opcional: null significa «Sin dato»."""
     return models.CharField(max_length=LARGO_TEXTO, null=True, blank=True, verbose_name=etiqueta)
 
 
-def _valor_del_catalogo(campo, etiqueta):
+def valor_del_catalogo(campo, etiqueta):
     """Referencia opcional a un valor del catálogo de ese campo; null significa «Sin dato»."""
     return models.ForeignKey(
         "censo.ValorCatalogo",

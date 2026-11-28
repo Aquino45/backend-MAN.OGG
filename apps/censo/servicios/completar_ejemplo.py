@@ -16,8 +16,10 @@ from django.core.exceptions import ValidationError
 from django.db import models, transaction
 
 from apps.censo.models import Arbol
+from apps.censo.selectores.textos import texto_de
 from apps.censo.servicios.calidad_registro import aplicar, cargar_catalogo
-from apps.censo.servicios.resolver_campos import Resolutor, aplicar_textos, texto_de
+from apps.censo.servicios.resolver_campos import Resolutor, aplicar_textos
+from apps.core.normalizacion import esta_vacio
 from config.constantes.calidad import (
     CAMPOS_OBLIGATORIOS_CALIDAD,
     CAMPOS_OPCIONALES_CALIDAD,
@@ -179,10 +181,6 @@ def _convertir(nombre, valor):
     return valor
 
 
-def _vacio(valor):
-    return valor is None or (isinstance(valor, str) and not valor.strip())
-
-
 def _completar(arbol, registro, catalogo, reporte, resolutor):
     """Llena los campos vacíos del árbol, marca el ejemplo, recalcula el estado y guarda."""
     codigo = arbol.codigo
@@ -194,7 +192,7 @@ def _completar(arbol, registro, catalogo, reporte, resolutor):
         actual = (
             texto_de(arbol, campo) if campo in CAMPOS_TEXTO_RESUELTOS else getattr(arbol, campo)
         )
-        if _vacio(actual):
+        if esta_vacio(actual):
             llenados.append(campo)
             if campo in CAMPOS_TEXTO_RESUELTOS:
                 textos[campo] = propuesto

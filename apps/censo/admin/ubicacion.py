@@ -18,7 +18,7 @@ import config.constantes.geometrias as constantes_geometrias
 import config.constantes.mapa as constantes_mapa
 import config.constantes.permisos as constantes_permisos
 from apps.censo.admin.mapa import MapaEditableAdmin
-from apps.censo.servicios import geometrias
+from apps.censo.servicios import geometrias, mapa_del_panel
 
 FIELDSET_UBICACION = (
     "Ubicación",
@@ -135,10 +135,10 @@ class UbicacionDelArbolAdmin(MapaEditableAdmin):
             obj.ubicacion_editada_en_panel = True
             obj.fecha_ubicacion_editada = timezone.now()
         if "ubicacion_editada_en_panel" in form.changed_data:
-            obj.fecha_ubicacion_editada = geometrias.fecha_de_la_marca(
+            obj.fecha_ubicacion_editada = mapa_del_panel.fecha_de_la_marca(
                 obj.ubicacion_editada_en_panel, timezone.now()
             )
         super().save_model(request, obj, form, change)
         if cambio and obj.ubicacion is not None:
-            texto, es_aviso = geometrias.mensaje_de_sector(obj)
+            texto, es_aviso = mapa_del_panel.mensaje_de_sector(obj)
             self.message_user(request, texto, messages.WARNING if es_aviso else messages.INFO)
