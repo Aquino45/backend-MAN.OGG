@@ -75,6 +75,7 @@ else
       exit 1
     fi
     echo "Se reemplaza el contenido de «$base» ($tablas tablas), como se confirmó."
+    echo "Si no hiciste un respaldo de «$base» antes, este es el momento de cortar (Ctrl+C)."
     opciones_de_reemplazo=(--clean --if-exists)
   fi
 fi

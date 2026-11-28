@@ -3,7 +3,9 @@
 Cubre: RF-01, RF-03, RF-12, RF-13, RF-18, RF-21, RNF-04, RNF-09
 
 La persona instala una base vacía por los comandos y la API pública responde con los conteos que
-traen los archivos de `datos/` y la planilla de prueba.
+traen los archivos de `datos/` y la planilla de prueba. Aquí «migrar» comprueba que no queda
+nada pendiente; la migración de cero hasta la última sobre una base recién creada la prueba
+`tests/persistencia/test_p02_migraciones.py`.
 """
 
 from collections import Counter
