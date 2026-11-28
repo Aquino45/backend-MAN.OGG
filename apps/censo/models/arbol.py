@@ -1,12 +1,8 @@
 # ruff: noqa: DJ001
 # DJ001 desactivado a propósito: el contrato distingue null («Sin dato») de texto vacío,
 # así que los textos opcionales usan null=True y nunca guardan "".
-"""Modelos del censo: Sector, Arbol, los textos de ayuda de la cartilla (cápsulas) y las cargas.
+"""El árbol del censo: `Arbol`, sus managers (vigentes y papelera) y la vista `ArbolEnPapelera`."""
 
-Las especies y las brigadas viven en `models_catalogos`. Los nombres de campo son los del
-contrato."""
-
-from datetime import timedelta
 from uuid import uuid4
 
 from django.conf import settings
@@ -14,32 +10,21 @@ from django.contrib.gis.db import models
 from django.core.exceptions import ValidationError
 from django.core.validators import MinLengthValidator, RegexValidator
 from django.db.models import Q
-from django.utils import timezone
 from simple_history.models import HistoricalRecords
 
-from apps.censo.models_catalogos import (  # noqa: F401  (las tablas son parte de la app)
-    Brigada,
-    Especie,
-    GrupoBrigada,
+from apps.censo.models.brigadas import GrupoBrigada
+from apps.censo.models.campos import (
+    LARGO_CODIGO,
+    _medida,
+    _texto_opcional,
+    _valor_del_catalogo,
 )
+from apps.censo.models.especies import Especie
+from apps.censo.models.sector import Sector
 from config.constantes.calidad import (
     ESTADO_REGISTRO_EN_REVISION,
     ESTADOS_REGISTRO,
     ETIQUETA_CO2_SIMULADO,
-)
-from config.constantes.carga import (
-    CLASIFICACION_LISTO,
-    CLASIFICACIONES_CARGA,
-    DECISION_SIN_DECIDIR,
-    DECISIONES_FILA_CARGA,
-    ESTADO_LOTE_CANCELADO,
-    ESTADO_LOTE_VALIDADO,
-    ESTADOS_LOTE_CARGA,
-)
-from config.constantes.catalogos import (
-    CAMPOS_CATALOGADOS,
-    CAMPOS_CON_AYUDA,
-    ETIQUETAS_DE_CAMPOS_CON_AYUDA,
 )
 from config.constantes.general import (
     LARGO_TEXTO,
@@ -52,65 +37,7 @@ from config.constantes.mapa import (
     ETIQUETA_UBICACION_EDITADA_EN_PANEL,
 )
 from config.constantes.panel import MENSAJE_CODIGO_EN_PAPELERA
-from config.constantes.permisos import PERMISO_CAMBIAR_DEMO, PERMISO_CARGAR_PLANILLA
-
-LARGO_CODIGO = 16
-"""Largo máximo del código del árbol (el patrón usa 8 caracteres)."""
-
-DIGITOS_MEDIDA = 12
-"""Dígitos totales de las medidas decimales."""
-
-DECIMALES_MEDIDA = 3
-"""Decimales de las medidas (altura, DAP, copas, CO₂)."""
-
-
-def _medida(etiqueta):
-    """Campo decimal opcional: null significa «Sin dato»."""
-    return models.DecimalField(
-        max_digits=DIGITOS_MEDIDA,
-        decimal_places=DECIMALES_MEDIDA,
-        null=True,
-        blank=True,
-        verbose_name=etiqueta,
-    )
-
-
-def _texto_opcional(etiqueta):
-    """Texto corto opcional: null significa «Sin dato»."""
-    return models.CharField(max_length=LARGO_TEXTO, null=True, blank=True, verbose_name=etiqueta)
-
-
-def _valor_del_catalogo(campo, etiqueta):
-    """Referencia opcional a un valor del catálogo de ese campo; null significa «Sin dato»."""
-    return models.ForeignKey(
-        "censo.ValorCatalogo",
-        null=True,
-        blank=True,
-        on_delete=models.PROTECT,
-        related_name="+",
-        limit_choices_to={"campo": campo},
-        verbose_name=etiqueta,
-    )
-
-
-class Sector(models.Model):
-    """Zona del campus. Su `id` viene del GeoJSON de sectores."""
-
-    id = models.PositiveSmallIntegerField(primary_key=True, verbose_name="número")
-    nombre = models.CharField(max_length=LARGO_TEXTO, verbose_name="nombre")
-    geom = models.PolygonField(srid=SRID_UTM_CENSO, verbose_name="fronteras del sector")
-    color = models.CharField(max_length=LARGO_TEXTO, null=True, blank=True, verbose_name="color")
-    provisional = models.BooleanField(default=False, verbose_name="límites provisionales")
-    fuente = models.TextField(verbose_name="fuente")
-    history = HistoricalRecords()
-
-    class Meta:
-        ordering = ["id"]
-        verbose_name = "sector"
-        verbose_name_plural = "sectores"
-
-    def __str__(self):
-        return self.nombre
+from config.constantes.permisos import PERMISO_CAMBIAR_DEMO
 
 
 class ArbolesVigentes(models.Manager):
@@ -311,160 +238,3 @@ class ArbolEnPapelera(Arbol):
         proxy = True
         verbose_name = "árbol en la papelera"
         verbose_name_plural = "papelera de árboles"
-
-
-def _opciones(campos):
-    """Opciones de un campo de texto limitado a una lista de nombres de las constantes."""
-    return [(campo, ETIQUETAS_DE_CAMPOS_CON_AYUDA.get(campo, campo)) for campo in campos]
-
-
-class AyudaCampo(models.Model):
-    """Qué es un dato de la cartilla, en lenguaje simple: el texto del «?» de ese dato."""
-
-    campo = models.CharField(
-        max_length=LARGO_TEXTO,
-        unique=True,
-        choices=_opciones(CAMPOS_CON_AYUDA),
-        verbose_name="dato",
-    )
-    titulo = models.CharField(max_length=LARGO_TEXTO, verbose_name="título")
-    que_es = models.TextField(verbose_name="qué es")
-    orden = models.PositiveSmallIntegerField(default=0, verbose_name="orden")
-    activo = models.BooleanField(default=True, verbose_name="activa")
-    history = HistoricalRecords()
-
-    class Meta:
-        ordering = ["orden", "campo"]
-        verbose_name = "ayuda de un dato"
-        verbose_name_plural = "ayudas de los datos"
-
-    def __str__(self):
-        return f"{self.titulo} ({self.campo})"
-
-
-class ValorCatalogo(models.Model):
-    """Un valor de las listas desplegables de la planilla y lo que significa para un árbol.
-
-    `valor` se guarda tal como viene de la planilla; al armar la cartilla se compara normalizado.
-    """
-
-    campo = models.CharField(
-        max_length=LARGO_TEXTO, choices=_opciones(CAMPOS_CATALOGADOS), verbose_name="dato"
-    )
-    valor = models.CharField(max_length=LARGO_TEXTO, verbose_name="valor")
-    explicacion = models.TextField(
-        verbose_name="explicación",
-        help_text="Qué significa este valor para un árbol, en lenguaje simple.",
-    )
-    orden = models.PositiveSmallIntegerField(default=0, verbose_name="orden")
-    activo = models.BooleanField(default=True, verbose_name="activo")
-    history = HistoricalRecords()
-
-    class Meta:
-        ordering = ["campo", "orden", "valor"]
-        verbose_name = "valor del catálogo"
-        verbose_name_plural = "valores del catálogo"
-        constraints = [
-            models.UniqueConstraint(fields=["campo", "valor"], name="valorcatalogo_campo_valor")
-        ]
-
-    def __str__(self):
-        return f"{self.campo}: {self.valor}"
-
-
-class LoteCargas(models.Manager):
-    """Consultas de la bitácora de cargas."""
-
-    def purgar_vencidos(self, horas):
-        """Cierra como cancelados los lotes validados hace más de `horas` y borra sus filas."""
-        limite = timezone.now() - timedelta(hours=horas)
-        vencidos = self.filter(estado=ESTADO_LOTE_VALIDADO, fecha__lt=limite)
-        FilaCarga.objects.filter(lote__in=vencidos).delete()
-        return vencidos.update(estado=ESTADO_LOTE_CANCELADO)
-
-
-class LoteCarga(models.Model):
-    """Una planilla subida desde el panel: queda de bitácora con sus totales.
-
-    El archivo no se guarda en el servidor, solo su `sha256` y las filas que se leyeron
-    (`FilaCarga`), que se borran al confirmar o cancelar. `resultado` lleva los códigos de cada
-    grupo cuando la carga se confirma.
-    """
-
-    usuario = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.PROTECT,
-        related_name="lotes_de_carga",
-        verbose_name="usuario",
-    )
-    fecha = models.DateTimeField(default=timezone.now, verbose_name="fecha")
-    nombre_archivo = models.CharField(max_length=LARGO_TEXTO, verbose_name="nombre del archivo")
-    sha256 = models.CharField(max_length=64, verbose_name="huella SHA-256 del archivo")
-    estado = models.CharField(
-        max_length=LARGO_TEXTO,
-        choices=ESTADOS_LOTE_CARGA,
-        default=ESTADO_LOTE_VALIDADO,
-        verbose_name="estado",
-    )
-    filas_leidas = models.PositiveIntegerField(default=0, verbose_name="filas leídas")
-    listos = models.PositiveIntegerField(default=0, verbose_name="listos")
-    con_campos_vacios = models.PositiveIntegerField(default=0, verbose_name="con campos vacíos")
-    inconsistentes = models.PositiveIntegerField(default=0, verbose_name="inconsistentes")
-    duplicados = models.PositiveIntegerField(default=0, verbose_name="duplicados")
-    resultado = models.JSONField(default=dict, blank=True, verbose_name="resultado")
-    objects = LoteCargas()
-
-    class Meta:
-        ordering = ["-fecha", "-id"]
-        verbose_name = "carga de planilla"
-        verbose_name_plural = "Cargar planilla"
-        permissions = [(PERMISO_CARGAR_PLANILLA, "Puede cargar la planilla de la brigada")]
-
-    def cerrar(self, estado, resultado=None):
-        """Pasa el lote a `estado`, guarda el resultado y borra las filas que quedaban."""
-        self.filas.all().delete()
-        self.estado = estado
-        self.resultado = resultado or {}
-        self.save(update_fields=["estado", "resultado"])
-
-    def __str__(self):
-        return f"{self.nombre_archivo} ({self.get_estado_display()})"
-
-
-class FilaCarga(models.Model):
-    """Una fila leída de la planilla de un lote, con lo que se decidió sobre ella.
-
-    `datos` son los valores tal como se leyeron (en JSON) y `motivos`, lo que la regla de calidad
-    y la detección de duplicados encontraron: `[{"campo": …, "porque": …}]`.
-    """
-
-    lote = models.ForeignKey(
-        LoteCarga, on_delete=models.CASCADE, related_name="filas", verbose_name="carga"
-    )
-    numero_fila = models.PositiveIntegerField(verbose_name="número de fila")
-    codigo = models.CharField(max_length=LARGO_CODIGO, verbose_name="código")
-    clasificacion = models.CharField(
-        max_length=LARGO_TEXTO,
-        choices=CLASIFICACIONES_CARGA,
-        default=CLASIFICACION_LISTO,
-        verbose_name="clasificación",
-    )
-    datos = models.JSONField(verbose_name="datos")
-    motivos = models.JSONField(default=list, blank=True, verbose_name="motivos")
-    decision = models.CharField(
-        max_length=LARGO_TEXTO,
-        choices=DECISIONES_FILA_CARGA,
-        default=DECISION_SIN_DECIDIR,
-        verbose_name="decisión",
-    )
-
-    class Meta:
-        ordering = ["numero_fila"]
-        verbose_name = "fila de la carga"
-        verbose_name_plural = "filas de la carga"
-        constraints = [
-            models.UniqueConstraint(fields=["lote", "numero_fila"], name="filacarga_lote_fila")
-        ]
-
-    def __str__(self):
-        return f"{self.codigo} (fila {self.numero_fila})"
