@@ -14,3 +14,43 @@ select = ["E", "F", "I", "UP", "B", "DJ"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["config", "apps"]
+
+# Las capas de docs/ARQUITECTURA.md § 4, verificadas con `lint-imports` (job `lint` del CI).
+[tool.importlinter]
+root_packages = ["apps", "config"]
+
+[[tool.importlinter.contracts]]
+name = "Capas del censo: admin, api y comandos → servicios → selectores → modelos"
+type = "layers"
+containers = ["apps.censo"]
+layers = [
+    "admin | api | management",
+    "servicios",
+    "selectores",
+    "models",
+]
+
+[[tool.importlinter.contracts]]
+name = "Los serializers no llaman servicios ni selectores"
+type = "forbidden"
+source_modules = ["apps.censo.api.serializers"]
+forbidden_modules = ["apps.censo.servicios", "apps.censo.selectores"]
+
+[[tool.importlinter.contracts]]
+name = "Los comandos solo llaman servicios"
+type = "forbidden"
+source_modules = ["apps.censo.management"]
+forbidden_modules = ["apps.censo.models", "apps.censo.selectores"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "apps.core no conoce al censo"
+type = "forbidden"
+source_modules = ["apps.core"]
+forbidden_modules = ["apps.censo"]
+
+[[tool.importlinter.contracts]]
+name = "Las constantes no importan de las apps"
+type = "forbidden"
+source_modules = ["config.constantes"]
+forbidden_modules = ["apps"]
