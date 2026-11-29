@@ -1,6 +1,6 @@
 # ESTADO — backend-MAN.OGG
 
-Actualizado: 28/11/2026 (ticket BE-028).
+Actualizado: 28/11/2026 (ticket BE-029).
 
 ## Dónde estamos
 - El repo levanta con `docker compose up -d --build`: BD PostgreSQL 16 + PostGIS 3.4 (`db`) y API Django 5.2 + DRF + GeoDjango (`api`).
@@ -8,7 +8,7 @@ Actualizado: 28/11/2026 (ticket BE-028).
 - Seguridad mínima activa: solo lectura por defecto, throttling para anónimos (`API_LIMITE_ANONIMO`), CORS con lista blanca y `SECURE_*` / cookies seguras desde el `.env`.
 - Modelos `Sector` y `Arbol` (app `censo`) en el esquema `DB_ESQUEMA`, que lo crea una migración. Importadores repetibles: `importar_sectores` (5 sectores, 50.16 ha) e `importar_planilla` (118 árboles reales del S01, 34 con coordenadas).
 - Árboles simulados de los sectores 2 a 5: `cargar_demo datos/demo/arboles-demo-v0.json` (73 árboles, `demo: true`, código con `LETRA_CODIGO_DEMO`, 5 destacados por sector, CO₂ simulado) es repetible y conserva el `uid`; `cargar_demo --borrar` los saca en definitivo sin tocar los reales. Un registro inválido rechaza el archivo entero.
-- CI en GitHub Actions con los jobs `lint` (Ruff y `lint-imports`, las capas), `tests` (pytest contra la PostGIS del compose) y `contrato`.
+- CI en GitHub Actions con los jobs `lint` (Ruff y `lint-imports`, las capas), `tests` (pytest contra la PostGIS del compose, con cobertura mínima de 95 %), `persistencia` (migraciones, respaldo y reinicio sobre bases `prueba_*`) y `contrato`.
 - El contrato vive en `contrato/` (`openapi.yaml` 0.4.0 y `ejemplos/`) y se valida con `scripts/validar_contrato.py`. La cartilla (`/arboles/{codigo}`) entrega también `origen`, `identificacion`, `observaciones` y las UTM guardadas (`utm_este_m`, `utm_norte_m`, con `DECIMALES_UTM`). El contrato 0.4.0 suma a la cartilla `capsulas` y `ficha_especie` (solo contrato: la implementación es el PR 2 de BE-011).
 - Los requerimientos del stakeholder están en `docs/requerimientos.md` (v0.3).
 - Cartilla y resumen entregan el `uid` del árbol (UUID estable, no cambia aunque cambie el `codigo`; el `id` numérico no sale por la API) y la marca de árbol destacado (`destacado`, `motivo_destacado`), con hasta `TOPE_DESTACADOS_POR_SECTOR` por sector validado en `Arbol.clean()`. Las rutas siguen por `codigo`.
@@ -26,10 +26,12 @@ Actualizado: 28/11/2026 (ticket BE-028).
 - Resumen con DAP, altura y origen (BE-020, en revisión; Issue #41; contrato 0.6.0): `ArbolResumen` (la lista de `/sectores/{id}/arboles`) suma `dap_cm`, `altura_total_m` y `origen`, con la misma definición y el mismo valor que la cartilla (`required`, el valor puede ser `null`), para que el dashboard de Cifras no pida 107 cartillas. Sin consultas extra (`especie__origen` ya viene en el selector) y sin migraciones. Prueba en la PC pendiente tras el merge.
 - Constantes por dominio (BE-021, en revisión; Issue #48): `config/constantes.py` pasa al paquete `config/constantes/` con un módulo por dominio (`general`, `permisos`, `planilla`, `carga`, `calidad`, `catalogos`, `geometrias`, `mapa`, `panel`) y un `__init__` que no reexporta nada; cada archivo importa del módulo de su dominio. Movimiento puro: la foto nombre → valor de las 247 constantes es idéntica antes y después. Los rangos de coordenadas viven solo en `constantes/geometrias.py` y la comparación `en_rango` se escribe una vez (`servicios/geometrias.py`). Sin IDs de ticket en `apps`, `config` ni `tests`. Sin migraciones; el contrato y la API no cambian. Prueba en la PC pendiente tras el merge.
 - Arquitectura verificada (BE-028, en revisión; Issue #59): las capas de `docs/ARQUITECTURA.md` § 4 son contratos de `import-linter` (`pyproject.toml`) que corren en el job `lint` y en `tests/arquitectura/`; un test impide que un archivo del producto pase de 300 líneas (única excepción escrita: `componentes.css`). `apps/censo` quedó en paquetes: `models/` (un módulo por dominio, mismos nombres reexportados, sin migraciones), `admin/` (un módulo por tema, mismas pantallas y rutas) y `selectores/`. El selector ya no importa servicios: el armado de las cápsulas y `texto_de` viven en `selectores/`, y la normalización de textos en `apps/core/normalizacion.py`. Los servicios de más de 300 líneas se partieron por responsabilidad. Movimiento puro: el contrato, la API, el panel y las migraciones no cambian. La decisión de seguir con un monolito modular está en `docs/decisiones/0001-monolito-modular.md`.
+- Pruebas reales (BE-029, en revisión; Issue #60): 8 casos de uso de punta a punta en `tests/casos_de_uso/` (instalación, carga con «Sí» y «No», calidad, ubicación corregida, papelera, destacados, accesos y reimportación), cada uno con el requerimiento que cubre, y 4 pruebas de persistencia en `tests/persistencia/` (marca `persistencia`): respaldo y restauración, migraciones, reinicio (solo en el CI) e historial. Las de persistencia solo crean y borran bases `prueba_*`; con `pytest` a secas se saltan y dicen cómo correrlas. `scripts/respaldar_bd.sh` y `scripts/restaurar_bd.sh` (se niega a restaurar encima de una base con tablas si no se confirma) y la guía `docs/OPERACION.md`. Cobertura medida: 97 % (líneas y ramas de `apps` y `config`, sin migraciones). No toca el producto.
 - Hito M0 (disciplina) en curso.
 
 ## Último ticket
-- BE-028 — Arquitectura del back: capas que se verifican solas y `apps/censo` ordenado, sin cambiar comportamiento (EN REVISIÓN; Issue #59; rama local, sin push). Ficha en `docs/tickets/BE-028.md`.
+- BE-029 — Pruebas reales: casos de uso de punta a punta y persistencia de los datos (EN REVISIÓN; Issue #60; rama local, sin push). Ficha en `docs/tickets/BE-029.md`.
+- Antes: BE-028 — Arquitectura del back: capas que se verifican solas y `apps/censo` ordenado, sin cambiar comportamiento (EN REVISIÓN; Issue #59; rama local, sin push). Ficha en `docs/tickets/BE-028.md`.
 - Antes: BE-021 — Orden mínimo del back: constantes por dominio, sin rastros del proceso y un solo rango del campus (EN REVISIÓN; Issue #48). Ficha en `docs/tickets/BE-021.md`.
 - Antes: BE-023 — La barra del panel muestra el símbolo del logo y al lado «Censo arbóreo» (`SITE_ICON` en `config/unfold.py`), con el símbolo a 58 px (2 px por celda) definido en `componentes.css`. Sin migraciones ni dependencias nuevas; el contrato no cambia.
 - Antes: BE-020 — Contrato 0.6.0: el resumen del árbol trae DAP, altura y origen (EN REVISIÓN; Issue #41). Ficha en `docs/tickets/BE-020.md`.
@@ -62,6 +64,9 @@ Viene de la § 8 que tenía `docs/ARQUITECTURA.md` hasta DOC-004; cada fila se c
 - Bloqueo de la cuenta tras varios intentos fallidos de login, segundo factor (2FA) y login por API con JWT y refresh: el panel de la v1 solo tiene el login y el CSRF de Django, las contraseñas validadas y las cookies seguras del `.env`.
 - El tope de destacados por sector es «comprobar y luego guardar», sin bloqueo: dos Editores a la vez pueden pasarse del tope. Resolverlo (bloqueo de la fila del sector o restricción en la BD) queda para M2.
 - Los archivos que pasaban el tope de 300 líneas (excepción de la v1) ya se partieron: las constantes en BE-021 y los modelos, el admin y los servicios en BE-028. Queda una excepción escrita en `tests/arquitectura/test_tamano_de_archivos.py`: la hoja `componentes.css` (350 líneas), que se parte con la reorganización del panel.
+
+## Defectos destapados por las pruebas (para un ticket aparte)
+- `cargar_capsulas` crea y actualiza las ayudas (`AyudaCampo`) y los valores del catálogo (`ValorCatalogo`) sin dejar en su historial ni usuario ni origen (esas tablas no tienen `fuente` y el comando no pone la razón del cambio). Queda como fallo esperado en `tests/persistencia/test_p04_historial.py`.
 
 ## Pendiente fuera de este repo
 - Protección de `main` (PR obligatorio con aprobación de Code Owner, status checks y solo squash).

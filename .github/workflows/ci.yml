@@ -37,8 +37,30 @@ jobs:
         run: cp .env.example .env
       - name: Levantar la base de datos
         run: docker compose up -d --build --wait db
-      - name: pytest
-        run: docker compose run --rm api pytest
+      - name: pytest con cobertura (falla si baja del mínimo de pyproject.toml)
+        run: docker compose run --rm -e COVERAGE_FILE=/tmp/.coverage api pytest --cov --cov-report=term
+      - name: Apagar
+        if: always()
+        run: docker compose down -v
+
+  persistencia:
+    name: persistencia
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Preparar entorno desde .env.example
+        run: cp .env.example .env
+      - name: Levantar la base de datos
+        run: docker compose up -d --build --wait db
+      - name: P-02 · migraciones de cero y sin perder filas
+        run: docker compose run --rm --no-deps -e POSTGRES_DB=prueba_migraciones api pytest -m persistencia -rs tests/persistencia/test_p02_migraciones.py
+      - name: P-01 · respaldo y restauración
+        run: bash tests/persistencia/p01_respaldo_y_restauracion.sh
+      - name: P-03 · los datos sobreviven al reinicio de la base
+        run: bash tests/persistencia/p03_reinicio.sh
+      - name: No queda ninguna base de prueba
+        if: always()
+        run: bash tests/persistencia/sin_bases_de_prueba.sh
       - name: Apagar
         if: always()
         run: docker compose down -v

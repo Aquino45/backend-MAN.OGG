@@ -3,6 +3,21 @@ DJANGO_SETTINGS_MODULE = "config.settings"
 python_files = ["test_*.py"]
 testpaths = ["tests"]
 addopts = "-p no:cacheprovider"
+markers = [
+    "persistencia: pruebas de persistencia sobre PostGIS de verdad (ver tests/persistencia/)",
+]
+
+# Cobertura (pytest --cov): el producto, sin migraciones, por líneas y ramas. El mínimo es el
+# valor medido al fijarlo (97 %) menos 2 puntos.
+[tool.coverage.run]
+source = ["apps", "config"]
+omit = ["*/migrations/*"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 95
+skip_covered = true
+show_missing = true
 
 [tool.ruff]
 line-length = 100
