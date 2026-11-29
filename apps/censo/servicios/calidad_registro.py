@@ -12,8 +12,8 @@ from decimal import Decimal, InvalidOperation
 from django.db import transaction
 
 from apps.censo.models import Arbol, ValorCatalogo
-from apps.censo.servicios.normalizacion import normalizar
-from apps.censo.servicios.resolver_campos import RELACIONES_DEL_ARBOL, texto_de
+from apps.censo.selectores.textos import RELACIONES_DEL_ARBOL, texto_de
+from apps.core.normalizacion import esta_vacio, normalizar
 from config.constantes.calidad import (
     AVISO_CATALOGO_SIN_CARGAR,
     CAMPO_DAP_EXENTO_EN_JUVENIL,
@@ -101,7 +101,7 @@ def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
     for campo in _campos_exigidos(arbol):
         if campo in textos:
             motivos.append(_motivo(campo, MOTIVO_NO_ES_NUMERO, texto=textos[campo]))
-        elif _vacio(_valor_de(arbol, campo)):
+        elif esta_vacio(_valor_de(arbol, campo)):
             if not (campo == CAMPO_DAP_EXENTO_EN_JUVENIL and _es_juvenil(arbol)):
                 motivos.append(_motivo(campo, MOTIVO_FALTA_DATO))
         elif campo in RANGOS_MEDIDAS:
@@ -187,10 +187,6 @@ def _campos_exigidos(arbol):
     return (*CAMPOS_OBLIGATORIOS_CALIDAD, *CAMPOS_OBLIGATORIOS_SI_NO_ES_EJEMPLO)
 
 
-def _vacio(valor):
-    return valor is None or (isinstance(valor, str) and not valor.strip())
-
-
 def _valor_de(arbol, campo):
     """El dato del árbol; los nombres, estados y la brigada se leen como texto desde sus tablas."""
     return texto_de(arbol, campo) if campo in CAMPOS_TEXTO_RESUELTOS else getattr(arbol, campo)
@@ -240,7 +236,7 @@ def _motivos_de_especie(arbol):
         return []
     for campo in ("nombre_cientifico", "nombre_comun"):
         nombre = texto_de(arbol, campo)
-        if not _vacio(nombre):
+        if not esta_vacio(nombre):
             texto = MOTIVO_ESPECIE_NO_REGISTRADA.format(texto=nombre)
             return [Motivo(CAMPO_MOTIVO_ESPECIE, texto)]
     return []
@@ -256,7 +252,7 @@ def _motivos_de_catalogo(arbol, catalogo):
     for campo in CAMPOS_CATALOGADOS:
         valor = texto_de(arbol, campo)
         permitidos = catalogo.get(campo)
-        if permitidos and not _vacio(valor) and normalizar(valor) not in permitidos:
+        if permitidos and not esta_vacio(valor) and normalizar(valor) not in permitidos:
             motivos.append(_motivo(campo, MOTIVO_FUERA_DE_CATALOGO, valor=valor))
     return motivos
 

@@ -23,6 +23,10 @@ jobs:
         run: ruff check .
       - name: ruff format --check
         run: ruff format --check .
+      - name: Instalar import-linter (misma versión que requirements-dev.txt)
+        run: pip install "$(grep -E '^import-linter==' requirements-dev.txt)"
+      - name: lint-imports (las capas de docs/ARQUITECTURA.md, sección 4)
+        run: lint-imports
 
   tests:
     name: tests
