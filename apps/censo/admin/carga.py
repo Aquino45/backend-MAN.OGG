@@ -28,6 +28,7 @@ from apps.censo.servicios.lote_carga import (
     registrar_lote,
     valores_activos_del_catalogo,
 )
+from apps.censo.servicios.validar_subida import validar_libro_de_excel
 from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, PARAMETRO_FILTRO_ESTADO_REGISTRO
 from config.constantes.carga import (
     CAMPO_ARCHIVO_CARGA,
@@ -280,6 +281,7 @@ class CargaPlanillaAdmin(PantallasDeCarga, ModelAdmin):
         if error is None:
             contenido = archivo.read()
             try:
+                validar_libro_de_excel(contenido, archivo.name)
                 planilla = leer(
                     contenido, nombre_archivo=archivo.name, filas_maximas=FILAS_MAXIMAS_PLANILLA
                 )

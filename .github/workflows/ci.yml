@@ -65,6 +65,29 @@ jobs:
         if: always()
         run: docker compose down -v
 
+  seguridad:
+    name: seguridad
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Instalar pip-audit (misma versión que requirements-dev.txt)
+        run: pip install "$(grep -E '^pip-audit==' requirements-dev.txt)"
+      - name: pip-audit (dependencias con fallos de seguridad conocidos)
+        run: pip-audit --requirement requirements.txt
+      - name: ¿Hubo alguna vez un .env en el historial de git? (solo informa)
+        run: |
+          hallados=$(git log --all --diff-filter=A --name-only --format=             | grep -E '(^|/)\.env(\.[^/]*)?$' | grep -vE '(^|/)\.env\.example$' | sort -u || true)
+          if [ -n "$hallados" ]; then
+            echo "::warning::Hubo archivos .env en el historial de git ($hallados). Cambia las claves que tuvieran."
+          else
+            echo "Nunca hubo un .env en el historial."
+          fi
+
   contrato:
     name: contrato
     runs-on: ubuntu-24.04
