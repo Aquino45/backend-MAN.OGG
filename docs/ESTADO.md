@@ -2,13 +2,14 @@
 
 Actualizado: 12/10/2026 (ticket BE-021).
 Actualizado: 12/10/2026 (ticket DOC-005).
+Actualizado: 08/12/2026 (ticket BE-027).
 
 ## Dónde estamos
 - El repo levanta con `docker compose up -d --build`: BD PostgreSQL 16 + PostGIS 3.4 (`db`) y API Django 5.2 + DRF + GeoDjango (`api`).
 - Rutas (solo GET, forma exacta del contrato): `/api/v1/salud`, `/api/v1/sectores`, `/api/v1/sectores/{sector_id}/arboles` y `/api/v1/arboles/{codigo}`. 404 y todo error con `{"detail"}` en español. El admin vive en `ADMIN_RUTA` (del `.env`).
 - Seguridad mínima activa: solo lectura por defecto, throttling para anónimos (`API_LIMITE_ANONIMO`), CORS con lista blanca y `SECURE_*` / cookies seguras desde el `.env`.
-- Modelos `Sector` y `Arbol` (app `censo`) en el esquema `DB_ESQUEMA`, que lo crea una migración. Importadores repetibles: `importar_sectores` (5 sectores, 50.16 ha) e `importar_planilla` (118 árboles reales del S01, 34 con coordenadas).
-- Árboles simulados de los sectores 2 a 5: `cargar_demo datos/demo/arboles-demo-v0.json` (73 árboles, `demo: true`, código con `LETRA_CODIGO_DEMO`, 5 destacados por sector, CO₂ simulado) es repetible y conserva el `uid`; `cargar_demo --borrar` los saca en definitivo sin tocar los reales. Un registro inválido rechaza el archivo entero.
+- Modelos `Sector` y `Arbol` (app `censo`) en el esquema `DB_ESQUEMA`, que lo crea una migración. Importadores repetibles: `importar_sectores datos/sectores/sectores-utm18s-v1.geojson` (5 sectores definitivos del DXF de Risc y la EP de Ingeniería Ambiental, ninguno provisional, 47,84 ha; la v0 queda solo como accesorio de los tests) e `importar_planilla` (118 árboles reales del S01, 34 con coordenadas).
+- Árboles simulados de los sectores 2 a 5: `cargar_demo datos/demo/arboles-demo-v1.json` (73 árboles, 0 fuera de su sector con los sectores v1, `demo: true`, código con `LETRA_CODIGO_DEMO`, 5 destacados por sector, CO₂ simulado) es repetible y conserva el `uid`; `cargar_demo --borrar` los saca en definitivo sin tocar los reales. Un registro inválido rechaza el archivo entero.
 - CI en GitHub Actions con los jobs `lint` (Ruff), `tests` (pytest contra la PostGIS del compose) y `contrato`.
 - El contrato vive en `contrato/` (`openapi.yaml` 0.4.0 y `ejemplos/`) y se valida con `scripts/validar_contrato.py`. La cartilla (`/arboles/{codigo}`) entrega también `origen`, `identificacion`, `observaciones` y las UTM guardadas (`utm_este_m`, `utm_norte_m`, con `DECIMALES_UTM`). El contrato 0.4.0 suma a la cartilla `capsulas` y `ficha_especie` (solo contrato: la implementación es el PR 2 de BE-011).
 - Los requerimientos del stakeholder están en `docs/requerimientos.md` (v0.3).
@@ -29,7 +30,8 @@ Actualizado: 12/10/2026 (ticket DOC-005).
 - Hito M0 (disciplina) en curso.
 
 ## Último ticket
-- BE-021 — Orden mínimo del back: constantes por dominio, sin rastros del proceso y un solo rango del campus (EN REVISIÓN; Issue #48). Ficha en `docs/tickets/BE-021.md`.
+- BE-027 — Sectores definitivos: los 5 sectores del DXF de Risc y la EP de Ingeniería Ambiental (trasladado 9 m al este y 14 m al norte) reemplazan a los provisionales; `arboles-demo-v1.json` deja 0 simulados fuera de su sector y `contrato/ejemplos/sectores.json` sale de la API con la v1 (EN REVISIÓN). Sin código del producto, sin migraciones; `openapi.yaml` no cambia. Prueba en la PC pendiente tras el merge (`importar_sectores` v1 y `cargar_demo` v1). Ficha en `docs/tickets/BE-027.md`.
+- Antes: BE-021 — Orden mínimo del back: constantes por dominio, sin rastros del proceso y un solo rango del campus (EN REVISIÓN; Issue #48). Ficha en `docs/tickets/BE-021.md`.
 - Antes: BE-023 — La barra del panel muestra el símbolo del logo y al lado «Censo arbóreo» (`SITE_ICON` en `config/unfold.py`), con el símbolo a 58 px (2 px por celda) definido en `componentes.css`. Sin migraciones ni dependencias nuevas; el contrato no cambia.
 - Antes: BE-020 — Contrato 0.6.0: el resumen del árbol trae DAP, altura y origen (EN REVISIÓN; Issue #41). Ficha en `docs/tickets/BE-020.md`.
 - Antes: BE-018 — Panel con Unfold: identidad visual (hoja `identidad.css`, logo y favicon, Bricolage Grotesque), listas con chips, miniatura, filtros, búsqueda y paginación (`PAGINA_ADMIN`), y textos con tilde (EN REVISIÓN; Issue #39). Migración `0015` solo de estado. No cambia el contrato ni la API. Ficha en `docs/tickets/BE-018.md`.

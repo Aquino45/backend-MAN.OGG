@@ -32,6 +32,3 @@ Comprueba que el YAML es OpenAPI 3.1 válido y que cada ejemplo cumple su schema
 | `ejemplos/arbol-demo.json` | `Arbol` |
 
 La lista vive, de forma declarativa, en `scripts/validar_contrato.py` (`EJEMPLOS`).
-
-## Atribución
-Contorno del campus © colaboradores de OpenStreetMap, ODbL (`ejemplos/sectores.json`).
