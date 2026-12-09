@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Censo arbóreo UPeU Lima — API
-  version: 0.8.1
+  version: 0.9.0
   description: |
     Contrato entre el back y el front (solo lectura, v1 del lunes 12/10/2026).
 
@@ -320,11 +320,13 @@ components:
     FichaEspecie:
       type: object
       description: Qué aporta la especie del árbol, en lenguaje simple. Siempre cita su fuente.
-      required: [nombre_cientifico, nombre_comun, beneficios, dato_curioso, cuidados, fuente]
+      required: [nombre_cientifico, nombre_comun, beneficios, dato_curioso, cuidados, fuente, historia, datos_curiosos]
       properties:
         nombre_cientifico: { type: string, minLength: 1, description: En cursiva en la UI. }
         nombre_comun: { type: string, minLength: 1 }
         beneficios: { type: array, items: { type: string }, description: Lo que aporta la especie, uno por elemento. }
         dato_curioso: { type: [string, 'null'] }
         cuidados: { type: [string, 'null'] }
-        fuente: { type: string, minLength: 1, description: De dónde sale el texto de la ficha. Nunca vacío. }
+        historia: { type: [string, 'null'], description: Historia de la especie en lenguaje simple; `null` si todavía no está redactada. }
+        datos_curiosos: { type: array, items: { type: string }, description: Datos curiosos de la especie, uno por elemento; vacío si no hay. }
+        fuente: { type: string, minLength: 1, description: 'De dónde sale el texto de la ficha (una fuente por línea). Nunca vacío.' }

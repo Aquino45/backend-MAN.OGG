@@ -86,7 +86,7 @@ def test_todo_external_value_esta_en_la_lista_de_ejemplos(contrato):
 
 
 def test_la_version_del_contrato_es_la_vigente(contrato):
-    assert contrato["info"]["version"] == "0.8.1"
+    assert contrato["info"]["version"] == "0.9.0"
 
 
 @pytest.mark.parametrize("nombre_schema", ["Arbol", "ArbolResumen"])
@@ -149,6 +149,8 @@ def test_la_ficha_de_especie_exige_sus_claves_y_la_fuente_no_vacia(contrato):
         "dato_curioso",
         "cuidados",
         "fuente",
+        "historia",
+        "datos_curiosos",
     }
     assert propiedades["beneficios"]["type"] == "array"
     assert propiedades["beneficios"]["items"]["type"] == "string"
@@ -228,4 +230,34 @@ def test_el_contrato_dice_que_el_co2_de_la_planilla_es_real(contrato):
 
     assert "Mientras no llegue el dato real" not in texto
     assert "El CO₂ de las planillas es dato real" in texto
-    assert contrato["info"]["version"] == "0.8.1"
+
+
+FICHA_DE_PRUEBA = {
+    "nombre_cientifico": "Especie de prueba",
+    "nombre_comun": "Prueba",
+    "beneficios": [],
+    "dato_curioso": None,
+    "cuidados": None,
+    "fuente": "Fuente de prueba",
+    "historia": "Una historia de prueba.",
+    "datos_curiosos": ["Un dato.", "Otro dato."],
+}
+
+
+def _ficha_valida(contrato, ficha):
+    return validar_contrato.validador_de_schema(contrato, "FichaEspecie").is_valid(ficha)
+
+
+def test_la_ficha_de_especie_exige_historia_y_datos_curiosos(contrato):
+    assert _ficha_valida(contrato, FICHA_DE_PRUEBA)
+    for campo in ("historia", "datos_curiosos"):
+        sin_el_campo = {k: v for k, v in FICHA_DE_PRUEBA.items() if k != campo}
+        assert not _ficha_valida(contrato, sin_el_campo)
+
+
+def test_la_historia_puede_ser_null_y_los_datos_curiosos_son_una_lista(contrato):
+    assert _ficha_valida(contrato, {**FICHA_DE_PRUEBA, "historia": None})
+    assert _ficha_valida(contrato, {**FICHA_DE_PRUEBA, "datos_curiosos": []})
+    assert not _ficha_valida(contrato, {**FICHA_DE_PRUEBA, "datos_curiosos": "Un dato."})
+    assert not _ficha_valida(contrato, {**FICHA_DE_PRUEBA, "datos_curiosos": None})
+    assert not _ficha_valida(contrato, {**FICHA_DE_PRUEBA, "datos_curiosos": [1]})
