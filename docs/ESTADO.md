@@ -28,6 +28,7 @@ Actualizado: 09/12/2026 (ticket BE-031).
 - Hito M0 (disciplina) en curso.
 
 ## Último ticket
+- BE-033 — Contrato 0.8.0: el código del árbol acepta el «Código por ubicación» `S03-262` además de `S01-A001` (EN REVISIÓN; rama `ticket/BE-033-contrato-codigo-ubicacion`, apilada sobre BE-031, sin push). Compatible: solo ensancha el patrón. Migración `0017` solo de esquema. Ficha en `docs/tickets/BE-033.md`.
 - BE-031 — Quitar los datos de ejemplo (demo): solo datos de campo (EN REVISIÓN; Issue #67; rama `ticket/BE-031-quitar-demo` desde `main`, sin push). Migración `0016` (se detiene si queda un ejemplo; quita `demo`, `cambiar_demo`, la restricción y la ayuda «demo»), contrato 0.7.0 (**incompatible**: `demo` sale de `Arbol` y `ArbolResumen`; el front debe quitar «Dato de ejemplo» y regenerar tipos) y reglas actualizadas. Ficha en `docs/tickets/BE-031.md`. Al mergear, en una base con ejemplos: borrarlos antes de `migrate`, con respaldo.
 - BE-021 — Orden mínimo del back: constantes por dominio, sin rastros del proceso y un solo rango del campus (EN REVISIÓN; Issue #48). Ficha en `docs/tickets/BE-021.md`.
 - Antes: BE-023 — La barra del panel muestra el símbolo del logo y al lado «Censo arbóreo» (`SITE_ICON` en `config/unfold.py`), con el símbolo a 58 px (2 px por celda) definido en `componentes.css`. Sin migraciones ni dependencias nuevas; el contrato no cambia.

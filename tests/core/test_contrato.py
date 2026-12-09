@@ -86,7 +86,7 @@ def test_todo_external_value_esta_en_la_lista_de_ejemplos(contrato):
 
 
 def test_la_version_del_contrato_es_la_vigente(contrato):
-    assert contrato["info"]["version"] == "0.7.0"
+    assert contrato["info"]["version"] == "0.8.0"
 
 
 @pytest.mark.parametrize("nombre_schema", ["Arbol", "ArbolResumen"])
@@ -198,3 +198,26 @@ def test_el_co2_tiene_el_tipo_del_contrato(contrato, nombre_schema):
     for clave in ("co2_almacenado_kg", "co2_captura_anual_kg"):
         assert propiedades[clave]["type"] == ["number", "null"]
         assert propiedades[clave]["minimum"] == 0
+
+
+@pytest.mark.parametrize(
+    ("codigo", "vale"),
+    [
+        ("S01-A001", True),
+        ("S03-262", True),
+        ("S3-AM-001", False),
+        ("S03-26", False),
+        ("s03-262", False),
+        ("S03-AB262", False),
+    ],
+)
+def test_el_codigo_acepta_el_correlativo_y_el_codigo_por_ubicacion(contrato, codigo, vale):
+    validador = validar_contrato.validador_de_schema(contrato, "CodigoArbol")
+
+    assert validador.is_valid(codigo) is vale
+
+
+def test_el_patron_del_back_es_el_del_contrato(contrato):
+    from config.constantes.general import PATRON_CODIGO_ARBOL
+
+    assert PATRON_CODIGO_ARBOL == contrato["components"]["schemas"]["CodigoArbol"]["pattern"]

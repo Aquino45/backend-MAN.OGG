@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Censo arbóreo UPeU Lima — API
-  version: 0.7.0
+  version: 0.8.0
   description: |
     Contrato entre el back y el front (solo lectura, v1 del lunes 12/10/2026).
 
@@ -129,9 +129,9 @@ components:
         detail: { type: string, description: Mensaje en español. Es el formato de error de Django REST Framework. }
     CodigoArbol:
       type: string
-      pattern: '^S\d{2}-[A-Z]\d{3}$'
-      description: Código del árbol, por ejemplo `S01-A001` (sector 01, árbol 001). Es el mismo que va en la nota de la foto NoteCam.
-      examples: [S01-A001]
+      pattern: '^S\d{2}-[A-Z]?\d{3}$'
+      description: 'Código del árbol: sector con 2 dígitos, un guion, una letra opcional y 3 dígitos. Vale el «Código por ubicación» de la planilla de campo (`S03-262`, sin letra) y el correlativo por sector (`S01-A001`). Es el mismo que va en la nota de la foto NoteCam. Es el identificador estable del árbol en la API.'
+      examples: [S03-262, S01-A001]
     Posicion:
       type: array
       description: '[longitud, latitud] en grados WGS84.'
