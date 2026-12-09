@@ -47,3 +47,4 @@ rocas sedimentarias. Libres: caliza, arenisca, lutita, travertino, conglomerado,
 | 09/12/2026 | BE-032a | caliche | ORQ-CA | — |
 | 09/12/2026 | BE-032b | arcosa | ORQ-CA | — |
 | 09/12/2026 | BE-032c | oolita | ORQ-CA | — |
+| 09/12/2026 | BE-032d | diatomita | ORQ-CA | — |
