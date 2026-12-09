@@ -30,7 +30,7 @@ Actualizado: 08/12/2026 (ticket BE-027).
 - Hito M0 (disciplina) en curso.
 
 ## Último ticket
-- BE-027 — Sectores definitivos: los 5 sectores del DXF de Risc y la EP de Ingeniería Ambiental (trasladado 9 m al este y 14 m al norte) reemplazan a los provisionales; `arboles-demo-v1.json` deja 0 simulados fuera de su sector y `contrato/ejemplos/sectores.json` sale de la API con la v1 (EN REVISIÓN). Sin código del producto, sin migraciones; `openapi.yaml` no cambia. Prueba en la PC pendiente tras el merge (`importar_sectores` v1 y `cargar_demo` v1). Ficha en `docs/tickets/BE-027.md`.
+- BE-027 — Sectores definitivos: los 5 sectores del DXF de Risc y la EP de Ingeniería Ambiental (trasladado 9 m al este y 14 m al norte) reemplazan a los provisionales; `arboles-demo-v1.json` deja 0 simulados fuera de su sector y `contrato/ejemplos/sectores.json` sale de la API con la v1 (EN REVISIÓN; Issue #65). Sin código del producto, sin migraciones; `openapi.yaml` no cambia. Prueba en la PC pendiente tras el merge (`importar_sectores` v1 y `cargar_demo` v1). Ficha en `docs/tickets/BE-027.md`.
 - Antes: BE-021 — Orden mínimo del back: constantes por dominio, sin rastros del proceso y un solo rango del campus (EN REVISIÓN; Issue #48). Ficha en `docs/tickets/BE-021.md`.
 - Antes: BE-023 — La barra del panel muestra el símbolo del logo y al lado «Censo arbóreo» (`SITE_ICON` en `config/unfold.py`), con el símbolo a 58 px (2 px por celda) definido en `componentes.css`. Sin migraciones ni dependencias nuevas; el contrato no cambia.
 - Antes: BE-020 — Contrato 0.6.0: el resumen del árbol trae DAP, altura y origen (EN REVISIÓN; Issue #41). Ficha en `docs/tickets/BE-020.md`.
