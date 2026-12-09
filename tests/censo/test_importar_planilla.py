@@ -528,7 +528,20 @@ def test_el_comando_imprime_publicados_en_revision_y_duplicados(ruta_planilla, p
 # --- CO₂ simulado ---------------------------------------------------------------------
 
 
-def test_el_co2_de_la_planilla_entra_marcado_como_simulado(ruta_planilla, sectores):
+def test_el_co2_de_la_planilla_entra_como_dato_real(ruta_planilla, sectores):
+    crear_planilla(ruta_planilla, [fila(co2_almacenado_kg=120.5, co2_captura_anual_kg=10.25)])
+
+    importar_planilla(ruta_planilla)
+
+    arbol = Arbol.objects.get()
+    assert arbol.co2_almacenado_kg == Decimal("120.5")
+    assert arbol.co2_simulado is False
+
+
+def test_la_constante_decide_si_el_co2_de_la_planilla_es_simulado(
+    ruta_planilla, sectores, monkeypatch
+):
+    monkeypatch.setattr("apps.censo.servicios.carga_planilla.CO2_PLANILLA_ES_SIMULADO", True)
     crear_planilla(ruta_planilla, [fila(co2_almacenado_kg=120.5, co2_captura_anual_kg=10.25)])
 
     importar_planilla(ruta_planilla)
@@ -536,20 +549,10 @@ def test_el_co2_de_la_planilla_entra_marcado_como_simulado(ruta_planilla, sector
     assert Arbol.objects.get().co2_simulado is True
 
 
-def test_la_constante_decide_si_el_co2_de_la_planilla_es_simulado(
+def test_una_fila_sin_co2_no_queda_marcada_aunque_la_constante_sea_verdadera(
     ruta_planilla, sectores, monkeypatch
 ):
-    monkeypatch.setattr("apps.censo.servicios.carga_planilla.CO2_PLANILLA_ES_SIMULADO", False)
-    crear_planilla(ruta_planilla, [fila(co2_almacenado_kg=120.5, co2_captura_anual_kg=10.25)])
-
-    importar_planilla(ruta_planilla)
-
-    assert Arbol.objects.get().co2_simulado is False
-
-
-def test_una_fila_sin_co2_no_queda_marcada_aunque_la_constante_sea_verdadera(
-    ruta_planilla, sectores
-):
+    monkeypatch.setattr("apps.censo.servicios.carga_planilla.CO2_PLANILLA_ES_SIMULADO", True)
     crear_planilla(ruta_planilla, [fila()])
 
     importar_planilla(ruta_planilla)
@@ -557,11 +560,11 @@ def test_una_fila_sin_co2_no_queda_marcada_aunque_la_constante_sea_verdadera(
     assert Arbol.objects.get().co2_simulado is False
 
 
-def test_al_reimportar_la_constante_vuelve_a_marcar_el_co2(ruta_planilla, sectores):
+def test_al_reimportar_el_co2_sigue_siendo_real(ruta_planilla, sectores):
     crear_planilla(ruta_planilla, [fila(co2_almacenado_kg=120.5)])
     importar_planilla(ruta_planilla)
-    Arbol.objects.update(co2_simulado=False)
+    Arbol.objects.update(co2_simulado=True)  # una marca vieja, puesta antes de la decisión
 
     importar_planilla(ruta_planilla)
 
-    assert Arbol.objects.get().co2_simulado is True
+    assert Arbol.objects.get().co2_simulado is False

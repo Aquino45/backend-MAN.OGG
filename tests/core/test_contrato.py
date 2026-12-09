@@ -86,7 +86,7 @@ def test_todo_external_value_esta_en_la_lista_de_ejemplos(contrato):
 
 
 def test_la_version_del_contrato_es_la_vigente(contrato):
-    assert contrato["info"]["version"] == "0.8.0"
+    assert contrato["info"]["version"] == "0.8.1"
 
 
 @pytest.mark.parametrize("nombre_schema", ["Arbol", "ArbolResumen"])
@@ -221,3 +221,11 @@ def test_el_patron_del_back_es_el_del_contrato(contrato):
     from config.constantes.general import PATRON_CODIGO_ARBOL
 
     assert PATRON_CODIGO_ARBOL == contrato["components"]["schemas"]["CodigoArbol"]["pattern"]
+
+
+def test_el_contrato_dice_que_el_co2_de_la_planilla_es_real(contrato):
+    texto = contrato["info"]["description"]
+
+    assert "Mientras no llegue el dato real" not in texto
+    assert "El CO₂ de las planillas es dato real" in texto
+    assert contrato["info"]["version"] == "0.8.1"

@@ -24,7 +24,7 @@
     "foto_miniatura_url": null,
     "co2_almacenado_kg": 104658.7,
     "co2_captura_anual_kg": 1593.38,
-    "co2_simulado": true,
+    "co2_simulado": false,
     "destacado": false,
     "motivo_destacado": null
    }
@@ -52,7 +52,7 @@
     "foto_miniatura_url": null,
     "co2_almacenado_kg": 96.59,
     "co2_captura_anual_kg": 4.1,
-    "co2_simulado": true,
+    "co2_simulado": false,
     "destacado": false,
     "motivo_destacado": null
    }
@@ -80,7 +80,7 @@
     "foto_miniatura_url": null,
     "co2_almacenado_kg": 5394.65,
     "co2_captura_anual_kg": 177.08,
-    "co2_simulado": true,
+    "co2_simulado": false,
     "destacado": false,
     "motivo_destacado": null
    }

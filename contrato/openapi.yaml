@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Censo arbóreo UPeU Lima — API
-  version: 0.8.0
+  version: 0.8.1
   description: |
     Contrato entre el back y el front (solo lectura, v1 del lunes 12/10/2026).
 
@@ -11,7 +11,7 @@ info:
     - Coordenadas: la BD guarda UTM 18S (EPSG:32718) y la API entrega WGS84 (EPSG:4326). En GeoJSON el orden es `[longitud, latitud]`; en la cartilla van `lat` y `lon` aparte.
     - Todo campo de la cartilla viene siempre en la respuesta. Si no hay dato, viene `null`, y el front muestra «Sin dato». Nunca se rellena con un valor inventado.
     - Solo hay datos de campo: todo árbol viene de la brigada. No existe una marca de datos de ejemplo.
-    - El CO₂ lo calcula el stakeholder en gabinete. La API solo lo entrega. Mientras no llegue el dato real, los valores son una estimación simulada y `co2_simulado: true` lo indica.
+    - El CO₂ lo calcula el stakeholder en gabinete y la API solo lo entrega. El CO₂ de las planillas es dato real; `co2_simulado: true` queda reservado para una estimación que se vaya a reemplazar y hoy vale `false` en todo árbol de campo.
 servers:
   - url: '{base}/api/v1'
     description: El back. En desarrollo, `{base}` sale de `API_PUERTO` del `.env` del back; el front lo lee de `VITE_API_URL`.
@@ -208,7 +208,7 @@ components:
         foto_miniatura_url: { type: [string, 'null'], format: uri }
         co2_almacenado_kg: { type: [number, 'null'], minimum: 0, description: kg de CO₂ equivalente; lo calcula el stakeholder. }
         co2_captura_anual_kg: { type: [number, 'null'], minimum: 0, description: kg de CO₂ por año; lo calcula el stakeholder. }
-        co2_simulado: { type: boolean, description: 'true si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real' }
+        co2_simulado: { type: boolean, description: 'true solo si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real (el de las planillas lo es)' }
         destacado: { type: boolean, description: 'Árbol destacado del sector, elegido por la administración del censo (con un tope por sector)' }
         motivo_destacado: { type: [string, 'null'], description: 'Por qué se destaca; `null` si no es destacado' }
     ArbolResumenFeature:
@@ -294,7 +294,7 @@ components:
         foto_miniatura_url: { type: [string, 'null'], format: uri }
         co2_almacenado_kg: { type: [number, 'null'], minimum: 0, description: kg de CO₂ equivalente; lo calcula el stakeholder. }
         co2_captura_anual_kg: { type: [number, 'null'], minimum: 0, description: kg de CO₂ por año; lo calcula el stakeholder. }
-        co2_simulado: { type: boolean, description: 'true si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real' }
+        co2_simulado: { type: boolean, description: 'true solo si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real (el de las planillas lo es)' }
         fuente: { type: string, minLength: 1, description: De dónde sale el registro (planilla, fila, foto). Nunca vacío. }
         fecha_registro: { type: [string, 'null'], format: date }
         destacado: { type: boolean, description: 'Árbol destacado del sector, elegido por la administración del censo (con un tope por sector)' }

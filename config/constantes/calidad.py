@@ -130,9 +130,9 @@ MOTIVO_HISTORIAL_RECALCULO_CALIDAD = "Recálculo de la calidad del registro"
 PARAMETRO_FILTRO_ESTADO_REGISTRO = "estado_registro"
 """Parámetro de la URL del filtro «Estado del registro» del panel (el índice enlaza a él)."""
 
-CO2_PLANILLA_ES_SIMULADO = True
-"""Decisión del stakeholder (11/10/2026): el CO₂ que trae la planilla se muestra como simulado
-hasta que llegue el dato real. Ese día se cambia a `False` aquí, o se desmarca en el panel."""
+CO2_PLANILLA_ES_SIMULADO = False
+"""Decisión del stakeholder (09/12/2026): el CO₂ que trae la planilla es dato real, no simulado.
+Si algún día llegara una estimación, se cambia a `True` aquí o se marca en el panel."""
 
 ETIQUETA_CO2_SIMULADO = "CO₂ simulado"
 """Nombre de la casilla de CO₂ simulado en el panel."""

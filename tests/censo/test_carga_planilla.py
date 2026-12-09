@@ -748,3 +748,17 @@ def test_confirmar_un_lote_ya_cancelado_no_lo_pisa_y_avisa(lote_mixto, cliente_a
     lote_mixto.refresh_from_db()
     assert lote_mixto.estado == ESTADO_LOTE_CANCELADO
     assert list(Arbol.todos.values_list("codigo", flat=True)) == ["S01-A004"]
+
+
+def test_la_carga_web_guarda_el_co2_de_la_planilla_como_dato_real(
+    cliente_administrador, tmp_path, punto
+):
+    lote = cargar(
+        cliente_administrador, tmp_path, [fila_buena(punto, "S01-A001", co2_almacenado_kg=120.5)]
+    )
+
+    cliente_administrador.post(url("confirmar", lote))
+
+    arbol = Arbol.todos.get(codigo="S01-A001")
+    assert arbol.co2_almacenado_kg == Decimal("120.5")
+    assert arbol.co2_simulado is False

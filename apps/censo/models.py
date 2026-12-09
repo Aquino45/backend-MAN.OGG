@@ -137,8 +137,9 @@ class Arbol(models.Model):
     `estado_registro` y `motivos_revision` los pone la regla de calidad (nunca se editan a mano):
     un árbol nuevo nace «en revisión» y solo sale en la API cuando la regla lo publica.
 
-    `co2_simulado` dice que el CO₂ es una estimación que se reemplazará por el dato real; sin
-    ningún CO₂ queda en falso (lo asegura la regla de calidad).
+    `co2_simulado` dice que el CO₂ es una estimación que se reemplazará por el dato real. El CO₂
+    de la planilla es dato real, así que entra en falso; sin ningún CO₂ también queda en falso
+    (lo asegura la regla de calidad).
 
     `ubicacion_editada_en_panel` dice que alguien corrigió la ubicación a mano en el panel (y
     `fecha_ubicacion_editada` cuándo): mientras esté activa, la planilla no la pisa.
