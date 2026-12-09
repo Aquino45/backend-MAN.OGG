@@ -65,6 +65,10 @@ CAMPOS_NUMERICOS_PLANILLA = frozenset(
 CAMPOS_CON_NOTA_PLANILLA = frozenset({"dap_cm", "copa_ns_m", "copa_eo_m"})
 """Campos cuyo texto no numérico (p. ej. «muerto») se conserva como nota en `observaciones`."""
 
+CAMPOS_NOTA_SIN_BLOQUEO_PLANILLA = frozenset({"copa_ns_m", "copa_eo_m"})
+"""Campos cuyo texto no numérico («No estimable») queda como nota en `observaciones` y no manda el
+registro a revisión: el dato queda vacío y la copa es opcional (decisión del 09/12/2026)."""
+
 FORMATO_CODIGO_CALCULADO = "S{sector:02d}-A{orden:03d}"
 """Misma regla de la fórmula de la planilla: sector con 2 dígitos y orden en el sector con 3."""
 

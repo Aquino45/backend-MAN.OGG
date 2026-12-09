@@ -64,6 +64,7 @@ from config.constantes.planilla import (
     CAMPO_FILA_EN_HOJA,
     CAMPO_HOJA_ORIGEN,
     CAMPOS_CON_NOTA_PLANILLA,
+    CAMPOS_NOTA_SIN_BLOQUEO_PLANILLA,
     CAMPOS_NUMERICOS_PLANILLA,
     COLUMNAS_PLANILLA,
     ENCABEZADO_COORDENADAS_NO_RECONOCIDAS,
@@ -204,7 +205,8 @@ def _leer_numeros(fila):
         if texto is not None:
             encabezado = ENCABEZADO_POR_CAMPO[campo]
             fila.numeros_no_validos.append(ValorNoValido(fila.codigo, encabezado, texto))
-            fila.textos_no_numericos[campo] = texto
+            if campo not in CAMPOS_NOTA_SIN_BLOQUEO_PLANILLA:
+                fila.textos_no_numericos[campo] = texto
             if campo in CAMPOS_CON_NOTA_PLANILLA:
                 notas.append(FORMATO_NOTA_PLANILLA.format(encabezado=encabezado, texto=texto))
     return notas

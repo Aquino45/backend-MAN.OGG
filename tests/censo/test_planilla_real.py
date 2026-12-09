@@ -190,3 +190,25 @@ def test_una_especie_que_no_esta_en_la_tabla_no_manda_a_revision(ruta_planilla, 
     arbol = Arbol.objects.get(codigo="S01-262")
     assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
     assert arbol.especie is None
+
+
+def test_no_estimable_en_la_copa_se_guarda_como_nota_y_no_bloquea(ruta_planilla, punto_dentro):
+    encabezados = [*ENCABEZADOS_REALES, "Diámetro copa N-S (m)", "Diámetro copa E-O (m)"]
+    fila = [*fila_real("S01-262", punto_dentro), "No estimable", "No estimable"]
+    libro = libro_con({"A": [encabezados, fila]})
+
+    importar_planilla(guardar(libro, ruta_planilla))
+
+    arbol = Arbol.objects.get(codigo="S01-262")
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert (arbol.copa_ns_m, arbol.copa_eo_m) == (None, None)
+    assert "Diámetro copa N-S (m) en planilla: No estimable" in arbol.observaciones
+
+
+def test_una_altura_fuera_de_rango_sigue_en_revision(ruta_planilla, punto_dentro):
+    encabezados = [*ENCABEZADOS_REALES, "Altura total (m)"]
+    libro = libro_con({"A": [encabezados, [*fila_real("S01-262", punto_dentro), 100]]})
+
+    importar_planilla(guardar(libro, ruta_planilla))
+
+    assert Arbol.objects.get(codigo="S01-262").estado_registro == ESTADO_REGISTRO_EN_REVISION
