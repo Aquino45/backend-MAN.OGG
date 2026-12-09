@@ -24,9 +24,9 @@ CONSULTAS_DE_LA_CARTILLA = 1 + 2  # el árbol (con su especie y estados), más a
 
 
 def crear_arbol(codigo, sector_id=1, **extra):
-    """Árbol de prueba completo y publicado (`demo=True`, sin brigada); con `extra` se cambia."""
+    """Árbol de prueba completo y publicado (sin brigada); con `extra` se cambia."""
     extra.setdefault("brigada", None)
-    return arbol_evaluado(codigo, sector_id, demo=True, **extra)
+    return arbol_evaluado(codigo, sector_id, **extra)
 
 
 def punto_utm(coordenadas):

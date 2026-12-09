@@ -109,9 +109,8 @@ def test_un_juvenil_sigue_sin_poder_traer_un_dap_fuera_de_rango():
     assert campos_de(evaluar_en_sector(arbol)) == ["dap_cm"]
 
 
-@pytest.mark.parametrize("demo", [True, False])
-def test_la_brigada_es_opcional_y_nunca_manda_a_revision(demo):
-    assert evaluar_en_sector(arbol_en_memoria(demo=demo, brigada=None)) == []
+def test_la_brigada_es_opcional_y_nunca_manda_a_revision():
+    assert evaluar_en_sector(arbol_en_memoria(brigada=None)) == []
 
 
 def test_un_destacado_sin_motivo_se_publica():
@@ -277,15 +276,13 @@ def test_un_arbol_nuevo_nace_en_revision(sectores):
 def test_el_helper_de_tests_crea_un_arbol_real_publicado(sectores):
     arbol = arbol_evaluado()
 
-    assert arbol.demo is False
     assert texto_de(arbol, "brigada")
     assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
 
 
-def test_el_helper_de_tests_crea_un_arbol_de_ejemplo_publicado_sin_brigada(sectores):
-    arbol = arbol_evaluado("S02-D001", sector_id=2, demo=True, brigada=None)
+def test_el_helper_de_tests_crea_un_arbol_de_prueba_publicado_sin_brigada(sectores):
+    arbol = arbol_evaluado("S02-A001", sector_id=2, brigada=None)
 
-    assert arbol.demo is True
     assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
 
 
@@ -411,28 +408,15 @@ def aplicado(**cambios):
     return arbol
 
 
-def test_un_ejemplo_con_co2_queda_marcado_como_simulado():
-    assert aplicado(demo=True, brigada=None, co2_simulado=False).co2_simulado is True
-
-
-def test_un_ejemplo_con_un_solo_co2_queda_marcado_como_simulado():
-    arbol = aplicado(demo=True, brigada=None, co2_captura_anual_kg=None, co2_simulado=False)
-
-    assert arbol.co2_simulado is True
-
-
-@pytest.mark.parametrize("demo", [True, False])
-def test_sin_ningun_co2_la_marca_se_quita(demo):
-    arbol = aplicado(
-        demo=demo, co2_almacenado_kg=None, co2_captura_anual_kg=None, co2_simulado=True
-    )
+def test_sin_ningun_co2_la_marca_se_quita():
+    arbol = aplicado(co2_almacenado_kg=None, co2_captura_anual_kg=None, co2_simulado=True)
 
     assert arbol.co2_simulado is False
 
 
-def test_un_real_con_co2_respeta_la_marca_puesta_a_mano():
-    assert aplicado(demo=False, co2_simulado=False).co2_simulado is False
-    assert aplicado(demo=False, co2_simulado=True).co2_simulado is True
+def test_con_co2_se_respeta_la_marca_puesta_a_mano():
+    assert aplicado(co2_simulado=False).co2_simulado is False
+    assert aplicado(co2_simulado=True).co2_simulado is True
 
 
 def test_la_marca_de_co2_simulado_se_persiste_con_los_campos_del_estado():

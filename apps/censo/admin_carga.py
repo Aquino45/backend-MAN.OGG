@@ -216,7 +216,6 @@ class CargaPlanillaAdmin(ModelAdmin):
             (textos["etiqueta_codigos_publicados"], lote.resultado["publicados"]),
             (textos["etiqueta_codigos_en_revision"], lote.resultado["en_revision"]),
             (textos["etiqueta_codigos_no_incorporados"], lote.resultado["no_incorporados"]),
-            (textos["etiqueta_codigos_ejemplo"], lote.resultado["ejemplo_sin_cambios"]),
         ]
         del_panel = lote.resultado.get("ubicaciones_del_panel", [])
         if del_panel:

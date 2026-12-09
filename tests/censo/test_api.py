@@ -22,7 +22,7 @@ SECTOR_INEXISTENTE = 99
 CODIGO_INEXISTENTE = "S01-Z999"
 CODIGOS_MAL_FORMADOS = ["S01-A0010", "abc"]
 METODOS_DE_ESCRITURA = ["post", "put", "patch", "delete"]
-LLAVES_DE_ARBOL_EN_EL_CONTRATO = 34
+LLAVES_DE_ARBOL_EN_EL_CONTRATO = 33
 CAMPOS_UTM = ("utm_este_m", "utm_norte_m")
 IDENTIFICACION_COMPLETA = "Identificada"
 ORIGEN_COMPLETO = "Nativa"
@@ -30,7 +30,7 @@ OBSERVACIONES_COMPLETAS = "Junto a la banca"
 TASA_BAJA = "2/min"
 MOTIVO_DESTACADO = "Ejemplar de mayor copa del sector"
 RUTA_CAPSULAS = Path(__file__).resolve().parents[2] / "datos" / "capsulas" / "capsulas-v0.json"
-TOTAL_DE_AYUDAS_DEL_ARCHIVO = 18
+TOTAL_DE_AYUDAS_DEL_ARCHIVO = 17
 
 
 def _cargar_script():
@@ -68,12 +68,13 @@ def cumple_schema(contrato):
 
 
 def crear_arbol(codigo, sector_id=1, ubicacion_utm=None, **extra):
-    """Árbol de prueba completo y publicado: `demo=True`, sin brigada y con fuente."""
+    """Árbol de prueba completo y publicado: sin brigada y con fuente."""
     if ubicacion_utm:
         extra["ubicacion"] = Point(*ubicacion_utm, srid=SRID_UTM_CENSO)
     extra.setdefault("brigada", None)
     extra.setdefault("fuente", FUENTE_PRUEBA)
-    return arbol_evaluado(codigo, sector_id, demo=True, **extra)
+    extra.setdefault("co2_simulado", True)
+    return arbol_evaluado(codigo, sector_id, **extra)
 
 
 @pytest.fixture
@@ -231,7 +232,6 @@ def test_resumen_no_expone_campos_fuera_del_contrato(cliente_api, arboles_del_se
         "dap_cm",
         "estado_general",
         "foto_miniatura_url",
-        "demo",
         "destacado",
         "motivo_destacado",
         "co2_almacenado_kg",
@@ -283,7 +283,7 @@ def test_arbol_200_con_la_forma_del_contrato(cliente_api, arboles_del_sector_1, 
     assert cartilla["sector"] == 1
     assert cartilla["dap_cm"] == 35.25
     assert cartilla["altura_total_m"] == 8.5
-    assert cartilla["demo"] is True
+    assert "demo" not in cartilla
     assert cartilla["fuente"] == FUENTE_PRUEBA
     assert cartilla["foto_url"] is None
     assert cartilla["foto_miniatura_url"] is None

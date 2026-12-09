@@ -10,7 +10,6 @@ from django.contrib.admin.helpers import ActionForm
 from django.db import transaction
 from django.http import HttpResponseRedirect
 from django.urls import reverse
-from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 from unfold.admin import ModelAdmin
 
@@ -30,7 +29,6 @@ from apps.censo.models import Arbol, ArbolEnPapelera
 from apps.censo.servicios import papelera
 from config.constantes.general import TOPE_DESTACADOS_POR_SECTOR
 from config.constantes.panel import (
-    AVISO_ARBOL_DE_EJEMPLO,
     AYUDA_CO2_ADMIN,
     CAMPO_MOTIVO_ELIMINACION,
     CAMPOS_FUERA_DE_LA_REVERSION,
@@ -40,7 +38,6 @@ from config.constantes.panel import (
     PAGINA_ADMIN,
     TITULO_ADMIN,
 )
-from config.constantes.permisos import PERMISO_CAMBIAR_DEMO
 
 admin.site.site_header = TITULO_ADMIN
 admin.site.site_title = TITULO_ADMIN
@@ -78,7 +75,6 @@ class ArbolAdmin(
         "chip_estado_registro",
         "motivos_de_revision",
         "chip_destacado",
-        "chip_ejemplo",
     )
     list_filter = (
         FiltroEstadoRegistro,
@@ -87,7 +83,6 @@ class ArbolAdmin(
         filtro_relacionado("grupo", "grupo"),
         "estado_general",
         "destacado",
-        "demo",
         "co2_simulado",
     )
     list_per_page = PAGINA_ADMIN
@@ -102,7 +97,6 @@ class ArbolAdmin(
     readonly_fields = (
         "origen_de_la_especie",
         "valores_originales",
-        "tipo_de_dato",
         "bloque_estado_registro",
         "uid",
         "fila_origen",
@@ -120,7 +114,6 @@ class ArbolAdmin(
             "Identificación",
             {
                 "fields": (
-                    "tipo_de_dato",
                     ("codigo", "uid"),
                     "sector",
                     "fecha_registro",
@@ -169,7 +162,6 @@ class ArbolAdmin(
                     "fuente",
                     "fila_origen",
                     "valores_originales",
-                    "demo",
                     "creado_en",
                     "actualizado_en",
                     "eliminado_en",
@@ -179,20 +171,6 @@ class ArbolAdmin(
             },
         ),
     )
-
-    @admin.display(description="Tipo de dato")
-    def tipo_de_dato(self, arbol):
-        if arbol.demo:
-            return format_html('<p class="errornote">{}</p>', AVISO_ARBOL_DE_EJEMPLO)
-        return "Dato del censo"
-
-    def get_readonly_fields(self, request, obj=None):
-        """La marca `demo` es de solo lectura para quien no tiene el permiso `cambiar_demo`."""
-        campos = list(super().get_readonly_fields(request, obj))
-        sin_permiso = not request.user.has_perm(f"{self.opts.app_label}.{PERMISO_CAMBIAR_DEMO}")
-        if sin_permiso or self._es_reversion(request):
-            campos.append("demo")
-        return campos
 
     def _es_reversion(self, request):
         """True en la pantalla de volver a una versión anterior del historial."""
@@ -269,12 +247,11 @@ class PapeleraAdmin(ChipsDeEstado, ColumnasDeEspecie, ModelAdmin):
         "miniatura",
         "sector",
         "nombre_comun",
-        "chip_ejemplo",
         "eliminado_por",
         "eliminado_en",
         "motivo_eliminacion",
     )
-    list_filter = (filtro_relacionado("sector", "sector"), "demo")
+    list_filter = (filtro_relacionado("sector", "sector"),)
     list_per_page = PAGINA_ADMIN
     search_fields = (
         "codigo",

@@ -393,7 +393,7 @@ def test_el_editor_no_puede_quitar_la_marca(cliente_editor, arbol):
 
 def test_el_administrador_quita_la_marca_desde_el_panel(cliente_administrador, arbol):
     Arbol.todos.filter(pk=arbol.pk).update(ubicacion_editada_en_panel=True)
-    datos = datos_del_arbol(ubicacion=en_el_widget(arbol.ubicacion), demo="")
+    datos = datos_del_arbol(ubicacion=en_el_widget(arbol.ubicacion))
 
     cliente_administrador.post(ruta_de_cambio(arbol), datos)
 
@@ -405,7 +405,7 @@ def test_el_administrador_que_mueve_el_pin_con_la_casilla_marcada_la_conserva(
     cliente_administrador, arbol
 ):
     nueva = punto_utm(arbol.ubicacion.x + DESPLAZAMIENTO_M, arbol.ubicacion.y)
-    datos = datos_del_arbol(ubicacion=en_el_widget(nueva), demo="")
+    datos = datos_del_arbol(ubicacion=en_el_widget(nueva))
 
     cliente_administrador.post(ruta_de_cambio(arbol), datos)
 

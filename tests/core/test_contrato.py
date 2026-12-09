@@ -86,7 +86,7 @@ def test_todo_external_value_esta_en_la_lista_de_ejemplos(contrato):
 
 
 def test_la_version_del_contrato_es_la_vigente(contrato):
-    assert contrato["info"]["version"] == "0.6.0"
+    assert contrato["info"]["version"] == "0.7.0"
 
 
 @pytest.mark.parametrize("nombre_schema", ["Arbol", "ArbolResumen"])
@@ -164,13 +164,22 @@ def test_la_ficha_de_la_cartilla_puede_ser_nula(contrato):
     assert {"$ref": "#/components/schemas/FichaEspecie"} in opciones
 
 
-@pytest.mark.parametrize("archivo", ["arbol-real.json", "arbol-demo.json"])
+@pytest.mark.parametrize("archivo", ["arbol-real.json"])
 def test_las_capsulas_de_un_ejemplo_no_repiten_campo(archivo):
     ruta = validar_contrato.CARPETA_EJEMPLOS / archivo
     campos = [capsula["campo"] for capsula in json.loads(ruta.read_text("utf-8"))["capsulas"]]
 
     assert campos
     assert len(campos) == len(set(campos))
+
+
+def test_el_contrato_no_tiene_marca_de_datos_de_ejemplo(contrato):
+    esquemas = contrato["components"]["schemas"]
+
+    for nombre in ("Arbol", "ArbolResumen"):
+        assert "demo" not in esquemas[nombre]["properties"], nombre
+        assert "demo" not in esquemas[nombre]["required"], nombre
+    assert "arbol-demo.json" not in validar_contrato.EJEMPLOS
 
 
 def test_la_cartilla_y_el_resumen_exigen_el_co2_y_su_marca_de_simulado(contrato):

@@ -30,7 +30,6 @@ from config.constantes.permisos import (
 )
 from tests.censo.conftest import (
     FUENTE_PANEL,
-    arbol_de_ejemplo,
     arbol_evaluado,
     cliente_de,
     usuario_con_rol,
@@ -147,8 +146,9 @@ def test_el_administrador_tiene_todo_y_el_editor_no(usuario_administrador, usuar
     ) | set(PERMISOS_CARGA_POR_ROL[NOMBRE_ROL_EDITOR]) | set(
         PERMISOS_CATALOGOS_POR_ROL[NOMBRE_ROL_EDITOR]
     )
-    assert {"change_sector", "cambiar_demo", "delete_arbolenpapelera"} <= administrador
-    assert not {"change_sector", "add_sector", "cambiar_demo", "delete_arbolenpapelera"} & editor
+    assert {"change_sector", "delete_arbolenpapelera"} <= administrador
+    assert not {"change_sector", "add_sector", "delete_arbolenpapelera"} & editor
+    assert "cambiar_demo" not in administrador | editor
     assert {"add_arbol", "change_arbol", "delete_arbol", "change_arbolenpapelera"} <= editor
 
 
@@ -209,18 +209,6 @@ def test_la_migracion_de_roles_crea_los_permisos_si_aun_no_existen(db):
         assert sorted(asignados) == sorted(codigos)
 
 
-def test_la_marca_demo_solo_la_cambia_quien_tiene_el_permiso(
-    sectores, cliente_editor, cliente_administrador
-):
-    cliente_editor.post(reverse("admin:censo_arbol_add"), datos_de_alta(demo="on"))
-    cliente_administrador.post(
-        reverse("admin:censo_arbol_add"), datos_de_alta(codigo="S01-A011", demo="on")
-    )
-
-    assert Arbol.objects.get(codigo="S01-A010").demo is False
-    assert Arbol.objects.get(codigo="S01-A011").demo is True
-
-
 def test_las_contrasenas_debiles_se_rechazan():
     for clave in ("12345678", "password", "corta"):
         with pytest.raises(ValidationError):
@@ -270,14 +258,6 @@ def test_un_codigo_de_la_papelera_se_rechaza_con_mensaje_y_sin_error_de_bd(
     assert respuesta.status_code == 200
     assert "está en la papelera; puede restaurarse" in respuesta.content.decode()
     assert Arbol.todos.filter(codigo="S01-A002").count() == 1
-
-
-def test_un_arbol_de_ejemplo_muestra_el_aviso(panel_con_datos, cliente_editor):
-    vigente, _ = panel_con_datos
-
-    pagina = cliente_editor.get(reverse("admin:censo_arbol_change", args=[vigente.pk]))
-
-    assert "Dato de ejemplo" in pagina.content.decode()
 
 
 # --- eliminar = mover a la papelera -----------------------------------------------------------
@@ -360,7 +340,7 @@ def test_restaurar_en_un_sector_lleno_avisa_que_perdio_el_destacado(
 def test_solo_el_administrador_elimina_definitivamente(nuevo_arbol, usuario_administrador):
     ruta = reverse("admin:censo_arbolenpapelera_changelist")
     for numero in (1, 2):
-        mover_a_papelera(nuevo_arbol(f"S01-A00{numero}", demo=False), usuario_administrador, MOTIVO)
+        mover_a_papelera(nuevo_arbol(f"S01-A00{numero}"), usuario_administrador, MOTIVO)
     ids = list(Arbol.todos.values_list("pk", flat=True))
     datos = {"action": "delete_selected", "_selected_action": ids, "post": "yes"}
     editor = cliente_de(usuario_con_rol("otro-editor", NOMBRE_ROL_EDITOR))
@@ -714,7 +694,6 @@ def test_corregir_un_arbol_en_revision_en_el_panel_lo_publica_y_lo_avisa(
     arbol = arbol_evaluado("S01-A001", estado_general=None)
     ubicacion = arbol.ubicacion.transform(SRID_DEL_MAPA_DEL_PANEL, clone=True).wkt
     datos = datos_de_alta(codigo="S01-A001", ubicacion=ubicacion, **formulario_completo())
-    datos["demo"] = ""
 
     respuesta = cliente_editor.post(
         reverse("admin:censo_arbol_change", args=[arbol.pk]), datos, follow=True
@@ -800,20 +779,6 @@ def test_marcar_la_casilla_de_un_real_con_co2_se_guarda(sectores, cliente_editor
     cliente_editor.post(
         reverse("admin:censo_arbol_change", args=[arbol.pk]), {**datos, "co2_simulado": "on"}
     )
-    assert Arbol.objects.get(pk=arbol.pk).co2_simulado is True
-
-
-def test_un_ejemplo_con_co2_queda_simulado_aunque_se_desmarque_la_casilla(
-    sectores, cliente_administrador
-):
-    arbol = arbol_de_ejemplo("S01-A001")
-    assert arbol.co2_simulado is True
-    ubicacion = arbol.ubicacion.transform(SRID_DEL_MAPA_DEL_PANEL, clone=True).wkt
-    datos = datos_de_alta(codigo="S01-A001", ubicacion=ubicacion, **formulario_completo())
-    datos.update(demo="on", brigada="")
-
-    cliente_administrador.post(reverse("admin:censo_arbol_change", args=[arbol.pk]), datos)
-
     assert Arbol.objects.get(pk=arbol.pk).co2_simulado is True
 
 

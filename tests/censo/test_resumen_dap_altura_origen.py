@@ -10,7 +10,7 @@ from django.urls import reverse
 
 from apps.censo.models import Arbol
 from config.constantes.calidad import VALOR_TIPO_JUVENIL
-from tests.censo.conftest import arbol_de_ejemplo
+from tests.censo.conftest import arbol_de_prueba
 
 RUTA_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "validar_contrato.py"
 CAMPOS_DEL_RESUMEN = ("dap_cm", "altura_total_m", "origen")
@@ -39,10 +39,10 @@ def _cartilla(cliente_api, codigo):
 @pytest.fixture
 def arboles_variados(sectores):
     """Un árbol completo, un juvenil sin DAP, uno exótico y uno con origen de la planilla."""
-    arbol_de_ejemplo("S01-A001")
-    arbol_de_ejemplo("S01-A002", dap_cm=None, tipo_individuo=VALOR_TIPO_JUVENIL)
-    arbol_de_ejemplo("S01-A003", origen="Introducida / exótica")
-    de_la_planilla = arbol_de_ejemplo("S01-A004")
+    arbol_de_prueba("S01-A001")
+    arbol_de_prueba("S01-A002", dap_cm=None, tipo_individuo=VALOR_TIPO_JUVENIL)
+    arbol_de_prueba("S01-A003", origen="Introducida / exótica")
+    de_la_planilla = arbol_de_prueba("S01-A004")
     de_la_planilla.especie.origen = None
     de_la_planilla.especie.save()
     de_la_planilla.valores_originales = {"origen": ORIGEN_DE_LA_PLANILLA}
@@ -94,11 +94,11 @@ def _consultas_de_la_lista(cliente_api):
 
 def test_las_consultas_de_la_lista_no_crecen_con_los_arboles(cliente_api, sectores):
     for numero in range(1, CANTIDAD_BASE + 1):
-        arbol_de_ejemplo(f"S01-A{numero:03d}")
+        arbol_de_prueba(f"S01-A{numero:03d}")
     con_n = _consultas_de_la_lista(cliente_api)
 
     for numero in range(CANTIDAD_BASE + 1, 2 * CANTIDAD_BASE + 1):
-        arbol_de_ejemplo(f"S01-A{numero:03d}")
+        arbol_de_prueba(f"S01-A{numero:03d}")
     con_2n = _consultas_de_la_lista(cliente_api)
 
     assert con_2n == con_n

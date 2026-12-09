@@ -52,7 +52,7 @@ from config.constantes.mapa import (
     ETIQUETA_UBICACION_EDITADA_EN_PANEL,
 )
 from config.constantes.panel import MENSAJE_CODIGO_EN_PAPELERA
-from config.constantes.permisos import PERMISO_CAMBIAR_DEMO, PERMISO_CARGAR_PLANILLA
+from config.constantes.permisos import PERMISO_CARGAR_PLANILLA
 
 LARGO_CODIGO = 16
 """Largo máximo del código del árbol (el patrón usa 8 caracteres)."""
@@ -137,8 +137,8 @@ class Arbol(models.Model):
     `estado_registro` y `motivos_revision` los pone la regla de calidad (nunca se editan a mano):
     un árbol nuevo nace «en revisión» y solo sale en la API cuando la regla lo publica.
 
-    `co2_simulado` dice que el CO₂ es una estimación que se reemplazará por el dato real. Un árbol
-    de ejemplo con algún CO₂ siempre lo lleva marcado (lo aseguran la regla de calidad y la BD).
+    `co2_simulado` dice que el CO₂ es una estimación que se reemplazará por el dato real; sin
+    ningún CO₂ queda en falso (lo asegura la regla de calidad).
 
     `ubicacion_editada_en_panel` dice que alguien corrigió la ubicación a mano en el panel (y
     `fecha_ubicacion_editada` cuándo): mientras esté activa, la planilla no la pisa.
@@ -216,7 +216,6 @@ class Arbol(models.Model):
     )
     fuente = models.TextField(validators=[MinLengthValidator(1)], verbose_name="fuente")
     fila_origen = models.PositiveIntegerField(null=True, blank=True, verbose_name="fila de origen")
-    demo = models.BooleanField(default=False, verbose_name="de ejemplo")
     destacado = models.BooleanField(default=False, verbose_name="destacado")
     motivo_destacado = models.TextField(null=True, blank=True, verbose_name="motivo del destacado")
     estado_registro = models.CharField(
@@ -252,15 +251,8 @@ class Arbol(models.Model):
         ordering = ["codigo"]
         verbose_name = "árbol"
         verbose_name_plural = "árboles"
-        permissions = [(PERMISO_CAMBIAR_DEMO, "Puede cambiar la marca demo de un árbol")]
         constraints = [
             models.CheckConstraint(condition=~Q(fuente=""), name="arbol_fuente_no_vacia"),
-            models.CheckConstraint(
-                condition=Q(demo=False)
-                | Q(co2_simulado=True)
-                | (Q(co2_almacenado_kg__isnull=True) & Q(co2_captura_anual_kg__isnull=True)),
-                name="arbol_demo_con_co2_es_simulado",
-            ),
         ]
 
     def clean(self):

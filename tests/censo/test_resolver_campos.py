@@ -281,7 +281,6 @@ def test_con_el_catalogo_cargado_un_estado_sin_referencia_va_a_revision(sectores
 def test_sin_grupo_ni_brigada_un_arbol_real_se_publica(sectores):
     arbol = arbol_evaluado("S01-A001", brigada=None)
 
-    assert arbol.demo is False
     assert arbol.grupo is None
     assert aplicar(arbol) == []
 

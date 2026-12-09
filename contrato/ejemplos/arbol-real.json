@@ -28,7 +28,6 @@
  "co2_simulado": false,
  "fuente": "Brigada A, hoja Registro_Campo de arb2-corregido.xlsx, fila 2",
  "fecha_registro": null,
- "demo": false,
  "destacado": false,
  "motivo_destacado": null,
  "capsulas": [
@@ -132,12 +131,6 @@
    "campo": "ubicacion",
    "titulo": "Ubicación",
    "que_es": "El punto exacto del árbol en el campus, tomado con GPS. Sirve para volver a encontrarlo y seguirlo en el tiempo.",
-   "en_este_arbol": null
-  },
-  {
-   "campo": "demo",
-   "titulo": "Dato de ejemplo",
-   "que_es": "Este árbol todavía no viene del censo de campo: sus datos son de ejemplo para mostrar cómo funcionará el sistema. Se reemplazará cuando la brigada registre ese sector.",
    "en_este_arbol": null
   }
  ],

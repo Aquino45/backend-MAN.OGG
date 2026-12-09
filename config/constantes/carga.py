@@ -101,7 +101,6 @@ TEXTOS_CARGA_PLANILLA = {
     "etiqueta_codigos_publicados": "Publicados",
     "etiqueta_codigos_en_revision": "En revisión",
     "etiqueta_codigos_no_incorporados": "No incorporados",
-    "etiqueta_codigos_ejemplo": "De ejemplo sin cambios",
     "etiqueta_codigos_ubicacion_del_panel": AVISO_UBICACION_DEL_PANEL,
     "titulo_avisos": "Avisos de la planilla",
     "texto_sin_registros": "Ninguno",
@@ -127,8 +126,7 @@ FORMATO_SIN_PROBLEMAS = "No se detectaron registros inconsistentes ni duplicados
 FORMATO_CODIGO_NUEVO_NO_INCORPORADO = "El árbol {codigo} no está en el registro y no se incorporará"
 FORMATO_CODIGO_EXISTENTE_NO_ACTUALIZADO = "{codigo} no se actualiza; se mantiene lo que había"
 FORMATO_RESULTADO_CARGA = (
-    "{publicados} publicados · {en_revision} en revisión · {no_incorporados} no incorporados · "
-    "{ejemplo_sin_cambios} de ejemplo sin cambios"
+    "{publicados} publicados · {en_revision} en revisión · {no_incorporados} no incorporados"
 )
 """Frases de la carga con sus huecos."""
 

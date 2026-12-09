@@ -7,7 +7,6 @@ TITULO_ADMIN = "Censo arbóreo UPeU Lima — administración"
 """Encabezado, título del sitio y título del índice del panel de administración."""
 
 CAMPOS_FUERA_DE_LA_REVERSION = (
-    "demo",
     "eliminado_en",
     "eliminado_por",
     "motivo_eliminacion",
@@ -16,9 +15,8 @@ CAMPOS_FUERA_DE_LA_REVERSION = (
     "estado_registro",
     "motivos_revision",
 )
-"""Campos que volver a una versión nunca cambia: se quedan como están hoy. La marca demo se cambia
-solo en el formulario de edición, la papelera solo con sus acciones y el estado del registro, solo
-con la regla de calidad."""
+"""Campos que volver a una versión nunca cambia: se quedan como están hoy. La papelera se maneja
+solo con sus acciones y el estado del registro, solo con la regla de calidad."""
 
 CAMPO_MOTIVO_ELIMINACION = "motivo_eliminacion"
 """Nombre del campo donde el panel recibe el motivo para mandar árboles a la papelera."""
@@ -34,13 +32,10 @@ MENSAJE_RESTAURADO_SIN_DESTACADO = (
 )
 """Aviso cuando se restaura un destacado en un sector que ya está lleno."""
 
-AVISO_ARBOL_DE_EJEMPLO = "Dato de ejemplo: este árbol es simulado y no es del censo."
-"""Aviso visible en el panel para los árboles con `demo`."""
-
 AYUDA_CO2_ADMIN = (
     "Lo calcula el stakeholder; aquí solo se registra el resultado. Marca «CO₂ simulado» si los "
-    "valores son una estimación que se va a reemplazar por el dato real: un árbol de ejemplo con "
-    "CO₂ siempre queda marcado y, sin CO₂, la marca se quita sola."
+    "valores son una estimación que se va a reemplazar por el dato real. Sin CO₂, la marca se "
+    "quita sola."
 )
 """Ayuda del bloque de CO₂ del formulario del árbol."""
 
@@ -68,16 +63,12 @@ PAGINA_ADMIN = 50
 
 VARIANTE_CHIP_PUBLICADO = "publicado"
 VARIANTE_CHIP_REVISION = "revision"
-VARIANTE_CHIP_EJEMPLO = "ejemplo"
-VARIANTE_CHIP_CENSO = "censo"
 VARIANTE_CHIP_DESTACADO = "destacado"
 VARIANTE_CHIP_ACTIVO = "activo"
 VARIANTE_CHIP_INACTIVO = "inactivo"
 VARIANTES_CHIP = (
     VARIANTE_CHIP_PUBLICADO,
     VARIANTE_CHIP_REVISION,
-    VARIANTE_CHIP_EJEMPLO,
-    VARIANTE_CHIP_CENSO,
     VARIANTE_CHIP_DESTACADO,
     VARIANTE_CHIP_ACTIVO,
     VARIANTE_CHIP_INACTIVO,
@@ -99,8 +90,6 @@ VARIANTE_CHIP_POR_ESTADO_LOTE = {
 """Variante del chip según el estado de una carga de planilla."""
 
 TEXTOS_CHIPS_ADMIN = {
-    "ejemplo": "De ejemplo",
-    "censo": "Del censo",
     "destacado": "Destacado",
     "activo": "Activo",
     "inactivo": "Inactivo",
@@ -115,7 +104,6 @@ TEXTOS_CHIPS_ADMIN = {
 
 ETIQUETAS_COLUMNAS_ADMIN = {
     "miniatura": "Foto",
-    "ejemplo": "Origen del dato",
     "destacado": "Destacado",
     "ficha": "Ficha de especie",
     "revisada": "Revisión de la especie",
@@ -127,7 +115,6 @@ ETIQUETAS_COLUMNAS_ADMIN = {
 """Títulos de las columnas que el panel arma por su cuenta."""
 
 ETIQUETAS_FILTROS_ADMIN = {
-    "ejemplo": "De ejemplo",
     "destacado": "Destacado",
     "especie": "Especie",
     "grupo": "Grupo de la brigada",

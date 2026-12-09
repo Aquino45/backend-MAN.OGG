@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Censo arbóreo UPeU Lima — API
-  version: 0.6.0
+  version: 0.7.0
   description: |
     Contrato entre el back y el front (solo lectura, v1 del lunes 12/10/2026).
 
@@ -10,7 +10,7 @@ info:
     - Los nombres son los de `docs/requerimientos.md`, con la unidad en el nombre (`_m`, `_cm`, `_kg`).
     - Coordenadas: la BD guarda UTM 18S (EPSG:32718) y la API entrega WGS84 (EPSG:4326). En GeoJSON el orden es `[longitud, latitud]`; en la cartilla van `lat` y `lon` aparte.
     - Todo campo de la cartilla viene siempre en la respuesta. Si no hay dato, viene `null`, y el front muestra «Sin dato». Nunca se rellena con un valor inventado.
-    - `demo: true` marca los datos de ejemplo. El front los muestra como «Dato de ejemplo».
+    - Solo hay datos de campo: todo árbol viene de la brigada. No existe una marca de datos de ejemplo.
     - El CO₂ lo calcula el stakeholder en gabinete. La API solo lo entrega. Mientras no llegue el dato real, los valores son una estimación simulada y `co2_simulado: true` lo indica.
 servers:
   - url: '{base}/api/v1'
@@ -73,7 +73,7 @@ paths:
               schema: { $ref: '#/components/schemas/ArbolResumenColeccion' }
               examples:
                 sector1:
-                  summary: Tres árboles reales del sector 1 (uno sin especie todavía) y uno de ejemplo (demo)
+                  summary: Tres árboles reales del sector 1 (uno sin especie todavía)
                   externalValue: ./ejemplos/sector-1-arboles.json
         '404':
           $ref: '#/components/responses/NoEncontrado'
@@ -97,9 +97,6 @@ paths:
                 real:
                   summary: Dato real de la brigada (los campos que no se midieron vienen en null)
                   externalValue: ./ejemplos/arbol-real.json
-                demo:
-                  summary: Dato de ejemplo (demo true) con todos los campos llenos
-                  externalValue: ./ejemplos/arbol-demo.json
         '404':
           $ref: '#/components/responses/NoEncontrado'
 components:
@@ -177,7 +174,7 @@ components:
         total_arboles:
           type: integer
           minimum: 0
-          description: Árboles registrados en el sector, reales y demo juntos.
+          description: Árboles registrados y publicados en el sector.
     SectorFeature:
       type: object
       required: [type, id, geometry, properties]
@@ -197,7 +194,7 @@ components:
     ArbolResumen:
       type: object
       description: Lo necesario para listar el árbol, dibujarlo como punto y sacar cifras del conjunto (DAP, altura y origen). La cartilla completa sale de `/arboles/{codigo}`.
-      required: [codigo, uid, sector, nombre_comun, nombre_cientifico, origen, altura_total_m, dap_cm, estado_general, foto_miniatura_url, demo, destacado, motivo_destacado, co2_almacenado_kg, co2_captura_anual_kg, co2_simulado]
+      required: [codigo, uid, sector, nombre_comun, nombre_cientifico, origen, altura_total_m, dap_cm, estado_general, foto_miniatura_url, destacado, motivo_destacado, co2_almacenado_kg, co2_captura_anual_kg, co2_simulado]
       properties:
         codigo: { $ref: '#/components/schemas/CodigoArbol' }
         uid: { type: string, format: uuid, readOnly: true, description: 'Identificador estable del árbol: no cambia aunque cambie su código' }
@@ -212,7 +209,6 @@ components:
         co2_almacenado_kg: { type: [number, 'null'], minimum: 0, description: kg de CO₂ equivalente; lo calcula el stakeholder. }
         co2_captura_anual_kg: { type: [number, 'null'], minimum: 0, description: kg de CO₂ por año; lo calcula el stakeholder. }
         co2_simulado: { type: boolean, description: 'true si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real' }
-        demo: { type: boolean }
         destacado: { type: boolean, description: 'Árbol destacado del sector, elegido por la administración del censo (con un tope por sector)' }
         motivo_destacado: { type: [string, 'null'], description: 'Por qué se destaca; `null` si no es destacado' }
     ArbolResumenFeature:
@@ -267,7 +263,6 @@ components:
         - co2_simulado
         - fuente
         - fecha_registro
-        - demo
         - destacado
         - motivo_destacado
         - capsulas
@@ -302,7 +297,6 @@ components:
         co2_simulado: { type: boolean, description: 'true si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real' }
         fuente: { type: string, minLength: 1, description: De dónde sale el registro (planilla, fila, foto). Nunca vacío. }
         fecha_registro: { type: [string, 'null'], format: date }
-        demo: { type: boolean }
         destacado: { type: boolean, description: 'Árbol destacado del sector, elegido por la administración del censo (con un tope por sector)' }
         motivo_destacado: { type: [string, 'null'], description: 'Por qué se destaca; `null` si no es destacado' }
         capsulas:

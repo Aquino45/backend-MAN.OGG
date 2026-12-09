@@ -32,7 +32,7 @@ from config.constantes.permisos import (
     PERMISOS_CAPSULAS_POR_ROL,
     PERMISOS_POR_ROL,
 )
-from tests.censo.conftest import arbol_de_ejemplo
+from tests.censo.conftest import arbol_de_prueba
 
 RUTA_CAPSULAS = Path(__file__).resolve().parents[2] / "datos" / "capsulas" / "capsulas-v0.json"
 MIGRACION_DE_CAPSULAS = "apps.censo.migrations.0006_permisos_de_capsulas"
@@ -208,7 +208,7 @@ def test_los_arboles_que_llegan_por_alias_tienen_la_ficha_de_su_especie(nuevo_ar
 
 def test_una_ficha_sin_publicar_no_sale(sectores):
     crear_ficha(ficha_publicada=False)
-    arbol = arbol_de_ejemplo(nombre_cientifico="Schinus molle")
+    arbol = arbol_de_prueba(nombre_cientifico="Schinus molle")
 
     assert buscar_ficha(arbol) is None
     assert arbol_por_codigo("S01-A001").ficha_especie is None
@@ -228,7 +228,7 @@ def test_la_cartilla_trae_capsulas_y_ficha_con_dos_consultas_extra(
     sectores, django_assert_max_num_queries
 ):
     crear_ficha()
-    arbol_de_ejemplo(estado_general="Bueno", nombre_cientifico="Schinus molle")
+    arbol_de_prueba(estado_general="Bueno", nombre_cientifico="Schinus molle")
     crear_ayuda()
     crear_valor()
 
@@ -240,7 +240,7 @@ def test_la_cartilla_trae_capsulas_y_ficha_con_dos_consultas_extra(
 
 
 def test_la_cartilla_sin_ayudas_ni_fichas_trae_lista_vacia_y_null(sectores):
-    arbol_de_ejemplo()
+    arbol_de_prueba()
 
     cartilla = arbol_por_codigo("S01-A001")
 
@@ -249,7 +249,7 @@ def test_la_cartilla_sin_ayudas_ni_fichas_trae_lista_vacia_y_null(sectores):
 
 
 def test_la_cartilla_no_muestra_ayudas_inactivas_ni_valores_inactivos(sectores):
-    arbol_de_ejemplo(estado_general="Bueno")
+    arbol_de_prueba(estado_general="Bueno")
     crear_ayuda(activo=False)
     crear_ayuda("estado_copa", titulo="Copa")
     crear_valor(activo=False)
@@ -368,8 +368,8 @@ def test_los_cambios_de_las_tres_tablas_quedan_en_el_historial(db):
 def test_carga_el_archivo_real_completo_y_las_fichas_quedan_sin_publicar(db):
     reporte = cargar_capsulas(RUTA_CAPSULAS)
 
-    assert total_en_bd() == (18, 39, 3)
-    assert (reporte.ayudas.creados, reporte.valores.creados, reporte.fichas.creados) == (18, 39, 3)
+    assert total_en_bd() == (17, 39, 3)
+    assert (reporte.ayudas.creados, reporte.valores.creados, reporte.fichas.creados) == (17, 39, 3)
     assert set(AyudaCampo.objects.values_list("campo", flat=True)) == set(CAMPOS_CON_AYUDA)
     assert {v.campo for v in ValorCatalogo.objects.all()} <= set(CAMPOS_CATALOGADOS)
     assert not Especie.objects.filter(ficha_publicada=True).exists()
@@ -382,9 +382,9 @@ def test_la_carga_es_idempotente(db):
     segunda = cargar_capsulas(RUTA_CAPSULAS)
     tercera = cargar_capsulas(RUTA_CAPSULAS, actualizar=True)
 
-    assert total_en_bd() == (18, 39, 3)
+    assert total_en_bd() == (17, 39, 3)
     assert (segunda.ayudas.omitidos, segunda.valores.omitidos, segunda.fichas.omitidos) == (
-        18,
+        17,
         39,
         3,
     )
@@ -481,10 +481,10 @@ def test_el_comando_cuenta_lo_que_creo_actualizo_y_omitio(db):
     segunda = StringIO()
     call_command("cargar_capsulas", str(RUTA_CAPSULAS), "--actualizar", stdout=segunda)
 
-    assert "Ayudas: 18 creadas, 0 actualizadas, 0 omitidas" in salida.getvalue()
+    assert "Ayudas: 17 creadas, 0 actualizadas, 0 omitidas" in salida.getvalue()
     assert "Valores del catálogo: 39 creados, 0 actualizados, 0 omitidos" in salida.getvalue()
     assert "Fichas de especie: 3 creadas, 0 actualizadas, 0 omitidas" in salida.getvalue()
-    assert "Ayudas: 0 creadas, 0 actualizadas, 18 omitidas" in segunda.getvalue()
+    assert "Ayudas: 0 creadas, 0 actualizadas, 17 omitidas" in segunda.getvalue()
 
 
 def test_el_comando_falla_con_mensaje_si_el_archivo_no_sirve(db, tmp_path):

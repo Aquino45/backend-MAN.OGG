@@ -120,7 +120,6 @@ class ArbolResumenPropiedadesSerializer(serializers.Serializer):
     co2_almacenado_kg = serializers.FloatField(allow_null=True)
     co2_captura_anual_kg = serializers.FloatField(allow_null=True)
     co2_simulado = serializers.BooleanField()
-    demo = serializers.BooleanField()
     destacado = serializers.BooleanField()
     motivo_destacado = _TextoOpcional()
 
@@ -183,7 +182,6 @@ class ArbolSerializer(serializers.Serializer):
     co2_simulado = serializers.BooleanField()
     fuente = serializers.CharField()
     fecha_registro = serializers.DateField(allow_null=True)
-    demo = serializers.BooleanField()
     destacado = serializers.BooleanField()
     motivo_destacado = _TextoOpcional()
     capsulas = serializers.SerializerMethodField()

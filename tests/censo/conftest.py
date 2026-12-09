@@ -187,18 +187,11 @@ def especie_molle(db):
 
 
 @pytest.fixture
-def especies_demo(especie_molle):
-    """Las tres especies de los árboles simulados (con Schinus molle de `especie_molle`)."""
-    Especie.objects.create(nombre_cientifico="Prosopis pallida", nombre_comun="Huarango")
-    Especie.objects.create(nombre_cientifico="Roystonea regia", nombre_comun="Palma real")
-
-
-@pytest.fixture
 def nuevo_arbol(sectores):
-    """Fábrica de árboles de prueba: siempre con fuente y `demo=True` (nunca datos del censo)."""
+    """Fábrica de árboles de prueba: siempre con fuente (nunca datos del censo)."""
 
     def crear(codigo="S01-A001", sector_id=1, **extra):
-        datos = {"fuente": FUENTE_PANEL, "demo": True}
+        datos = {"fuente": FUENTE_PANEL}
         datos.update(extra)
         arbol = arbol_con_textos(codigo, sector_id, **datos)
         arbol.save()
@@ -236,18 +229,17 @@ def valores_de_arbol_completo():
     return dict(VALORES_COMPLETOS)
 
 
-def arbol_evaluado(codigo="S01-A001", sector_id=1, demo=False, **extra):
+def arbol_evaluado(codigo="S01-A001", sector_id=1, **extra):
     """Árbol de prueba completo y pasado por la regla de calidad: sale en la API.
 
-    Por defecto es de campo (`demo=False`, con brigada); para uno de ejemplo, `demo=True` y
-    `brigada=None`. Su punto está dentro de su sector. Con `extra` se cambia cualquier campo
-    (y la regla vuelve a decidir el estado). Siempre lleva `fuente`.
+    Lleva brigada; para uno sin brigada, `brigada=None`. Su punto está dentro de su sector. Con
+    `extra` se cambia cualquier campo (y la regla vuelve a decidir el estado). Siempre lleva
+    `fuente`.
     """
     datos = valores_de_arbol_completo()
     datos.update(
         ubicacion=Sector.objects.get(id=sector_id).geom.point_on_surface,
         fuente=FUENTE_PANEL,
-        demo=demo,
     )
     datos.update(extra)
     arbol = arbol_con_textos(codigo, sector_id, **datos)
@@ -256,10 +248,10 @@ def arbol_evaluado(codigo="S01-A001", sector_id=1, demo=False, **extra):
     return arbol
 
 
-def arbol_de_ejemplo(codigo="S01-A001", sector_id=1, **extra):
-    """Como `arbol_evaluado`, pero de ejemplo (`demo=True`, sin brigada)."""
+def arbol_de_prueba(codigo="S01-A001", sector_id=1, **extra):
+    """Como `arbol_evaluado`, pero sin brigada."""
     extra.setdefault("brigada", None)
-    return arbol_evaluado(codigo, sector_id, demo=True, **extra)
+    return arbol_evaluado(codigo, sector_id, **extra)
 
 
 def usuario_con_rol(nombre_usuario, nombre_rol):
