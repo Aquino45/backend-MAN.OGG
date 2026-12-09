@@ -9,6 +9,11 @@ Aquí solo viven los datos que **pueden ser públicos**. Los repos del proyecto 
 - **Licencia:** Contorno del campus © colaboradores de OpenStreetMap, licencia ODbL (https://www.openstreetmap.org/copyright).
 - **Cargarlo:** `docker compose run --rm api python manage.py importar_sectores datos/sectores/sectores-utm18s-v0.geojson`
 
+## `especies/historias-v0.json`
+- **Qué es:** historia, datos curiosos, fuentes y confianza de 20 especies del campus, para la cartilla de especie. Texto de contenido (no son datos del censo), con sus enlaces de fuente. Los avisos internos del documento original van en `notas_revision` y no se publican.
+- **Confianza:** alta (8), media (8) y baja (4: Molle chileno, Pino, Cupania y Mimosa, fichas provisionales a nivel de género que se publican a propósito, con `provisional: true`). Se editan después en el panel.
+- **Cargarlo:** `docker compose run --rm api python manage.py cargar_historias_especies datos/especies/historias-v0.json --seco` (ensayo; quita `--seco` para guardar, con `pg_dump` antes). Crea las especies que faltan y vincula sus árboles. Sin `--actualizar` solo llena lo vacío y nunca pisa lo editado en el panel.
+
 ## La planilla de la brigada NO entra al repo
 Columnas mínimas por hoja: `Sector`, `Nombre común`, `Nombre científico` y las coordenadas (`UTM Este (m)` y `UTM Norte (m)`, o `Este` y `Norte`, o `Latitud` y `Longitud`). El código sale de `Código por ubicación` (o `Código árbol`). Se leen todas las hojas que las traen; las demás (resúmenes, gráficos) se ignoran y el reporte las nombra. Las demás columnas son opcionales.
 

@@ -13,9 +13,12 @@ from simple_history.models import HistoricalRecords
 
 from config.constantes.catalogos import (
     CAMPO_ORIGEN,
+    CONFIANZA_BAJA,
+    CONFIANZAS_FICHA,
     DECIMALES_DENSIDAD_MADERA,
     DIGITOS_DENSIDAD_MADERA,
     FORMAS_ESPECIE,
+    MENSAJE_CONFIANZA_BAJA_SIN_MARCA,
     MENSAJE_FICHA_PUBLICADA_INCOMPLETA,
 )
 from config.constantes.general import LARGO_TEXTO
@@ -30,9 +33,11 @@ class Especie(models.Model):
     """Una especie del censo, con su origen y su ficha de ayuda para la cartilla.
 
     `alias` son otros nombres con que llega la especie en la planilla (uno por línea) y
-    `beneficios`, un beneficio por línea. La ficha sale en la cartilla solo si `ficha_publicada`
-    (con el OK del stakeholder) y siempre cita su fuente. `revisada` en falso dice que la especie
-    se creó a partir de un nombre que nadie ha confirmado todavía.
+    `beneficios` y `datos_curiosos`, uno por línea. La ficha sale en la cartilla solo si
+    `ficha_publicada` (con el OK del stakeholder) y siempre cita su fuente (una por línea).
+    `confianza_ficha` y `notas_revision` son internas: nunca salen por la API. Una ficha de
+    confianza baja solo se publica a propósito, con `publicacion_provisional`. `revisada` en
+    falso dice que la especie se creó a partir de un nombre que nadie ha confirmado todavía.
     """
 
     nombre_cientifico = models.CharField(
@@ -74,10 +79,36 @@ class Especie(models.Model):
         help_text="De dónde sale el texto de la ficha.",
         verbose_name="fuente de la ficha",
     )
+    historia = models.TextField(null=True, blank=True, verbose_name="historia")
+    datos_curiosos = models.TextField(
+        blank=True,
+        default="",
+        help_text="Un dato curioso por línea.",
+        verbose_name="datos curiosos",
+    )
+    confianza_ficha = models.CharField(
+        max_length=LARGO_TEXTO,
+        choices=CONFIANZAS_FICHA,
+        null=True,
+        blank=True,
+        verbose_name="confianza de la ficha",
+        help_text="Qué tan firme es el contenido. Solo se ve en el panel.",
+    )
+    notas_revision = models.TextField(
+        blank=True,
+        default="",
+        help_text="Avisos internos para quien revise la ficha. Nunca salen en la cartilla.",
+        verbose_name="notas de revisión",
+    )
     ficha_publicada = models.BooleanField(
         default=False,
         verbose_name="ficha publicada",
         help_text="La ficha de especie sale en la cartilla solo si está publicada.",
+    )
+    publicacion_provisional = models.BooleanField(
+        default=False,
+        verbose_name="publicar aunque la confianza sea baja",
+        help_text="Marca explícita para publicar una ficha de confianza baja (provisional).",
     )
     revisada = models.BooleanField(default=True, verbose_name="revisada")
     history = HistoricalRecords()
@@ -89,9 +120,23 @@ class Especie(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=Q(ficha_publicada=False)
-                | (~Q(beneficios="") & ~Q(fuente_ficha="") & Q(nombre_comun__isnull=False)),
+                | (
+                    ~Q(fuente_ficha="")
+                    & Q(nombre_comun__isnull=False)
+                    & (
+                        ~Q(beneficios="")
+                        | (Q(historia__isnull=False) & ~Q(historia=""))
+                        | ~Q(datos_curiosos="")
+                    )
+                ),
                 name="especie_ficha_publicada_completa",
-            )
+            ),
+            models.CheckConstraint(
+                condition=Q(ficha_publicada=False)
+                | ~Q(confianza_ficha=CONFIANZA_BAJA)
+                | Q(publicacion_provisional=True),
+                name="especie_confianza_baja_se_publica_a_proposito",
+            ),
         ]
 
     def clean(self):
@@ -101,9 +146,14 @@ class Especie(models.Model):
             setattr(self, campo, (getattr(self, campo) or "").strip() or None)
         self.dato_curioso = (self.dato_curioso or "").strip() or None
         self.cuidados = (self.cuidados or "").strip() or None
-        completa = self.nombre_comun and self.beneficios.strip() and self.fuente_ficha.strip()
+        self.historia = (self.historia or "").strip() or None
+        con_texto = self.beneficios.strip() or self.historia or self.datos_curiosos.strip()
+        completa = self.nombre_comun and self.fuente_ficha.strip() and con_texto
         if self.ficha_publicada and not completa:
             raise ValidationError({"ficha_publicada": MENSAJE_FICHA_PUBLICADA_INCOMPLETA})
+        a_proposito = self.publicacion_provisional
+        if self.ficha_publicada and self.confianza_ficha == CONFIANZA_BAJA and not a_proposito:
+            raise ValidationError({"publicacion_provisional": MENSAJE_CONFIANZA_BAJA_SIN_MARCA})
 
     def __str__(self):
         if self.nombre_comun:

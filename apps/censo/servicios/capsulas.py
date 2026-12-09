@@ -76,6 +76,8 @@ def buscar_ficha(arbol):
         "dato_curioso": especie.dato_curioso,
         "cuidados": especie.cuidados,
         "fuente": especie.fuente_ficha,
+        "historia": especie.historia,
+        "datos_curiosos": lineas_de(especie.datos_curiosos),
     }
 
 
