@@ -40,3 +40,4 @@ rocas sedimentarias. Libres: caliza, arenisca, lutita, travertino, conglomerado,
 | 12/10/2026 | BE-023 | lodolita | ORQ-CA | carbonatita |
 | 12/10/2026 | BE-021 | lignito | ORQ-CA | picrita |
 | 12/10/2026 | DOC-005 | anhidrita | ORQ-CA | carbonatita |
+| 09/12/2026 | BE-031 | creta | ORQ-CA | — |
