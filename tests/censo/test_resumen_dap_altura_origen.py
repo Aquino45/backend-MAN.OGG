@@ -9,7 +9,6 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from apps.censo.models import Arbol
-from config.constantes.calidad import VALOR_TIPO_JUVENIL
 from tests.censo.conftest import arbol_de_prueba
 
 RUTA_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "validar_contrato.py"
@@ -40,7 +39,7 @@ def _cartilla(cliente_api, codigo):
 def arboles_variados(sectores):
     """Un árbol completo, un juvenil sin DAP, uno exótico y uno con origen de la planilla."""
     arbol_de_prueba("S01-A001")
-    arbol_de_prueba("S01-A002", dap_cm=None, tipo_individuo=VALOR_TIPO_JUVENIL)
+    arbol_de_prueba("S01-A002", dap_cm=None, tipo_individuo="Juvenil <1.30 m (sin DAP)")
     arbol_de_prueba("S01-A003", origen="Introducida / exótica")
     de_la_planilla = arbol_de_prueba("S01-A004")
     de_la_planilla.especie.origen = None

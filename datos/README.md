@@ -10,6 +10,8 @@ Aquí solo viven los datos que **pueden ser públicos**. Los repos del proyecto 
 - **Cargarlo:** `docker compose run --rm api python manage.py importar_sectores datos/sectores/sectores-utm18s-v0.geojson`
 
 ## La planilla de la brigada NO entra al repo
+Columnas mínimas por hoja: `Sector`, `Nombre común`, `Nombre científico` y las coordenadas (`UTM Este (m)` y `UTM Norte (m)`, o `Este` y `Norte`, o `Latitud` y `Longitud`). El código sale de `Código por ubicación` (o `Código árbol`). Se leen todas las hojas que las traen; las demás (resúmenes, gráficos) se ignoran y el reporte las nombra. Las demás columnas son opcionales.
+
 `arb2-corregido.xlsx` (hoja `Registro_Campo`) son datos crudos del censo. Nunca se copia ni se sube aquí.
 Se importa por una ruta local, montándola de solo lectura en el contenedor:
 

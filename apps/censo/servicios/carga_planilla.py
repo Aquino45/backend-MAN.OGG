@@ -60,6 +60,8 @@ from config.constantes.geometrias import TOLERANCIA_MISMA_UBICACION_M
 from config.constantes.panel import MENSAJE_CODIGO_EN_PAPELERA
 from config.constantes.planilla import (
     CAMPO_COORDENADAS_NO_RECONOCIDAS,
+    CAMPO_FILA_EN_HOJA,
+    CAMPO_HOJA_ORIGEN,
     CAMPOS_CON_NOTA_PLANILLA,
     CAMPOS_NUMERICOS_PLANILLA,
     COLUMNAS_PLANILLA,
@@ -129,14 +131,20 @@ def _cargar_sectores(filas):
 
 def _evaluar_fila(numero_fila, datos, planilla, sector, orden_en_sector, catalogo, resolutor):
     """Convierte una fila en lo que se guardaría y le aplica la regla de calidad."""
+    hoja, fila_en_hoja = _origen_de(datos, numero_fila)
     codigo = texto_de(datos["codigo"])
     calculado = codigo is None
     if calculado:
         codigo = FORMATO_CODIGO_CALCULADO.format(sector=sector.id, orden=orden_en_sector[sector.id])
     if not re.fullmatch(PATRON_CODIGO_ARBOL, codigo):
-        raise ValueError(f"Fila {numero_fila}: el código «{codigo}» no cumple el patrón.")
+        raise ValueError(
+            f"Hoja «{hoja}», fila {fila_en_hoja}: el código «{codigo}» no cumple el patrón."
+        )
     if Arbol.todos.filter(codigo=codigo, eliminado_en__isnull=False).exists():
-        raise ValueError(f"Fila {numero_fila}: " + MENSAJE_CODIGO_EN_PAPELERA.format(codigo=codigo))
+        raise ValueError(
+            f"Hoja «{hoja}», fila {fila_en_hoja}: "
+            + MENSAJE_CODIGO_EN_PAPELERA.format(codigo=codigo)
+        )
     fila = FilaEvaluada(
         numero_fila, codigo, datos, {}, {}, [], CLASIFICACION_LISTO, codigo_calculado=calculado
     )
@@ -158,11 +166,11 @@ def _evaluar_fila(numero_fila, datos, planilla, sector, orden_en_sector, catalog
     valores["sector"] = sector
     partes_fuente = [
         valores["brigada"],
-        f"hoja {HOJA_PLANILLA} de {planilla.nombre_archivo}",
-        f"fila {numero_fila}",
+        f"hoja {hoja} de {planilla.nombre_archivo}",
+        f"fila {fila_en_hoja}",
     ]
     valores["fuente"] = ", ".join(parte for parte in partes_fuente if parte)
-    valores["fila_origen"] = numero_fila
+    valores["fila_origen"] = fila_en_hoja
     valores["co2_simulado"] = CO2_PLANILLA_ES_SIMULADO
     valores[CAMPO_GRUPO] = texto_de(datos.get(CAMPO_GRUPO))
     fila.valores, no_resueltos = resolutor.resolver_con_aviso(valores)
@@ -173,6 +181,14 @@ def _evaluar_fila(numero_fila, datos, planilla, sector, orden_en_sector, catalog
     motivos = aplicar(candidato, catalogo, sector.geom, fila.textos_no_numericos)
     fila.motivos, fila.clasificacion = motivos, _clasificar(motivos)
     return fila
+
+
+def _origen_de(datos, numero_fila):
+    """`(hoja, fila en la hoja)`; sin esas notas (lotes viejos) vale la hoja clásica y el número."""
+    return (
+        datos.get(CAMPO_HOJA_ORIGEN) or HOJA_PLANILLA,
+        datos.get(CAMPO_FILA_EN_HOJA) or numero_fila,
+    )
 
 
 def _leer_numeros(fila):

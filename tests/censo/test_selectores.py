@@ -42,7 +42,7 @@ def test_sectores_ordenados_por_id(sectores):
 def test_total_arboles_cuenta_solo_los_publicados_de_cada_sector(sectores, punto_dentro):
     crear_arbol("S01-A001", ubicacion=punto_utm(punto_dentro), dap_cm=30)
     crear_arbol("S01-A002")
-    crear_arbol("S01-A003", dap_cm=None, nombre_comun=None)  # «muerto»: en revisión, no cuenta
+    crear_arbol("S01-A003", ubicacion=None)  # «muerto»: en revisión, no cuenta
     crear_arbol("S02-A001", sector_id=2)
     totales = {sector.id: sector.total_arboles for sector in sectores_con_total()}
     assert totales[1] == 2
@@ -98,7 +98,7 @@ def test_ubicacion_mapa_cae_dentro_del_sector_en_wgs84(sectores, punto_dentro):
 
 def test_un_arbol_en_revision_no_sale_en_la_lista_ni_en_la_cartilla(sectores):
     crear_arbol("S01-A001")
-    en_revision = crear_arbol("S01-A009", dap_cm=None, nombre_comun=None, nombre_cientifico=None)
+    en_revision = crear_arbol("S01-A009", ubicacion=None)
 
     assert en_revision.estado_registro == ESTADO_REGISTRO_EN_REVISION
     assert arbol_por_codigo("S01-A009") is None
@@ -107,7 +107,7 @@ def test_un_arbol_en_revision_no_sale_en_la_lista_ni_en_la_cartilla(sectores):
 
 def test_publicados_es_el_unico_punto_y_excluye_revision_y_papelera(sectores):
     crear_arbol("S01-A001")
-    crear_arbol("S01-A002", dap_cm=None)
+    crear_arbol("S01-A002", ubicacion=None)
     crear_arbol("S01-A003", eliminado_en=datetime.now(tz=UTC), motivo_eliminacion="Duplicado")
 
     assert [arbol.codigo for arbol in publicados()] == ["S01-A001"]

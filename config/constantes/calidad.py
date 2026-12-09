@@ -13,12 +13,18 @@ ESTADOS_REGISTRO = (
 """Opciones del estado del registro, con su nombre para el panel."""
 
 CAMPOS_OBLIGATORIOS_CALIDAD = (
-    "tipo_individuo",
     "nombre_comun",
     "nombre_cientifico",
+    "ubicacion",
+)
+"""Datos que no pueden ir vacíos: si falta uno, el registro queda en revisión. El código y el
+sector los tiene todo árbol. Todo lo demás es opcional (decisión del stakeholder, 09/12/2026): un
+dato que sí viene se revisa (rango, catálogo), uno que falta no manda a revisión."""
+
+CAMPOS_OPCIONALES_CALIDAD = (
+    "tipo_individuo",
     "identificacion",
     "origen",
-    "ubicacion",
     "altura_total_m",
     "dap_cm",
     "copa_ns_m",
@@ -30,10 +36,6 @@ CAMPOS_OBLIGATORIOS_CALIDAD = (
     "interferencia_entorno",
     "co2_almacenado_kg",
     "co2_captura_anual_kg",
-)
-"""Datos de la cartilla que no pueden ir vacíos. Si falta uno, el registro queda en revisión."""
-
-CAMPOS_OPCIONALES_CALIDAD = (
     "foto_archivo",
     "foto_detalle_archivo",
     "observaciones",
@@ -42,12 +44,6 @@ CAMPOS_OPCIONALES_CALIDAD = (
     "motivo_destacado",
 )
 """Datos que pueden ir vacíos sin mandar el registro a revisión (también el motivo destacado)."""
-
-CAMPO_DAP_EXENTO_EN_JUVENIL = "dap_cm"
-"""Dato que un juvenil (menos de 1.30 m) no necesita: todavía no se mide el DAP."""
-
-VALOR_TIPO_JUVENIL = "Juvenil <1.30 m (sin DAP)"
-"""Valor de `tipo_individuo` del catálogo que corresponde a un juvenil (se compara normalizado)."""
 
 RANGOS_MEDIDAS = {
     "dap_cm": (0, False, 1000),

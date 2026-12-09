@@ -121,9 +121,6 @@ DIGITOS_DENSIDAD_MADERA = 6
 DECIMALES_DENSIDAD_MADERA = 3
 """Tamaño del campo `densidad_madera_g_cm3` (g/cm³)."""
 
-MOTIVO_ESPECIE_NO_REGISTRADA = "Especie no registrada: «{texto}»"
-"""Motivo cuando el nombre de la especie no coincide con una sola especie registrada."""
-
 CAMPO_MOTIVO_ESPECIE = "nombre_cientifico"
 """Campo al que apunta el motivo de especie no registrada."""
 

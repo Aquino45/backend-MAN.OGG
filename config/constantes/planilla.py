@@ -1,10 +1,11 @@
 """Planilla de la brigada: hoja, columnas, formatos de lectura y coordenadas que trae."""
 
 HOJA_PLANILLA = "Registro_Campo"
-"""Nombre de la hoja de la planilla de la brigada donde viven los registros."""
+"""Nombre de la hoja de la planilla clásica de la brigada. Se lee igual que cualquier otra hoja que
+traiga las columnas mínimas: el nombre ya no se exige."""
 
 COLUMNAS_PLANILLA = {
-    "Código árbol": "codigo",
+    "Código por ubicación": "codigo",
     "Sector": "sector",
     "Fecha": "fecha_registro",
     "Brigada": "brigada",
@@ -36,6 +37,18 @@ COLUMNAS_PLANILLA = {
 
 `control_registro` se lee pero no se guarda: es una fórmula de control, no un dato del árbol.
 """
+
+ENCABEZADOS_ALIAS_PLANILLA = {
+    "codigo": ("Código árbol",),
+    "utm_este_m": ("Este",),
+    "utm_norte_m": ("Norte",),
+}
+"""Otros encabezados con que la planilla puede nombrar un campo, en orden de preferencia: el de
+`COLUMNAS_PLANILLA` gana sobre estos. «Código árbol» es el de las planillas viejas."""
+
+CAMPOS_MINIMOS_PLANILLA = ("sector", "nombre_comun", "nombre_cientifico")
+"""Campos cuya columna debe existir para que una hoja sirva (además de las coordenadas: el par UTM
+o el par Latitud/Longitud). Las demás columnas son opcionales: una ausente se lee como vacía."""
 
 COLUMNAS_OPCIONALES_PLANILLA = {
     "Grupo": "grupo",
@@ -74,6 +87,25 @@ ENCABEZADOS_LATITUD_PLANILLA = ("Latitud", "Lat")
 ENCABEZADOS_LONGITUD_PLANILLA = ("Longitud", "Long", "Lon")
 """Encabezados que la planilla puede traer en lugar de «UTM Este (m)» y «UTM Norte (m)». La
 primera columna del par ocupa el lugar del este y la segunda el del norte."""
+
+CAMPO_HOJA_ORIGEN = "hoja_origen"
+CAMPO_FILA_EN_HOJA = "fila_hoja"
+"""Claves con que la lectura anota en cada fila su hoja y su número de fila dentro de esa hoja."""
+
+ERRORES_DE_FORMULA_EXCEL = frozenset(
+    {"#REF!", "#VALUE!", "#N/A", "#DIV/0!", "#NAME?", "#NULL!", "#NUM!"}
+)
+"""Valores que Excel guarda cuando una fórmula falla: se leen como celda vacía."""
+
+AVISO_CELDAS_CON_ERROR_DE_FORMULA = "{cantidad} celdas con error de fórmula se leyeron como vacías"
+"""Aviso del lote cuando hubo celdas con `ERRORES_DE_FORMULA_EXCEL`."""
+
+AVISO_HOJAS_IGNORADAS = "Hojas ignoradas por no traer las columnas mínimas: {hojas}"
+"""Aviso del lote con las hojas del libro que no son registros de árboles (resúmenes, gráficos)."""
+
+MENSAJE_FALTAN_COLUMNAS = "Faltan columnas en la planilla: {columnas}"
+MENSAJE_FALTAN_COLUMNAS_EN_HOJA = "Faltan columnas en la planilla (hoja «{hoja}»): {columnas}"
+"""Error cuando ninguna hoja trae las columnas mínimas: nombra las de la hoja más cercana."""
 
 CAMPO_COORDENADAS_NO_RECONOCIDAS = "coordenadas_no_reconocidas"
 """Clave con que la lectura anota en la fila el texto de unas coordenadas no reconocidas."""

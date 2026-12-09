@@ -13,7 +13,6 @@ from apps.censo.servicios.lectura_planilla import leer
 from apps.censo.servicios.resolver_campos import texto_de
 from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, ESTADO_REGISTRO_PUBLICADO
 from config.constantes.carga import DECISION_CONSERVAR
-from config.constantes.catalogos import MOTIVO_ESPECIE_NO_REGISTRADA
 from tests.censo.conftest import (
     MEDIDAS_FILA_COMPLETA,
     TEXTOS_FILA_COMPLETA,
@@ -54,7 +53,7 @@ def test_el_nombre_por_alias_deja_al_arbol_con_la_especie_y_anota_el_original(
     assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
 
 
-def test_un_nombre_sin_especie_registrada_va_a_revision_y_no_crea_la_especie(
+def test_un_nombre_sin_especie_registrada_se_publica_y_no_crea_la_especie(
     ruta_planilla, punto_dentro, molle
 ):
     reporte = importar(
@@ -63,20 +62,23 @@ def test_un_nombre_sin_especie_registrada_va_a_revision_y_no_crea_la_especie(
 
     arbol = Arbol.objects.get(codigo=CODIGO)
     assert arbol.especie is None
-    assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert MOTIVO_ESPECIE_NO_REGISTRADA.format(texto="Quercus robur") in arbol.motivos_revision
+    assert texto_de(arbol, "nombre_cientifico") == "Quercus robur"
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
     assert Especie.objects.count() == 1
-    assert [r.codigo for r in reporte.en_revision] == [CODIGO]
+    assert reporte.en_revision == []
 
 
-def test_un_nombre_que_coincide_con_dos_especies_va_a_revision(ruta_planilla, punto_dentro, molle):
+def test_un_nombre_que_coincide_con_dos_especies_no_elige_ninguna(
+    ruta_planilla, punto_dentro, molle
+):
     Especie.objects.create(nombre_cientifico="Schinus areira", alias="Schinus")
 
     importar(ruta_planilla, [fila_completa(punto_dentro, nombre_cientifico="Schinus")])
 
     arbol = Arbol.objects.get(codigo=CODIGO)
     assert arbol.especie is None
-    assert "Especie no registrada" in arbol.motivos_revision
+    assert texto_de(arbol, "nombre_cientifico") == "Schinus"
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
 
 
 def test_un_estado_fuera_del_catalogo_queda_en_los_originales_y_va_a_revision(

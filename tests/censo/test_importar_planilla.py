@@ -17,7 +17,6 @@ from apps.censo.servicios.importar_planilla import importar_planilla
 from apps.censo.servicios.resolver_campos import texto_de
 from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, ESTADO_REGISTRO_PUBLICADO
 from config.constantes.general import SRID_UTM_CENSO
-from config.constantes.planilla import HOJA_PLANILLA
 from tests.censo.conftest import (
     MEDIDAS_FILA_COMPLETA,
     NOMBRE_ARCHIVO,
@@ -180,22 +179,37 @@ def test_reimportar_actualiza_lo_que_cambio_en_la_planilla(ruta_planilla, sector
     assert Arbol.objects.get().observaciones == "Eucalipto"
 
 
-def test_falta_una_columna_y_el_error_la_nombra(ruta_planilla, sectores):
-    crear_planilla(ruta_planilla, [fila()], sin_columnas=["DAP (cm)", "Brigada"])
+def test_falta_una_columna_minima_y_el_error_la_nombra(ruta_planilla, sectores):
+    crear_planilla(ruta_planilla, [fila()], sin_columnas=["Nombre científico", "Sector"])
 
-    with pytest.raises(ValueError, match=r"Brigada, DAP \(cm\)"):
+    with pytest.raises(ValueError, match=r"Sector, Nombre científico"):
         importar_planilla(ruta_planilla)
 
     assert Arbol.objects.count() == 0
 
 
-def test_falta_la_hoja_y_el_error_la_nombra(tmp_path, sectores):
+def test_las_columnas_que_no_son_minimas_pueden_faltar(ruta_planilla, punto_dentro):
+    crear_planilla(
+        ruta_planilla,
+        [fila_completa(punto_dentro, codigo="S01-A001")],
+        sin_columnas=["DAP (cm)", "Brigada", "Altura total (m)", "Estado general"],
+    )
+
+    reporte = importar_planilla(ruta_planilla)
+
+    arbol = Arbol.objects.get(codigo="S01-A001")
+    assert (arbol.dap_cm, arbol.altura_total_m) == (None, None)
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert reporte.publicados == 1
+
+
+def test_un_libro_sin_hoja_con_las_columnas_minimas_nombra_lo_que_falta(tmp_path, sectores):
     libro = Workbook()
     libro.active.title = "Otra"
     ruta = tmp_path / "sin-hoja.xlsx"
     libro.save(ruta)
 
-    with pytest.raises(ValueError, match=HOJA_PLANILLA):
+    with pytest.raises(ValueError, match="Faltan columnas en la planilla: Sector"):
         importar_planilla(ruta)
 
 
@@ -376,17 +390,18 @@ def test_una_fila_completa_entra_publicada_y_una_vacia_entra_en_revision(
 def test_un_vacio_entra_en_revision_por_la_consola_aunque_el_arbol_ya_existiera(
     ruta_planilla, punto_dentro
 ):
-    arbol_evaluado("S01-A001", altura_total_m=Decimal("2.85"))
+    arbol_evaluado("S01-A001")
     crear_planilla(
-        ruta_planilla, [fila_completa(punto_dentro, codigo="S01-A001", altura_total_m=None)]
+        ruta_planilla,
+        [fila_completa(punto_dentro, codigo="S01-A001", utm_este_m=None, utm_norte_m=None)],
     )
 
     reporte = importar_planilla(ruta_planilla)
 
     arbol = Arbol.objects.get(codigo="S01-A001")
     assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert arbol.altura_total_m is None
-    assert "Falta el dato «Altura total»" in arbol.motivos_revision
+    assert arbol.ubicacion is None
+    assert "Falta el dato «Ubicación»" in arbol.motivos_revision
     assert [r.codigo for r in reporte.en_revision] == ["S01-A001"]
 
 

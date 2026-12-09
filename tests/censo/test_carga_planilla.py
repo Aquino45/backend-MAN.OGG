@@ -417,8 +417,8 @@ def foto_de_la_bd():
     return list(Arbol.todos.order_by("codigo").values())
 
 
-def fila_vacia_de_altura(punto, codigo, desplazamiento_m=0):
-    return fila_buena(punto, codigo, desplazamiento_m, altura_total_m=None)
+def fila_sin_coordenadas(punto, codigo, desplazamiento_m=0):
+    return fila_buena(punto, codigo, desplazamiento_m, utm_este_m=None, utm_norte_m=None)
 
 
 def test_la_alerta_cuenta_los_vacios_junto_a_inconsistentes_y_duplicados(
@@ -444,7 +444,7 @@ def test_con_no_un_vacio_de_un_codigo_existente_no_cambia_nada(
     cliente_administrador, tmp_path, punto
 ):
     arbol_evaluado("S01-A001", altura_total_m=Decimal("2.85"))
-    lote = cargar(cliente_administrador, tmp_path, [fila_vacia_de_altura(punto, "S01-A001")])
+    lote = cargar(cliente_administrador, tmp_path, [fila_sin_coordenadas(punto, "S01-A001")])
     antes = foto_de_la_bd()
 
     assert "S01-A001 no se actualiza; se mantiene lo que había" in texto(
@@ -461,7 +461,7 @@ def test_con_no_un_vacio_de_un_codigo_existente_no_cambia_nada(
 
 
 def test_con_no_un_vacio_de_un_codigo_nuevo_no_se_incorpora(cliente_administrador, tmp_path, punto):
-    lote = cargar(cliente_administrador, tmp_path, [fila_vacia_de_altura(punto, "S01-A001")])
+    lote = cargar(cliente_administrador, tmp_path, [fila_sin_coordenadas(punto, "S01-A001")])
 
     cuerpo = texto(cliente_administrador.get(url("no", lote)))
     cliente_administrador.post(url("confirmar", lote))
@@ -473,38 +473,37 @@ def test_con_no_un_vacio_de_un_codigo_nuevo_no_se_incorpora(cliente_administrado
 def test_con_si_el_vacio_aparece_en_la_revision_y_corregido_se_publica(
     cliente_administrador, tmp_path, punto
 ):
-    lote = cargar(cliente_administrador, tmp_path, [fila_vacia_de_altura(punto, "S01-A001")])
+    lote = cargar(cliente_administrador, tmp_path, [fila_sin_coordenadas(punto, "S01-A001")])
     pk = fila_del_lote(lote, "S01-A001").pk
 
     cuerpo = texto(cliente_administrador.get(url("revisar", lote)))
-    assert f'name="{PREFIJO_CAMPO_CARGA}{pk}-altura_total_m"' in cuerpo
+    assert f'name="{PREFIJO_CAMPO_CARGA}{pk}-utm_este_m"' in cuerpo
     assert f'name="{PREFIJO_CONSERVAR_CARGA}{pk}"' in cuerpo
     assert "checked" not in cuerpo
 
     datos = {
         f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on",
-        f"{PREFIJO_CAMPO_CARGA}{pk}-altura_total_m": "6.2",
+        f"{PREFIJO_CAMPO_CARGA}{pk}-utm_este_m": str(punto[0]),
+        f"{PREFIJO_CAMPO_CARGA}{pk}-utm_norte_m": str(punto[1]),
     }
     cliente_administrador.post(url("revisar", lote), datos)
 
     arbol = Arbol.todos.get(codigo="S01-A001")
-    assert (arbol.altura_total_m, arbol.estado_registro) == (
-        Decimal("6.2"),
-        ESTADO_REGISTRO_PUBLICADO,
-    )
+    assert arbol.ubicacion is not None
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
 
 
 def test_con_si_un_vacio_sin_corregir_mantiene_el_dato_que_ya_habia_y_publica(
     cliente_administrador, tmp_path, punto
 ):
-    arbol_evaluado("S01-A001", altura_total_m=Decimal("2.85"), observaciones="Ya registrado")
-    lote = cargar(cliente_administrador, tmp_path, [fila_vacia_de_altura(punto, "S01-A001")])
+    ubicacion_anterior = arbol_evaluado("S01-A001", observaciones="Ya registrado").ubicacion
+    lote = cargar(cliente_administrador, tmp_path, [fila_sin_coordenadas(punto, "S01-A001")])
     pk = fila_del_lote(lote, "S01-A001").pk
 
     cliente_administrador.post(url("revisar", lote), {f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on"})
 
     arbol = Arbol.todos.get(codigo="S01-A001")
-    assert arbol.altura_total_m == Decimal("2.85")
+    assert arbol.ubicacion.equals(ubicacion_anterior)
     assert (
         arbol.observaciones == TEXTOS_FILA_COMPLETA["observaciones"]
     )  # lo que la fila trae se actualiza
@@ -514,15 +513,15 @@ def test_con_si_un_vacio_sin_corregir_mantiene_el_dato_que_ya_habia_y_publica(
 def test_un_vacio_sin_corregir_sobre_un_dato_incompleto_queda_en_revision(
     cliente_administrador, tmp_path, punto
 ):
-    arbol_evaluado("S01-A001", altura_total_m=None)
-    lote = cargar(cliente_administrador, tmp_path, [fila_vacia_de_altura(punto, "S01-A001")])
+    arbol_evaluado("S01-A001", ubicacion=None)
+    lote = cargar(cliente_administrador, tmp_path, [fila_sin_coordenadas(punto, "S01-A001")])
     pk = fila_del_lote(lote, "S01-A001").pk
 
     cliente_administrador.post(url("revisar", lote), {f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on"})
 
     arbol = Arbol.todos.get(codigo="S01-A001")
     assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert "Falta el dato «Altura total»" in arbol.motivos_revision
+    assert "Falta el dato «Ubicación»" in arbol.motivos_revision
 
 
 def test_la_planilla_de_tres_filas_danadas_con_no_deja_la_bd_identica(
@@ -537,7 +536,7 @@ def test_la_planilla_de_tres_filas_danadas_con_no_deja_la_bd_identica(
         tmp_path,
         [
             fila_buena(punto, "S01-A001", 1),
-            fila_vacia_de_altura(punto, "S01-A005", 2),
+            fila_sin_coordenadas(punto, "S01-A005", 2),
             fila_buena(punto, "S01-A006", 3, dap_cm="muerto"),
             fila_buena(punto, "S01-A008", 4),
             fila_buena(punto, "S01-A008", 5, dap_cm=69.3),
@@ -612,7 +611,7 @@ def test_un_libro_sin_la_hoja_de_la_brigada_se_rechaza_con_mensaje(cliente_admin
 
     cuerpo = rechazada(cliente_administrador, memoria.getvalue())
 
-    assert "La planilla no tiene la hoja «Registro_Campo»." in cuerpo
+    assert "Faltan columnas en la planilla: Sector, Nombre común" in cuerpo
 
 
 def test_una_planilla_sin_ningun_par_de_coordenadas_se_rechaza_nombrando_las_columnas(

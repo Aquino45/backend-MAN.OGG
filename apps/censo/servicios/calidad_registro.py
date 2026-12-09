@@ -16,7 +16,6 @@ from apps.censo.servicios.normalizacion import normalizar
 from apps.censo.servicios.resolver_campos import RELACIONES_DEL_ARBOL, texto_de
 from config.constantes.calidad import (
     AVISO_CATALOGO_SIN_CARGAR,
-    CAMPO_DAP_EXENTO_EN_JUVENIL,
     CAMPOS_OBLIGATORIOS_CALIDAD,
     ESTADO_REGISTRO_EN_REVISION,
     ESTADO_REGISTRO_PUBLICADO,
@@ -31,16 +30,16 @@ from config.constantes.calidad import (
     TEXTO_RANGO_DESDE,
     TEXTO_RANGO_HASTA,
     TEXTO_RANGO_MAS_DE,
-    VALOR_TIPO_JUVENIL,
 )
-from config.constantes.catalogos import (
-    CAMPO_MOTIVO_ESPECIE,
-    CAMPOS_CATALOGADOS,
-    CAMPOS_TEXTO_RESUELTOS,
-    MOTIVO_ESPECIE_NO_REGISTRADA,
-)
+from config.constantes.catalogos import CAMPOS_CATALOGADOS, CAMPOS_TEXTO_RESUELTOS
 from config.constantes.general import SEPARADOR_DE_LINEAS
 from config.constantes.geometrias import TOLERANCIA_FUERA_DE_SECTOR_M
+
+CAMPOS_EVALUADOS = (
+    *CAMPOS_OBLIGATORIOS_CALIDAD,
+    *(campo for campo in RANGOS_MEDIDAS if campo not in CAMPOS_OBLIGATORIOS_CALIDAD),
+)
+"""Los obligatorios (vacíos o no) y las medidas con rango (solo si traen un valor)."""
 
 CAMPOS_DEL_ESTADO = ["estado_registro", "motivos_revision", "co2_simulado"]
 """Lo único que cambia la regla al actualizar solo el estado de un árbol guardado."""
@@ -97,15 +96,14 @@ def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
     catalogo = catalogo or {}
     textos = textos_no_numericos or {}
     motivos = []
-    for campo in CAMPOS_OBLIGATORIOS_CALIDAD:
+    for campo in CAMPOS_EVALUADOS:
         if campo in textos:
             motivos.append(_motivo(campo, MOTIVO_NO_ES_NUMERO, texto=textos[campo]))
         elif _vacio(_valor_de(arbol, campo)):
-            if not (campo == CAMPO_DAP_EXENTO_EN_JUVENIL and _es_juvenil(arbol)):
+            if campo in CAMPOS_OBLIGATORIOS_CALIDAD:
                 motivos.append(_motivo(campo, MOTIVO_FALTA_DATO))
         elif campo in RANGOS_MEDIDAS:
             motivos += _motivos_de_medida(campo, getattr(arbol, campo))
-    motivos += _motivos_de_especie(arbol)
     motivos += _motivos_de_catalogo(arbol, catalogo)
     motivos += _motivos_de_sector(arbol, geom_sector)
     return motivos
@@ -186,10 +184,6 @@ def _valor_de(arbol, campo):
     return texto_de(arbol, campo) if campo in CAMPOS_TEXTO_RESUELTOS else getattr(arbol, campo)
 
 
-def _es_juvenil(arbol):
-    return normalizar(texto_de(arbol, "tipo_individuo")) == normalizar(VALOR_TIPO_JUVENIL)
-
-
 def _motivo(campo, plantilla, **datos):
     etiqueta = ETIQUETAS_CAMPOS_CALIDAD[campo]
     return Motivo(campo, plantilla.format(etiqueta=etiqueta, **datos))
@@ -222,18 +216,6 @@ def _a_numero(valor):
     except InvalidOperation:
         return None
     return numero if numero.is_finite() else None
-
-
-def _motivos_de_especie(arbol):
-    """Un nombre que no coincide con una sola especie registrada manda a revisión."""
-    if arbol.especie is not None:
-        return []
-    for campo in ("nombre_cientifico", "nombre_comun"):
-        nombre = texto_de(arbol, campo)
-        if not _vacio(nombre):
-            texto = MOTIVO_ESPECIE_NO_REGISTRADA.format(texto=nombre)
-            return [Motivo(CAMPO_MOTIVO_ESPECIE, texto)]
-    return []
 
 
 def _motivos_de_catalogo(arbol, catalogo):
