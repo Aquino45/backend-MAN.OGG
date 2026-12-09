@@ -30,7 +30,7 @@ Fuente: la visión del stakeholder, recibida el 08/10. Se convierte en RF/RNF y 
 | RF-10 | Botón para ver los sectores sobre un **mapa real** (satélite o calles), además de la vista ilustrada (decidido el 08/10, P1) | S | — | Un toggle cambia entre ilustrado y real; los 5 sectores y los árboles caen en el mismo lugar en ambas vistas. Entra a la v1 solo si sobra tiempo | propuesto |
 | RF-11 | Registro y edición de árboles por la administración | M | ✔ | Panel con roles Administrador y Editor, papelera con motivo, historial de versiones con «volver a esta versión» y aviso visible en los árboles de ejemplo. El panel propio con inicio de sesión va en M2 | hecho |
 | RF-12 | **Módulo web de carga de datos desde la planilla Excel** (pedido de Cristhian, 09/10) | M | ✔ | Un administrador sube `arb2-corregido.xlsx` (u otra hoja con el mismo formato) y el sistema muestra, **antes de guardar**, el reporte de validación y limpieza: números no válidos (p. ej. «muerto» en el DAP), valores fuera de catálogo, árboles fuera de su sector y códigos calculados. Después confirma o cancela. Reusa el servicio que importa la planilla (ETL v0). **Flujo (11/10):** al subir, el sistema avisa «Se detectaron N registros inconsistentes o duplicados. ¿Quieres revisarlos?». Con **Sí** se abre la lista de esos registros con el campo con problema resaltado y editable, y se elige cuáles conservar: lo corregido y completo se publica, lo conservado incompleto queda en revisión y lo no elegido no entra. Con **No** se avisa qué códigos no se incorporan. Adelantado a la v1 | aprobado |
-| RF-13 | **Datos de ejemplo** en los sectores sin datos de campo (pedido del stakeholder, 10/10) | M | ✔ | 13 a 20 árboles simulados por sector, con especie y medidas tomadas de árboles reales (±20 %), dentro de su polígono y marcados siempre «Dato de ejemplo»; nunca se suman con los de campo sin decirlo | hecho |
+| RF-13 | ~~Datos de ejemplo en los sectores sin datos de campo~~ **Retirado el 09/12 (BE-031):** solo hay datos de campo; un sector sin planilla muestra cero árboles | M | ✘ | Los 73 árboles de ejemplo, el campo `demo` y el comando que los cargaba se eliminaron (contrato 0.7.0). Los datos de prueba viven solo en los fixtures de los tests | retirado |
 | RF-14 | **Árboles destacados** | S | ✔ | Marca manual de la administración, como máximo 5 por sector, con motivo opcional; en el mapa llevan una estrella y en la cartilla una insignia (sin halo) | hecho |
 | RF-15 | **Identificador público estable** de cada árbol | S | ✔ | Cada árbol tiene un `uid` que no cambia; el número interno no se publica. Las rutas de la v1 usan el código | hecho |
 | RF-16 | **Páginas del sitio** | M | ✔ | Inicio (resumen y destacados, con cifras desde la API), Mapa, Árboles (lista de todo el campus con buscador y filtros guardados en la dirección) y Cifras (gráficos con tabla accesible, campo y ejemplo siempre separados). Ningún texto fijo afirma qué datos son reales. La fuente pixel se usa solo en la variante alterna de la entrada | hecho |
@@ -46,7 +46,7 @@ Fuente: la visión del stakeholder, recibida el 08/10. Se convierte en RF/RNF y 
 | RNF-01 | Responsive | M | Se usa bien a 360 px (celular) y a 1440 px (laptop). En el celular, el panel de la cartilla pasa a ser una hoja inferior |
 | RNF-02 | Rendimiento | M | Carga inicial < 3 s en 4G. Fotos en WebP, con miniatura y tamaño completo. Las variantes de la entrada que no son la estándar se descargan solo cuando salen |
 | RNF-03 | Legibilidad con la paleta | M | Contraste del texto ≥ 4.5:1 (WCAG AA). El carmín sobre el azul noche da 3.32:1: sirve para títulos grandes y acentos, no para párrafos. El texto va en un neutro claro sobre el azul noche (15.6:1 con blanco) |
-| RNF-04 | Veracidad de los datos | M | Ningún dato inventado. Cada árbol lleva `fuente` (planilla o foto de campo). Los datos de ejemplo van marcados con `demo: true` y se muestran como «Dato de ejemplo»; el CO₂ simulado va marcado con `co2_simulado` |
+| RNF-04 | Veracidad de los datos | M | Ningún dato inventado. Cada árbol lleva `fuente` (planilla o foto de campo). Solo hay datos de campo (desde BE-031 no existen los datos de ejemplo); el CO₂ simulado va marcado con `co2_simulado` |
 | RNF-05 | Coordenadas | M | Lat/lon en WGS84 (EPSG:4326). Si vienen en UTM, se convierten en la BD con PostGIS, nunca a mano |
 | RNF-06 | Navegadores | S | Las 2 últimas versiones de Chrome, Edge, Firefox y Safari (incluido el móvil) |
 | RNF-07 | Accesibilidad | S | Los sectores se recorren también con teclado (Tab y Enter) y tienen nombre accesible. Se respeta `prefers-reduced-motion` |
@@ -77,7 +77,7 @@ Fuente: la visión del stakeholder, recibida el 08/10. Se convierte en RF/RNF y 
 | 18 | CO₂ almacenado | `co2_almacenado_kg` | decimal | kg CO₂e |
 | 19 | CO₂ capturado anual | `co2_captura_anual_kg` | decimal | kg CO₂/año |
 | + | (trazabilidad) | `fuente`, `fecha_registro` | texto, fecha | — |
-| + | (identidad y marcas) | `uid`, `demo`, `destacado`, `motivo_destacado`, `co2_simulado` | uuid, sí/no, texto | — |
+| + | (identidad y marcas) | `uid`, `destacado`, `motivo_destacado`, `co2_simulado` | uuid, sí/no, texto | — |
 | + | (ayudas) | `capsulas`, `ficha_especie` | lista, ficha | — |
 
 Sector: `id` (1–5), `nombre`, `geom` (polígono) y `color` (token de la paleta).
@@ -100,10 +100,10 @@ Sector: `id` (1–5), `nombre`, `geom` (polígono) y `color` (token de la paleta
 | P3 | ~~Animación de entrada~~ **Resuelta el 08/10:** ver RF-07 | Cristhian | — |
 | P4 | ~~¿Según qué lista?~~ **Resuelta el 08/10:** lista peruana DS 043-2006-AG; la llena el stakeholder, con fuente | Cristhian | — |
 | P5 | ~~Límites de los 5 sectores~~ **Resuelta provisionalmente el 08/10:** S1 desde el croquis y S2–S5 propuestos por el equipo; aprobados por Cristhian y el stakeholder, sujetos a cambios (`datos/sectores/`) | Cristhian | — |
-| P6 | ~~Datos de los árboles~~ **Resuelta en parte el 11/10:** el sector 1 tiene 34 árboles reales y completos (planilla del stakeholder del 11/10); los sectores 2 a 5 siguen con datos de ejemplo hasta que llegue su planilla | Cristhian / equipo de campo | — |
+| P6 | ~~Datos de los árboles~~ **Resuelta en parte el 11/10:** el sector 1 tiene 34 árboles reales y completos (planilla del stakeholder del 11/10); los sectores 2 a 5 siguen sin árboles hasta que llegue su planilla (los datos de ejemplo se retiraron en BE-031) | Cristhian / equipo de campo | — |
 | P8 | La plantilla de la brigada arma el código del árbol y el nombre de las fotos con el número de fila (sale «S02-A002» en el sector 1) y rotula «Latitud/Longitud» columnas que traen UTM. ¿La corrige el equipo de campo antes de seguir? | Equipo de campo | cargas futuras |
 | P7 | ~~«Caso PUEM»~~ Descartada: era una frase suelta del 08/10, no un requisito | — | — |
 
 ## Riesgo de la v1 (lunes 12/10)
-- Solo hay datos de 1 de los 5 sectores. Plan: la planilla Excel con las 19 columnas de «Datos por árbol» es el formato de entrada. La v1 muestra datos reales donde existan y, en los demás sectores, árboles **demo** marcados como tales en la cartilla («Dato de ejemplo»), nunca mezclados ni presentados como reales. Cuando llegue la planilla, se importa y los demo se borran.
-- Al 11/10: sector 1 con 34 árboles reales; sectores 2 a 5 con 73 de ejemplo. El CO₂ de todos se muestra como simulado hasta el dato real.
+- Solo hay datos de 1 de los 5 sectores. Plan: la planilla Excel con las 19 columnas de «Datos por árbol» es el formato de entrada. La v1 muestra datos de campo donde existan; desde BE-031 no hay árboles de ejemplo en los demás sectores. Cuando llegue la planilla, se importa.
+- Al 09/12: sector 1 con 34 árboles de campo; sectores 2 a 5 sin árboles. El CO₂ de la planilla se muestra como simulado hasta el dato real.

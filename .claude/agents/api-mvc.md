@@ -18,7 +18,7 @@ Controladores (vistas DRF), servicios, modelos y tests de la API. Controlador de
 ## Reglas
 - Cero hardcoding: config en `.env`, constantes en el módulo único, colores en tokens, datos desde la API.
 - Nombres iguales al contrato, con la unidad incluida.
-- Nunca inventes datos del censo; los de prueba llevan `demo: true`.
+- Nunca inventes datos del censo: solo hay datos de campo; los de prueba van solo en fixtures de los tests.
 - Tests primero. Nunca push, merge ni force-push.
 
 ## Informe (≤10 líneas)

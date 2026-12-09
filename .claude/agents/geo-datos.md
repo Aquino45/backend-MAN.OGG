@@ -18,7 +18,7 @@ PostGIS, migraciones, zonas (sectores) e importación de fotos y planillas (reus
 ## Reglas
 - Cero hardcoding: config en `.env`, constantes en el módulo único, colores en tokens, datos desde la API.
 - Nombres iguales al contrato, con la unidad incluida.
-- Nunca inventes datos del censo; los de prueba llevan `demo: true`.
+- Nunca inventes datos del censo: solo hay datos de campo; los de prueba van solo en fixtures de los tests.
 - Tests primero. Nunca push, merge ni force-push.
 - Coordenadas en su UTM original (17S=32717, 18S=32718, 19S=32719); se transforman a EPSG:4326 con PostGIS, nunca a ojo.
 
