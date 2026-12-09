@@ -14,6 +14,12 @@ Aquí solo viven los datos que **pueden ser públicos**. Los repos del proyecto 
 - **Confianza:** alta (8), media (8) y baja (4: Molle chileno, Pino, Cupania y Mimosa, fichas provisionales a nivel de género que se publican a propósito, con `provisional: true`). Se editan después en el panel.
 - **Cargarlo:** `docker compose run --rm api python manage.py cargar_historias_especies datos/especies/historias-v0.json --seco` (ensayo; quita `--seco` para guardar, con `pg_dump` antes). Crea las especies que faltan y vincula sus árboles. Sin `--actualizar` solo llena lo vacío y nunca pisa lo editado en el panel.
 
+## `especies/historias-parte-2-v0.json`
+- **Qué es:** la parte 2 del contenido: 39 fichas y 9 sinónimos (nombres alternativos de especies que ya tienen ficha, sin ficha propia). Mismo formato que la parte 1, con tres añadidos: `alias` (otros nombres de la especie), `esperar_planilla` y la lista `sinonimos` (`de`, `alias`, `nota`).
+- **Fuentes:** «Sitio — enlace» (p. ej. «Wikipedia — https://…»), una por línea; el nombre del sitio y el enlace van separados por « — ».
+- **`esperar_planilla: true`** (18 fichas de nombre científico incierto): no se crea la especie hasta que haya árboles sin especie con ese nombre común; entonces se crea con el nombre científico **exacto** de la planilla y se vinculan sus árboles. Si los árboles traen varios científicos o ninguno, el comando la lista como pendiente. Vuelve a correrlo después de subir cada Excel.
+- **Cargarlo:** primero la parte 1 y luego esta: `docker compose run --rm api python manage.py cargar_historias_especies datos/especies/historias-parte-2-v0.json --seco` (ensayo; quita `--seco` para guardar, con `pg_dump` antes). Es idempotente y sin `--actualizar` nunca pisa lo editado en el panel.
+
 ## La planilla de la brigada NO entra al repo
 Columnas mínimas por hoja: `Sector`, `Nombre común`, `Nombre científico` y las coordenadas (`UTM Este (m)` y `UTM Norte (m)`, o `Este` y `Norte`, o `Latitud` y `Longitud`). El código sale de `Código por ubicación` (o `Código árbol`). Se leen todas las hojas que las traen; las demás (resúmenes, gráficos) se ignoran y el reporte las nombra. Las demás columnas son opcionales.
 

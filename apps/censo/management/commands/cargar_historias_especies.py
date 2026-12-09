@@ -13,8 +13,12 @@ def lineas_del_reporte(reporte, seco):
     lineas += [
         f"Fichas de especie: {reporte.creadas} creadas, {reporte.actualizadas} actualizadas, "
         f"{reporte.omitidas} omitidas",
+        f"{reporte.alias_agregados} alias agregados",
         f"{reporte.arboles_vinculados} árboles vinculados a su especie",
     ]
+    if reporte.pendientes:
+        lineas.append(f"{len(reporte.pendientes)} pendientes (esperan su planilla):")
+        lineas += [f"  - {pendiente}" for pendiente in reporte.pendientes]
     return lineas
 
 
