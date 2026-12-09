@@ -11,7 +11,7 @@ from apps.censo.servicios.carga_planilla import aplicar_decisiones, evaluar
 from apps.censo.servicios.importar_planilla import importar_planilla
 from apps.censo.servicios.lectura_planilla import leer
 from apps.censo.servicios.resolver_campos import texto_de
-from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, ESTADO_REGISTRO_PUBLICADO
+from config.constantes.calidad import ESTADO_REGISTRO_PUBLICADO
 from config.constantes.carga import DECISION_CONSERVAR
 from tests.censo.conftest import (
     MEDIDAS_FILA_COMPLETA,
@@ -81,7 +81,7 @@ def test_un_nombre_que_coincide_con_dos_especies_no_elige_ninguna(
     assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
 
 
-def test_un_estado_fuera_del_catalogo_queda_en_los_originales_y_va_a_revision(
+def test_un_estado_fuera_del_catalogo_queda_en_los_originales_y_se_publica(
     ruta_planilla, punto_dentro, molle
 ):
     ValorCatalogo.objects.create(campo="estado_general", valor="Bueno", explicacion="x")
@@ -91,8 +91,7 @@ def test_un_estado_fuera_del_catalogo_queda_en_los_originales_y_va_a_revision(
     arbol = Arbol.objects.get(codigo=CODIGO)
     assert arbol.estado_general is None
     assert arbol.valores_originales["estado_general"] == "Excelente"
-    assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert "Valor fuera del catálogo en Estado general: «Excelente»" in arbol.motivos_revision
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
 
 
 def test_un_estado_del_catalogo_se_guarda_como_referencia(ruta_planilla, punto_dentro, molle):

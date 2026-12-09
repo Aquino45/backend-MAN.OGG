@@ -17,6 +17,7 @@ from apps.censo.servicios.calidad_registro import (
     aviso_catalogo_sin_cargar,
     buscar_duplicado_por_ubicacion,
     cargar_catalogo,
+    valores_fuera_del_catalogo,
 )
 from apps.censo.servicios.lectura_planilla import (
     ENCABEZADO_POR_CAMPO,
@@ -179,6 +180,10 @@ def _evaluar_fila(numero_fila, datos, planilla, sector, orden_en_sector, catalog
     ]
     candidato = Arbol(codigo=codigo, **fila.valores)
     motivos = aplicar(candidato, catalogo, sector.geom, fila.textos_no_numericos)
+    for campo, valor in valores_fuera_del_catalogo(candidato, catalogo):
+        ya_avisado = any(v.columna == ENCABEZADO_POR_CAMPO[campo] for v in fila.fuera_de_catalogo)
+        if not ya_avisado:
+            fila.fuera_de_catalogo.append(ValorNoValido(codigo, ENCABEZADO_POR_CAMPO[campo], valor))
     fila.motivos, fila.clasificacion = motivos, _clasificar(motivos)
     return fila
 

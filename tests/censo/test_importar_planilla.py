@@ -476,13 +476,17 @@ def test_una_fila_completa_actualiza_al_arbol_existente_y_conserva_su_uid(
     assert (reporte.actualizados, reporte.publicados) == (1, 1)
 
 
-def test_el_valor_fuera_del_catalogo_manda_a_revision(ruta_planilla, punto_dentro):
+def test_el_valor_fuera_del_catalogo_se_informa_y_no_manda_a_revision(ruta_planilla, punto_dentro):
     ValorCatalogo.objects.create(campo="estado_general", valor="Regular", explicacion="x")
     crear_planilla(ruta_planilla, [fila_completa(punto_dentro, estado_general="Bueno")])
 
     reporte = importar_planilla(ruta_planilla)
 
-    assert reporte.en_revision[0].motivos == ["Valor fuera del catálogo en Estado general: «Bueno»"]
+    assert reporte.en_revision == []
+    assert reporte.publicados == 1
+    assert [(v.columna, v.texto) for v in reporte.fuera_de_catalogo] == [
+        ("Estado general", "Bueno")
+    ]
 
 
 def test_el_reporte_avisa_si_falta_cargar_el_catalogo(ruta_planilla, punto_dentro):

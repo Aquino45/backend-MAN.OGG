@@ -81,7 +81,6 @@ ETIQUETAS_CAMPOS_CALIDAD = {
 MOTIVO_FALTA_DATO = "Falta el dato «{etiqueta}»"
 MOTIVO_NO_ES_NUMERO = "{etiqueta} no es un número: «{texto}»"
 MOTIVO_FUERA_DE_RANGO = "{etiqueta} fuera de rango: {valor} (permitido: {rango})"
-MOTIVO_FUERA_DE_CATALOGO = "Valor fuera del catálogo en {etiqueta}: «{valor}»"
 MOTIVO_FUERA_DEL_SECTOR = (
     "La ubicación cae a {distancia_m:.1f} m del sector {sector} (se admiten {tolerancia_m} m)"
 )

@@ -266,15 +266,13 @@ def test_un_nombre_sin_especie_no_manda_a_revision_ni_inventa_nada(sectores):
     assert Especie.objects.filter(nombre_cientifico="Quercus").count() == 0
 
 
-def test_con_el_catalogo_cargado_un_estado_sin_referencia_va_a_revision(sectores):
+def test_con_el_catalogo_cargado_un_estado_sin_referencia_no_manda_a_revision(sectores):
     crear_valor("estado_general", "Bueno")
     arbol = arbol_evaluado("S01-A001", estado_general="Excelente")
 
     assert arbol.estado_general is None
     assert arbol.valores_originales["estado_general"] == "Excelente"
-    assert [m.porque for m in aplicar(arbol)] == [
-        "Valor fuera del catálogo en Estado general: «Excelente»"
-    ]
+    assert aplicar(arbol) == []
 
 
 def test_sin_grupo_ni_brigada_un_arbol_real_se_publica(sectores):
@@ -301,7 +299,7 @@ def _con_la_fila(existente, textos):
     return existente
 
 
-def test_un_estado_nuevo_que_no_resuelve_quita_el_viejo_y_manda_a_revision(
+def test_un_estado_nuevo_que_no_resuelve_quita_el_viejo_y_deja_el_texto(
     sectores, catalogo_de_estados
 ):
     existente = arbol_evaluado("S01-A001")
@@ -311,9 +309,7 @@ def test_un_estado_nuevo_que_no_resuelve_quita_el_viejo_y_manda_a_revision(
 
     assert arbol.estado_general is None
     assert arbol.valores_originales["estado_general"] == "Excelente"
-    assert [m.porque for m in aplicar(arbol)] == [
-        "Valor fuera del catálogo en Estado general: «Excelente»"
-    ]
+    assert aplicar(arbol) == []
 
 
 def test_una_especie_nueva_que_no_resuelve_quita_la_vieja_y_deja_el_texto(

@@ -21,7 +21,6 @@ from config.constantes.calidad import (
     ESTADO_REGISTRO_PUBLICADO,
     ETIQUETAS_CAMPOS_CALIDAD,
     MOTIVO_FALTA_DATO,
-    MOTIVO_FUERA_DE_CATALOGO,
     MOTIVO_FUERA_DE_RANGO,
     MOTIVO_FUERA_DEL_SECTOR,
     MOTIVO_HISTORIAL_RECALCULO_CALIDAD,
@@ -89,7 +88,8 @@ def aviso_catalogo_sin_cargar(catalogo):
 def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
     """Los motivos por los que `arbol` no se puede publicar (lista vacía = publicable).
 
-    `catalogo` es `{campo: {valores normalizados}}`: un campo sin valores no se evalúa.
+    `catalogo` es `{campo: {valores normalizados}}`. Un valor fuera del catálogo ya no manda a
+    revisión: solo se informa (`valores_fuera_del_catalogo`).
     `geom_sector` es el polígono del sector en UTM; sin él no se mira la ubicación contra el
     sector. `textos_no_numericos` es `{campo: texto}` de lo que llegó donde va un número.
     """
@@ -104,7 +104,6 @@ def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
                 motivos.append(_motivo(campo, MOTIVO_FALTA_DATO))
         elif campo in RANGOS_MEDIDAS:
             motivos += _motivos_de_medida(campo, getattr(arbol, campo))
-    motivos += _motivos_de_catalogo(arbol, catalogo)
     motivos += _motivos_de_sector(arbol, geom_sector)
     return motivos
 
@@ -218,19 +217,20 @@ def _a_numero(valor):
     return numero if numero.is_finite() else None
 
 
-def _motivos_de_catalogo(arbol, catalogo):
-    """Un valor que no está en el catálogo (comparado normalizado) manda a revisión.
+def valores_fuera_del_catalogo(arbol, catalogo):
+    """`[(campo, valor)]` de lo que el árbol trae y no está en el catálogo (comparado normalizado).
 
-    Una referencia al catálogo siempre está en él; manda a revisión el texto que la planilla trajo
-    y no se pudo resolver (queda en `valores_originales`).
+    Solo informa: no manda a revisión (decisión del stakeholder, 09/12/2026). Una referencia al
+    catálogo siempre está en él; cuenta el texto que la planilla trajo y no se pudo resolver (queda
+    en `valores_originales`).
     """
-    motivos = []
+    fuera = []
     for campo in CAMPOS_CATALOGADOS:
         valor = texto_de(arbol, campo)
         permitidos = catalogo.get(campo)
         if permitidos and not _vacio(valor) and normalizar(valor) not in permitidos:
-            motivos.append(_motivo(campo, MOTIVO_FUERA_DE_CATALOGO, valor=valor))
-    return motivos
+            fuera.append((campo, valor))
+    return fuera
 
 
 def _motivos_de_sector(arbol, geom_sector):

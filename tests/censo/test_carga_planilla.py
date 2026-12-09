@@ -188,29 +188,6 @@ def test_la_revision_lista_los_problemas_con_el_campo_editable_y_conservar_sin_m
     assert "S01-A001" not in cuerpo  # el registro bueno no se pregunta
 
 
-def test_el_campo_de_catalogo_se_elige_de_una_lista_con_los_valores_activos(
-    cliente_administrador, tmp_path, punto
-):
-    ValorCatalogo.objects.create(campo="estado_general", valor="Regular", explicacion="x")
-    ValorCatalogo.objects.create(campo="estado_general", valor="Bueno", explicacion="x", orden=2)
-    ValorCatalogo.objects.create(
-        campo="estado_general", valor="Retirado", explicacion="x", activo=False
-    )
-    lote = cargar(
-        cliente_administrador,
-        tmp_path,
-        [fila_buena(punto, "S01-A001", estado_general="Excelente")],
-    )
-
-    cuerpo = texto(cliente_administrador.get(url("revisar", lote)))
-
-    pk = fila_del_lote(lote, "S01-A001").pk
-    assert f'<select name="{PREFIJO_CAMPO_CARGA}{pk}-estado_general"' in cuerpo
-    assert ">Regular<" in cuerpo and ">Bueno<" in cuerpo
-    assert "Retirado" not in cuerpo
-    assert "Excelente" in cuerpo  # el valor que llegó se ve, para saber qué se cambia
-
-
 def test_guardar_publica_lo_corregido_y_conservado_y_manda_a_revision_lo_que_sigue_mal(
     lote_mixto, cliente_administrador
 ):

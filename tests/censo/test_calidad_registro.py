@@ -17,6 +17,7 @@ from apps.censo.servicios.calidad_registro import (
     cargar_catalogo,
     evaluar,
     recalcular_calidad,
+    valores_fuera_del_catalogo,
 )
 from apps.censo.servicios.capsulas import normalizar
 from apps.censo.servicios.resolver_campos import texto_de
@@ -180,23 +181,21 @@ def test_un_valor_del_catalogo_se_compara_normalizado():
     assert evaluar_en_sector(arbol_en_memoria(estado_general="bueno  "), catalogo) == []
 
 
-def test_un_valor_fuera_del_catalogo_va_a_revision():
+def test_un_valor_fuera_del_catalogo_se_informa_y_no_manda_a_revision():
     catalogo = catalogo_de_prueba()
     catalogo["estado_general"] = {normalizar("Bueno")}
+    arbol = arbol_en_memoria(estado_general="Excelente")
 
-    motivos = evaluar_en_sector(arbol_en_memoria(estado_general="Excelente"), catalogo)
-
-    assert [str(motivo) for motivo in motivos] == [
-        "Valor fuera del catálogo en Estado general: «Excelente»"
-    ]
+    assert evaluar_en_sector(arbol, catalogo) == []
+    assert valores_fuera_del_catalogo(arbol, catalogo) == [("estado_general", "Excelente")]
 
 
-def test_una_condicion_de_conservacion_fuera_del_catalogo_tambien_manda_a_revision():
+def test_una_condicion_de_conservacion_fuera_del_catalogo_tambien_solo_se_informa():
     catalogo = catalogo_de_prueba()
+    arbol = arbol_en_memoria(condicion_conservacion="Rara")
 
-    motivos = evaluar_en_sector(arbol_en_memoria(condicion_conservacion="Rara"), catalogo)
-
-    assert campos_de(motivos) == ["condicion_conservacion"]
+    assert evaluar_en_sector(arbol, catalogo) == []
+    assert valores_fuera_del_catalogo(arbol, catalogo) == [("condicion_conservacion", "Rara")]
 
 
 def test_un_campo_con_catalogo_vacio_no_se_evalua():
