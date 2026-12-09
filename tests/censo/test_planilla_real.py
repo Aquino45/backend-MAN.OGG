@@ -203,12 +203,3 @@ def test_no_estimable_en_la_copa_se_guarda_como_nota_y_no_bloquea(ruta_planilla,
     assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
     assert (arbol.copa_ns_m, arbol.copa_eo_m) == (None, None)
     assert "Diámetro copa N-S (m) en planilla: No estimable" in arbol.observaciones
-
-
-def test_una_altura_fuera_de_rango_sigue_en_revision(ruta_planilla, punto_dentro):
-    encabezados = [*ENCABEZADOS_REALES, "Altura total (m)"]
-    libro = libro_con({"A": [encabezados, [*fila_real("S01-262", punto_dentro), 100]]})
-
-    importar_planilla(guardar(libro, ruta_planilla))
-
-    assert Arbol.objects.get(codigo="S01-262").estado_registro == ESTADO_REGISTRO_EN_REVISION

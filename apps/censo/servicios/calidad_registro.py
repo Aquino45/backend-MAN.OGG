@@ -20,6 +20,7 @@ from config.constantes.calidad import (
     ESTADO_REGISTRO_EN_REVISION,
     ESTADO_REGISTRO_PUBLICADO,
     ETIQUETAS_CAMPOS_CALIDAD,
+    MOTIVO_ARBOL_MUERTO,
     MOTIVO_FALTA_DATO,
     MOTIVO_FUERA_DE_RANGO,
     MOTIVO_FUERA_DEL_SECTOR,
@@ -29,6 +30,7 @@ from config.constantes.calidad import (
     TEXTO_RANGO_DESDE,
     TEXTO_RANGO_HASTA,
     TEXTO_RANGO_MAS_DE,
+    TIPO_INDIVIDUO_MUERTO,
 )
 from config.constantes.catalogos import CAMPOS_CATALOGADOS, CAMPOS_TEXTO_RESUELTOS
 from config.constantes.general import SEPARADOR_DE_LINEAS
@@ -105,6 +107,8 @@ def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
         elif campo in RANGOS_MEDIDAS:
             motivos += _motivos_de_medida(campo, getattr(arbol, campo))
     motivos += _motivos_de_sector(arbol, geom_sector)
+    if normalizar(_valor_de(arbol, "tipo_individuo")) == normalizar(TIPO_INDIVIDUO_MUERTO):
+        motivos.append(Motivo("tipo_individuo", MOTIVO_ARBOL_MUERTO))
     return motivos
 
 
@@ -188,20 +192,25 @@ def _motivo(campo, plantilla, **datos):
     return Motivo(campo, plantilla.format(etiqueta=etiqueta, **datos))
 
 
+def rango_incumplido(campo, numero):
+    """El rango permitido de la medida, en texto, si `numero` cae fuera de él; si no, None."""
+    minimo, minimo_incluido, maximo = RANGOS_MEDIDAS[campo]
+    debajo = numero < minimo or (numero == minimo and not minimo_incluido)
+    if not (debajo or (maximo is not None and numero > maximo)):
+        return None
+    piezas = [(TEXTO_RANGO_DESDE if minimo_incluido else TEXTO_RANGO_MAS_DE).format(minimo=minimo)]
+    if maximo is not None:
+        piezas.append(TEXTO_RANGO_HASTA.format(maximo=maximo))
+    return " ".join(piezas)
+
+
 def _motivos_de_medida(campo, valor):
     """Motivo si la medida no es un número o cae fuera de su rango."""
     numero = _a_numero(valor)
     if numero is None:
         return [_motivo(campo, MOTIVO_NO_ES_NUMERO, texto=valor)]
-    minimo, minimo_incluido, maximo = RANGOS_MEDIDAS[campo]
-    debajo = numero < minimo or (numero == minimo and not minimo_incluido)
-    if debajo or (maximo is not None and numero > maximo):
-        piezas = [
-            (TEXTO_RANGO_DESDE if minimo_incluido else TEXTO_RANGO_MAS_DE).format(minimo=minimo)
-        ]
-        if maximo is not None:
-            piezas.append(TEXTO_RANGO_HASTA.format(maximo=maximo))
-        rango = " ".join(piezas)
+    rango = rango_incumplido(campo, numero)
+    if rango is not None:
         return [_motivo(campo, MOTIVO_FUERA_DE_RANGO, valor=format(numero, "f"), rango=rango)]
     return []
 

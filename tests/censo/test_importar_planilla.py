@@ -98,7 +98,7 @@ def test_calcular_en_gabinete_queda_en_null_y_va_al_reporte(ruta_planilla, secto
     arbol = Arbol.objects.get()
     assert arbol.co2_almacenado_kg is None
     assert arbol.co2_captura_anual_kg == Decimal("12")
-    assert arbol.observaciones is None  # el CO₂ no deja nota, solo DAP y copas
+    assert arbol.observaciones == "CO₂ almacenado (kg CO₂e) en planilla: CALCULAR EN GABINETE"
     assert [(v.codigo, v.columna, v.texto) for v in reporte.numeros_no_validos] == [
         ("S01-A001", "CO₂ almacenado (kg CO₂e)", "CALCULAR EN GABINETE")
     ]
@@ -135,7 +135,10 @@ def test_un_numero_que_no_cabe_en_el_campo_queda_null_y_no_rompe_la_bd(ruta_plan
     arbol = Arbol.objects.get()
     assert (arbol.dap_cm, arbol.altura_total_m) == (None, None)
     assert arbol.copa_ns_m == Decimal("4.5")
-    assert arbol.observaciones == f"DAP (cm) en planilla: {demasiado_grande}"
+    assert arbol.observaciones == (
+        f"Altura total (m) en planilla: {demasiado_grande}; "
+        f"DAP (cm) en planilla: {demasiado_grande}"
+    )
     assert [(v.columna, v.texto) for v in reporte.numeros_no_validos] == [
         ("Altura total (m)", str(demasiado_grande)),
         ("DAP (cm)", str(demasiado_grande)),
@@ -414,13 +417,15 @@ def test_nada_se_descarta_por_calidad_aunque_el_registro_este_muy_mal(ruta_plani
     assert (reporte.creados, len(reporte.en_revision), reporte.publicados) == (2, 2, 0)
 
 
-def test_un_dap_con_texto_explica_el_motivo_con_el_texto(ruta_planilla, punto_dentro):
+def test_un_dap_con_texto_ya_no_manda_a_revision_y_queda_como_nota(ruta_planilla, punto_dentro):
     crear_planilla(ruta_planilla, [fila_completa(punto_dentro, dap_cm="muerto")])
 
     reporte = importar_planilla(ruta_planilla)
 
-    assert reporte.en_revision[0].motivos == ["DAP no es un número: «muerto»"]
-    assert Arbol.objects.get(codigo="S01-A001").dap_cm is None
+    arbol = Arbol.objects.get(codigo="S01-A001")
+    assert (reporte.publicados, reporte.en_revision) == (1, [])
+    assert arbol.dap_cm is None
+    assert "DAP (cm) en planilla: muerto" in arbol.observaciones
 
 
 def test_un_codigo_repetido_en_el_archivo_no_se_incorpora_y_se_lista(ruta_planilla, punto_dentro):

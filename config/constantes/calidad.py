@@ -86,6 +86,11 @@ MOTIVO_FUERA_DEL_SECTOR = (
 )
 """Textos de los motivos por los que un registro queda en revisión."""
 
+TIPO_INDIVIDUO_MUERTO = "Muerto"
+"""Tipo de individuo de un árbol muerto: se registra, pero queda en revisión."""
+MOTIVO_ARBOL_MUERTO = "Árbol muerto"
+"""Motivo de revisión de un árbol de tipo «Muerto» (decisión del stakeholder, 09/12/2026)."""
+
 TEXTO_RANGO_DESDE = "desde {minimo}"
 TEXTO_RANGO_MAS_DE = "más de {minimo}"
 TEXTO_RANGO_HASTA = "hasta {maximo}"

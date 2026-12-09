@@ -53,6 +53,10 @@ URL_SUBIR = "admin:censo_lotecarga_changelist"
 pytestmark = pytest.mark.usefixtures("especie_molle")
 
 
+FUERA = 5000
+"""Desplazamiento en metros que deja un árbol fuera de su sector: un problema de ubicación."""
+
+
 def fila_buena(punto, codigo, desplazamiento_m=0, **extra):
     """Una fila completa y consistente; cada código lleva su propio punto."""
     este, norte = punto
@@ -66,11 +70,11 @@ def planilla_mixta(punto):
     return [
         fila_buena(punto, "S01-A001", 1),
         fila(codigo="S01-A002"),
-        fila_buena(punto, "S01-A003", 2, dap_cm="muerto"),
-        fila_buena(punto, "S01-A004", 3, dap_cm="muerto", observaciones="Del archivo"),
+        fila_buena(punto, "S01-A003", FUERA + 2),
+        fila_buena(punto, "S01-A004", FUERA + 3, observaciones="Del archivo"),
         fila_buena(punto, "S01-A005", 4),
         fila_buena(punto, "S01-A005", 5, observaciones="Otro molle"),
-        fila_buena(punto, "S01-A006", 6, dap_cm="muerto"),
+        fila_buena(punto, "S01-A006", FUERA + 6),
     ]
 
 
@@ -180,20 +184,22 @@ def test_la_revision_lista_los_problemas_con_el_campo_editable_y_conservar_sin_m
     cuerpo = texto(cliente_administrador.get(url("revisar", lote_mixto)))
 
     pk = fila_del_lote(lote_mixto, "S01-A003").pk
-    assert f'name="{PREFIJO_CAMPO_CARGA}{pk}-dap_cm"' in cuerpo
+    assert f'name="{PREFIJO_CAMPO_CARGA}{pk}-utm_este_m"' in cuerpo
     assert 'type="number"' in cuerpo
-    assert "DAP no es un número: «muerto»" in cuerpo
+    assert "La ubicación cae a" in cuerpo
     assert f'name="{PREFIJO_CONSERVAR_CARGA}{pk}"' in cuerpo
     assert "checked" not in cuerpo
     assert "S01-A001" not in cuerpo  # el registro bueno no se pregunta
 
 
 def test_guardar_publica_lo_corregido_y_conservado_y_manda_a_revision_lo_que_sigue_mal(
-    lote_mixto, cliente_administrador
+    lote_mixto, cliente_administrador, punto
 ):
     datos = {
         f"{PREFIJO_CONSERVAR_CARGA}{fila_del_lote(lote_mixto, 'S01-A003').pk}": "on",
-        f"{PREFIJO_CAMPO_CARGA}{fila_del_lote(lote_mixto, 'S01-A003').pk}-dap_cm": "30.5",
+        f"{PREFIJO_CAMPO_CARGA}{fila_del_lote(lote_mixto, 'S01-A003').pk}-utm_este_m": str(
+            punto[0] + 2
+        ),
         f"{PREFIJO_CONSERVAR_CARGA}{fila_del_lote(lote_mixto, 'S01-A004').pk}": "on",
         f"{PREFIJO_CONSERVAR_CARGA}{fila_del_lote(lote_mixto, 'S01-A005', 0).pk}": "on",
     }
@@ -209,18 +215,18 @@ def test_guardar_publica_lo_corregido_y_conservado_y_manda_a_revision_lo_que_sig
         "S01-A004": ESTADO_REGISTRO_EN_REVISION,
         "S01-A005": ESTADO_REGISTRO_PUBLICADO,
     }
-    assert str(Arbol.todos.get(codigo="S01-A003").dap_cm) == "30.500"
-    assert Arbol.todos.get(codigo="S01-A004").observaciones == (
-        "Del archivo; DAP (cm) en planilla: muerto"
-    )
+    assert round(Arbol.todos.get(codigo="S01-A003").ubicacion.x) == round(punto[0] + 2)
+    assert Arbol.todos.get(codigo="S01-A004").observaciones == "Del archivo"
     assert Arbol.todos.get(codigo="S01-A005").observaciones == TEXTOS_FILA_COMPLETA["observaciones"]
     for codigo in ("S01-A001", "S01-A003", "S01-A006"):
         assert codigo in cuerpo
 
 
-def test_lo_que_no_se_conserva_no_entra_aunque_se_haya_corregido(lote_mixto, cliente_administrador):
+def test_lo_que_no_se_conserva_no_entra_aunque_se_haya_corregido(
+    lote_mixto, cliente_administrador, punto
+):
     pk = fila_del_lote(lote_mixto, "S01-A006").pk
-    datos = {f"{PREFIJO_CAMPO_CARGA}{pk}-dap_cm": "20"}
+    datos = {f"{PREFIJO_CAMPO_CARGA}{pk}-utm_este_m": str(punto[0] + 6)}
 
     cliente_administrador.post(url("revisar", lote_mixto), datos)
 
@@ -252,11 +258,11 @@ def test_se_puede_conservar_la_segunda_fila_de_un_codigo_repetido(
     assert Arbol.todos.get(codigo="S01-A005").observaciones == "Otro molle"
 
 
-def test_solo_se_editan_los_campos_que_la_pantalla_ofrece(lote_mixto, cliente_administrador):
+def test_solo_se_editan_los_campos_que_la_pantalla_ofrece(lote_mixto, cliente_administrador, punto):
     pk = fila_del_lote(lote_mixto, "S01-A003").pk
     datos = {
         f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on",
-        f"{PREFIJO_CAMPO_CARGA}{pk}-dap_cm": "30",
+        f"{PREFIJO_CAMPO_CARGA}{pk}-utm_este_m": str(punto[0] + 2),
         f"{PREFIJO_CAMPO_CARGA}{pk}-observaciones": "Cambiado a la fuerza",
     }
 
@@ -406,7 +412,7 @@ def test_la_alerta_cuenta_los_vacios_junto_a_inconsistentes_y_duplicados(
         tmp_path,
         [
             fila(codigo="S01-A001"),
-            fila_buena(punto, "S01-A002", 1, dap_cm="muerto"),
+            fila_buena(punto, "S01-A002", FUERA + 1),
             fila_buena(punto, "S01-A003", 2),
             fila_buena(punto, "S01-A003", 3),
         ],
@@ -514,7 +520,7 @@ def test_la_planilla_de_tres_filas_danadas_con_no_deja_la_bd_identica(
         [
             fila_buena(punto, "S01-A001", 1),
             fila_sin_coordenadas(punto, "S01-A005", 2),
-            fila_buena(punto, "S01-A006", 3, dap_cm="muerto"),
+            fila_buena(punto, "S01-A006", FUERA + 3),
             fila_buena(punto, "S01-A008", 4),
             fila_buena(punto, "S01-A008", 5, dap_cm=69.3),
         ],

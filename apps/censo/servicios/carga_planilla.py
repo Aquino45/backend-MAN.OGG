@@ -17,6 +17,7 @@ from apps.censo.servicios.calidad_registro import (
     aviso_catalogo_sin_cargar,
     buscar_duplicado_por_ubicacion,
     cargar_catalogo,
+    rango_incumplido,
     valores_fuera_del_catalogo,
 )
 from apps.censo.servicios.lectura_planilla import (
@@ -43,6 +44,7 @@ from config.constantes.calidad import (
     CO2_PLANILLA_ES_SIMULADO,
     ESTADO_REGISTRO_EN_REVISION,
     ETIQUETAS_CAMPOS_CALIDAD,
+    MOTIVO_ARBOL_MUERTO,
     MOTIVO_DUPLICADO_CODIGO,
     MOTIVO_DUPLICADO_UBICACION,
     MOTIVO_FALTA_DATO,
@@ -69,6 +71,7 @@ from config.constantes.planilla import (
     COLUMNAS_PLANILLA,
     ENCABEZADO_COORDENADAS_NO_RECONOCIDAS,
     FORMATO_CODIGO_CALCULADO,
+    FORMATO_NOTA_FUERA_DE_RANGO,
     FORMATO_NOTA_PLANILLA,
     HOJA_PLANILLA,
     SEPARADOR_NOTAS,
@@ -202,8 +205,18 @@ def _leer_numeros(fila):
     notas = []
     for campo in (c for c in COLUMNAS_PLANILLA.values() if c in CAMPOS_NUMERICOS_PLANILLA):
         fila.valores[campo], texto = numero_de(fila.datos[campo], campo)
-        if texto is not None:
-            encabezado = ENCABEZADO_POR_CAMPO[campo]
+        encabezado = ENCABEZADO_POR_CAMPO[campo]
+        rango = None
+        if fila.valores[campo] is not None and campo in CAMPOS_NOTA_SIN_BLOQUEO_PLANILLA:
+            rango = rango_incumplido(campo, fila.valores[campo])
+        if rango is not None:
+            texto = texto_de(fila.datos[campo])
+            fila.valores[campo] = None
+            fila.numeros_no_validos.append(ValorNoValido(fila.codigo, encabezado, texto))
+            notas.append(
+                FORMATO_NOTA_FUERA_DE_RANGO.format(encabezado=encabezado, texto=texto, rango=rango)
+            )
+        elif texto is not None:
             fila.numeros_no_validos.append(ValorNoValido(fila.codigo, encabezado, texto))
             if campo not in CAMPOS_NOTA_SIN_BLOQUEO_PLANILLA:
                 fila.textos_no_numericos[campo] = texto
@@ -232,7 +245,11 @@ def _poner_ubicacion(fila, sector):
 
 
 def _clasificar(motivos):
-    """Sin motivos es listo; si solo faltan datos, campos vacíos; si no, inconsistente."""
+    """Sin motivos es listo; si solo faltan datos, campos vacíos; si no, inconsistente.
+
+    «Árbol muerto» no es un problema de datos: el árbol está bien registrado y solo se revisa.
+    """
+    motivos = [motivo for motivo in motivos if str(motivo) != MOTIVO_ARBOL_MUERTO]
     if not motivos:
         return CLASIFICACION_LISTO
     if all(_es_falta_de_dato(motivo) for motivo in motivos):

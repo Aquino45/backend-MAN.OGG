@@ -62,17 +62,27 @@ CAMPOS_NUMERICOS_PLANILLA = frozenset(
 )
 """Campos de la planilla que deben ser números."""
 
-CAMPOS_CON_NOTA_PLANILLA = frozenset({"dap_cm", "copa_ns_m", "copa_eo_m"})
-"""Campos cuyo texto no numérico (p. ej. «muerto») se conserva como nota en `observaciones`."""
+MEDIDAS_OPCIONALES_PLANILLA = frozenset(
+    {"altura_total_m", "dap_cm", "copa_ns_m", "copa_eo_m", "co2_almacenado_kg"}
+    | {"co2_captura_anual_kg"}
+)
+"""Medidas opcionales de la planilla (decisión del stakeholder, 09/12/2026): si traen un texto o
+un número fuera de rango, el valor no se guarda, queda como nota en `observaciones` y el registro
+no se manda a revisión por eso."""
 
-CAMPOS_NOTA_SIN_BLOQUEO_PLANILLA = frozenset({"copa_ns_m", "copa_eo_m"})
-"""Campos cuyo texto no numérico («No estimable») queda como nota en `observaciones` y no manda el
-registro a revisión: el dato queda vacío y la copa es opcional (decisión del 09/12/2026)."""
+CAMPOS_CON_NOTA_PLANILLA = MEDIDAS_OPCIONALES_PLANILLA
+"""Campos cuyo texto no numérico (p. ej. «No estimable») queda como nota en `observaciones`."""
+
+CAMPOS_NOTA_SIN_BLOQUEO_PLANILLA = MEDIDAS_OPCIONALES_PLANILLA
+"""Campos cuyo texto no numérico o fuera de rango no manda el registro a revisión."""
 
 FORMATO_CODIGO_CALCULADO = "S{sector:02d}-A{orden:03d}"
 """Misma regla de la fórmula de la planilla: sector con 2 dígitos y orden en el sector con 3."""
 
 FORMATO_NOTA_PLANILLA = "{encabezado} en planilla: {texto}"
+FORMATO_NOTA_FUERA_DE_RANGO = (
+    "{encabezado} en planilla: {texto} (fuera de rango: {rango}; no se guardó)"
+)
 """Texto que se agrega a `observaciones` cuando DAP o copa no son números."""
 
 SEPARADOR_NOTAS = "; "
