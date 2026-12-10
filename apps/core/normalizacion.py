@@ -26,3 +26,8 @@ def normalizar(texto):
 def lineas_de(texto):
     """Las líneas con contenido de un texto «uno por línea», sin espacios de más."""
     return [linea.strip() for linea in (texto or "").split(SEPARADOR_DE_LINEAS) if linea.strip()]
+
+
+def esta_vacio(valor):
+    """True si no hay dato: `None` o un texto sin nada más que espacios."""
+    return valor is None or (isinstance(valor, str) and not valor.strip())
