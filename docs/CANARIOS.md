@@ -9,7 +9,7 @@ Registro de canarios de este repo. La política completa vive en el contexto del
 - Informe sin canario o con otra palabra: se rechaza y se relanza con contexto fresco.
 
 ## Familia de este repo
-rocas sedimentarias. Libres: caliza, arenisca, lutita, travertino, conglomerado, brecha, dolomita, marga, sílex.
+rocas sedimentarias. Libres: caliza, arenisca, lutita, travertino, conglomerado, brecha, dolomita, marga.
 
 ## Registro
 | Fecha | Ticket | Palabra | Rol | Sesión |
@@ -43,3 +43,4 @@ rocas sedimentarias. Libres: caliza, arenisca, lutita, travertino, conglomerado,
 | 28/11/2026 | BE-028 | arcilla | ORQ-CA | monzonita |
 | 28/11/2026 | BE-029 | turba | ORQ-CA | monzonita |
 | 28/11/2026 | BE-030 | fosforita | ORQ-CA | monzonita |
+| 08/12/2026 | BE-027 | sílex | ORQ-CA | troctolita |

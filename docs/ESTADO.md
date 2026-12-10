@@ -1,13 +1,13 @@
 # ESTADO — backend-MAN.OGG
 
-Actualizado: 28/11/2026 (ticket BE-030).
+Actualizado: 08/12/2026 (ticket BE-027).
 
 ## Dónde estamos
 - El repo levanta con `docker compose up -d --build`: BD PostgreSQL 16 + PostGIS 3.4 (`db`) y API Django 5.2 + DRF + GeoDjango (`api`).
 - Rutas (solo GET, forma exacta del contrato): `/api/v1/salud`, `/api/v1/sectores`, `/api/v1/sectores/{sector_id}/arboles` y `/api/v1/arboles/{codigo}`. 404 y todo error con `{"detail"}` en español. El admin vive en `ADMIN_RUTA` (del `.env`).
 - Seguridad (plan completo en `docs/SEGURIDAD.md`): API de solo lectura (una escritura responde 405), límite de pedidos para anónimos y por tipo de ruta, CORS con lista blanca, `SECURE_*` y cookies seguras desde el `.env`, política de contenido en modo «solo informar» y, en el panel, bloqueo temporal por intentos fallidos, contraseñas con Argon2 y mínimo de 12, sesión que vence por inactividad y registro de accesos.
-- Modelos `Sector` y `Arbol` (app `censo`) en el esquema `DB_ESQUEMA`, que lo crea una migración. Importadores repetibles: `importar_sectores` (5 sectores, 50.16 ha) e `importar_planilla` (118 árboles reales del S01, 34 con coordenadas).
-- Árboles simulados de los sectores 2 a 5: `cargar_demo datos/demo/arboles-demo-v0.json` (73 árboles, `demo: true`, código con `LETRA_CODIGO_DEMO`, 5 destacados por sector, CO₂ simulado) es repetible y conserva el `uid`; `cargar_demo --borrar` los saca en definitivo sin tocar los reales. Un registro inválido rechaza el archivo entero.
+- Modelos `Sector` y `Arbol` (app `censo`) en el esquema `DB_ESQUEMA`, que lo crea una migración. Importadores repetibles: `importar_sectores datos/sectores/sectores-utm18s-v1.geojson` (5 sectores definitivos del DXF de Risc y la EP de Ingeniería Ambiental, ninguno provisional, 47,84 ha; la v0 queda solo como accesorio de los tests) e `importar_planilla` (118 árboles reales del S01, 34 con coordenadas).
+- Árboles simulados de los sectores 2 a 5: `cargar_demo datos/demo/arboles-demo-v1.json` (73 árboles, 0 fuera de su sector con los sectores v1, `demo: true`, código con `LETRA_CODIGO_DEMO`, 5 destacados por sector, CO₂ simulado) es repetible y conserva el `uid`; `cargar_demo --borrar` los saca en definitivo sin tocar los reales. Un registro inválido rechaza el archivo entero.
 - CI en GitHub Actions con los jobs `lint` (Ruff y `lint-imports`, las capas), `tests` (pytest contra la PostGIS del compose, con cobertura mínima de 95 %), `persistencia` (migraciones, respaldo y reinicio sobre bases `prueba_*`), `seguridad` (`pip-audit` y la búsqueda de un `.env` en el historial) y `contrato`. Dependabot revisa las dependencias cada semana.
 - El contrato vive en `contrato/` (`openapi.yaml` 0.4.0 y `ejemplos/`) y se valida con `scripts/validar_contrato.py`. La cartilla (`/arboles/{codigo}`) entrega también `origen`, `identificacion`, `observaciones` y las UTM guardadas (`utm_este_m`, `utm_norte_m`, con `DECIMALES_UTM`). El contrato 0.4.0 suma a la cartilla `capsulas` y `ficha_especie` (solo contrato: la implementación es el PR 2 de BE-011).
 - Los requerimientos del stakeholder están en `docs/requerimientos.md` (v0.3).
@@ -31,9 +31,10 @@ Actualizado: 28/11/2026 (ticket BE-030).
 - Hito M0 (disciplina) en curso.
 
 ## Último ticket
-- BE-030 — Seguridad: plan escrito y endurecimiento de la API y del panel (EN REVISIÓN; Issue #61; rama local, sin push). Ficha en `docs/tickets/BE-030.md`.
-- Antes: BE-029 — Pruebas reales: casos de uso de punta a punta y persistencia de los datos (EN REVISIÓN; Issue #60; rama local, sin push). Ficha en `docs/tickets/BE-029.md`.
-- Antes: BE-028 — Arquitectura del back: capas que se verifican solas y `apps/censo` ordenado, sin cambiar comportamiento (EN REVISIÓN; Issue #59; rama local, sin push). Ficha en `docs/tickets/BE-028.md`.
+- BE-027 — Sectores definitivos: los 5 sectores del DXF de Risc y la EP de Ingeniería Ambiental (trasladado 9 m al este y 14 m al norte) reemplazan a los provisionales; `arboles-demo-v1.json` deja 0 simulados fuera de su sector y `contrato/ejemplos/sectores.json` sale de la API con la v1 (EN REVISIÓN; Issue #65). Sin código del producto, sin migraciones; `openapi.yaml` no cambia. Prueba en la PC pendiente tras el merge (`importar_sectores` v1 y `cargar_demo` v1). Ficha en `docs/tickets/BE-027.md`.
+- Antes: BE-030 — Seguridad: plan escrito y endurecimiento de la API y del panel (mergeado, #63; Issue #61). Ficha en `docs/tickets/BE-030.md`.
+- Antes: BE-029 — Pruebas reales: casos de uso de punta a punta y persistencia de los datos (mergeado, #62/#64; Issue #60). Ficha en `docs/tickets/BE-029.md`.
+- Antes: BE-028 — Arquitectura del back: capas que se verifican solas y `apps/censo` ordenado, sin cambiar comportamiento (mergeado, #64; Issue #59). Ficha en `docs/tickets/BE-028.md`.
 - Antes: BE-021 — Orden mínimo del back: constantes por dominio, sin rastros del proceso y un solo rango del campus (EN REVISIÓN; Issue #48). Ficha en `docs/tickets/BE-021.md`.
 - Antes: BE-023 — La barra del panel muestra el símbolo del logo y al lado «Censo arbóreo» (`SITE_ICON` en `config/unfold.py`), con el símbolo a 58 px (2 px por celda) definido en `componentes.css`. Sin migraciones ni dependencias nuevas; el contrato no cambia.
 - Antes: BE-020 — Contrato 0.6.0: el resumen del árbol trae DAP, altura y origen (EN REVISIÓN; Issue #41). Ficha en `docs/tickets/BE-020.md`.
