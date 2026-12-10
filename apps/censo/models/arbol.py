@@ -141,6 +141,21 @@ class Arbol(models.Model):
     )
     fuente = models.TextField(validators=[MinLengthValidator(1)], verbose_name="fuente")
     fila_origen = models.PositiveIntegerField(null=True, blank=True, verbose_name="fila de origen")
+    hoja_origen = models.CharField(
+        max_length=LARGO_TEXTO,
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name="hoja de origen",
+        help_text="La hoja de la planilla de donde salió; la hoja de los muertos los marca.",
+    )
+    es_muerto = models.BooleanField(
+        default=False,
+        db_index=True,
+        editable=False,
+        verbose_name="muerto",
+        help_text="Lo calcula la regla: tipo «Muerto» o árbol de la hoja de los muertos.",
+    )
     destacado = models.BooleanField(default=False, verbose_name="destacado")
     motivo_destacado = models.TextField(null=True, blank=True, verbose_name="motivo del destacado")
     estado_registro = models.CharField(

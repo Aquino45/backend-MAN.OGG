@@ -390,9 +390,7 @@ def test_una_fila_completa_entra_publicada_y_una_vacia_entra_en_revision(
     assert "Falta el dato «Ubicación»" in reporte.en_revision[0].motivos
 
 
-def test_un_vacio_entra_en_revision_por_la_consola_aunque_el_arbol_ya_existiera(
-    ruta_planilla, punto_dentro
-):
+def test_la_consola_conserva_la_ubicacion_si_la_planilla_la_trae_vacia(ruta_planilla, punto_dentro):
     arbol_evaluado("S01-A001")
     crear_planilla(
         ruta_planilla,
@@ -402,10 +400,9 @@ def test_un_vacio_entra_en_revision_por_la_consola_aunque_el_arbol_ya_existiera(
     reporte = importar_planilla(ruta_planilla)
 
     arbol = Arbol.objects.get(codigo="S01-A001")
-    assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert arbol.ubicacion is None
-    assert "Falta el dato «Ubicación»" in arbol.motivos_revision
-    assert [r.codigo for r in reporte.en_revision] == ["S01-A001"]
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert arbol.ubicacion is not None
+    assert reporte.en_revision == []
 
 
 def test_nada_se_descarta_por_calidad_aunque_el_registro_este_muy_mal(ruta_planilla, sectores):

@@ -7,7 +7,7 @@ las que se decidió conservar) y cuenta qué pasó con cada una.
 from django.db import transaction
 
 from apps.censo.models import Arbol
-from apps.censo.servicios.calidad_registro import aplicar
+from apps.censo.servicios.calidad_registro import CAMPOS_DEL_ESTADO, aplicar
 from apps.censo.servicios.resolver_campos import valores_sobre_existente
 from apps.censo.servicios.resultados_carga import RegistroEnRevision, ResultadoCarga
 from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION
@@ -72,11 +72,7 @@ def _guardar_fila(fila, catalogo, resultado, conservar_existentes=False):
         motivos = [*motivos, fila.duplicado]
         candidato.estado_registro = ESTADO_REGISTRO_EN_REVISION
         candidato.motivos_revision = SEPARADOR_DE_LINEAS.join(str(m) for m in motivos)
-    estado = {
-        "estado_registro": candidato.estado_registro,
-        "motivos_revision": candidato.motivos_revision,
-        "co2_simulado": candidato.co2_simulado,
-    }
+    estado = {campo: getattr(candidato, campo) for campo in CAMPOS_DEL_ESTADO}
     _, creado = Arbol.todos.update_or_create(codigo=codigo, defaults={**valores, **estado})
     if creado:
         resultado.creados += 1

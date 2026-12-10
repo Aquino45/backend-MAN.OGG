@@ -30,6 +30,12 @@ def _poligono(poligono):
     return {"type": "Polygon", "coordinates": anillos}
 
 
+def _url_de_foto(serializador, arbol, version):
+    """URL absoluta de la foto del árbol, o `None` si no tiene (la vista pasa las publicadas)."""
+    ruta = serializador.context.get("fotos", {}).get(str(arbol.uid), {}).get(version)
+    return None if ruta is None else serializador.context["request"].build_absolute_uri(ruta)
+
+
 class _ColeccionSerializer(serializers.BaseSerializer):
     """FeatureCollection a partir de una lista de objetos; cada hija dice cómo es su feature."""
 
@@ -38,7 +44,9 @@ class _ColeccionSerializer(serializers.BaseSerializer):
     def to_representation(self, instances):
         return {
             "type": "FeatureCollection",
-            "features": [self.serializador_de_feature(item).data for item in instances],
+            "features": [
+                self.serializador_de_feature(item, context=self.context).data for item in instances
+            ],
         }
 
 
@@ -124,8 +132,7 @@ class ArbolResumenPropiedadesSerializer(serializers.Serializer):
     motivo_destacado = _TextoOpcional()
 
     def get_foto_miniatura_url(self, arbol):
-        """Aún no hay fotos del árbol: la URL viene en null."""
-        return None
+        return _url_de_foto(self, arbol, "miniatura")
 
 
 class ArbolResumenFeatureSerializer(serializers.BaseSerializer):
@@ -136,7 +143,7 @@ class ArbolResumenFeatureSerializer(serializers.BaseSerializer):
             "type": "Feature",
             "id": arbol.codigo,
             "geometry": _punto(arbol.ubicacion_mapa),
-            "properties": ArbolResumenPropiedadesSerializer(arbol).data,
+            "properties": ArbolResumenPropiedadesSerializer(arbol, context=self.context).data,
         }
 
 
@@ -214,9 +221,7 @@ class ArbolSerializer(serializers.Serializer):
         return None if ubicacion is None else round(ubicacion.y, DECIMALES_UTM)
 
     def get_foto_url(self, arbol):
-        """Aún no hay fotos del árbol: la URL viene en null."""
-        return None
+        return _url_de_foto(self, arbol, "foto")
 
     def get_foto_miniatura_url(self, arbol):
-        """Aún no hay fotos del árbol: la URL viene en null."""
-        return None
+        return _url_de_foto(self, arbol, "miniatura")

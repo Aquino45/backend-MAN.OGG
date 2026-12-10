@@ -5,6 +5,7 @@ panel con el cliente de pruebas.
 """
 
 import hashlib
+import re
 from datetime import timedelta
 from decimal import Decimal
 from io import BytesIO
@@ -188,7 +189,7 @@ def test_la_revision_lista_los_problemas_con_el_campo_editable_y_conservar_sin_m
     assert 'type="number"' in cuerpo
     assert "La ubicación cae a" in cuerpo
     assert f'name="{PREFIJO_CONSERVAR_CARGA}{pk}"' in cuerpo
-    assert "checked" not in cuerpo
+    assert not re.search(r"<input[^>]*\schecked", cuerpo)  # el script usa la palabra
     assert "S01-A001" not in cuerpo  # el registro bueno no se pregunta
 
 
@@ -462,7 +463,7 @@ def test_con_si_el_vacio_aparece_en_la_revision_y_corregido_se_publica(
     cuerpo = texto(cliente_administrador.get(url("revisar", lote)))
     assert f'name="{PREFIJO_CAMPO_CARGA}{pk}-utm_este_m"' in cuerpo
     assert f'name="{PREFIJO_CONSERVAR_CARGA}{pk}"' in cuerpo
-    assert "checked" not in cuerpo
+    assert not re.search(r"<input[^>]*\schecked", cuerpo)
 
     datos = {
         f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on",

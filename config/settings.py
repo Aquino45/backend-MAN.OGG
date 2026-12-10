@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 import environ
 from csp.constants import NONE, SELF, UNSAFE_EVAL, UNSAFE_INLINE
 
+from config.constantes.fotos import CARPETA_MEDIOS, URL_MEDIOS
 from config.constantes.mapa import ESRI_URL_MOSAICOS, OSM_URL_MOSAICOS
 from config.constantes.seguridad import (
     AMBITO_LIMITE_DETALLE,
@@ -243,5 +244,7 @@ SIMPLE_HISTORY_HISTORY_CHANGE_REASON_USE_TEXT_FIELD = True
 """La razón de cada versión del historial lleva el motivo completo (texto largo)."""
 
 STATIC_URL = "static/"
+MEDIA_URL = URL_MEDIOS
+MEDIA_ROOT = BASE_DIR / CARPETA_MEDIOS
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

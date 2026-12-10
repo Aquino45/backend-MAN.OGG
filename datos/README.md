@@ -36,3 +36,12 @@ MSYS_NO_PATHCONV=1 docker compose run --rm -v /ruta/local/arb2-corregido.xlsx:/t
 ```
 
 Quita `--seco` para escribir en la BD. Importa antes los sectores. Monta el archivo **con su nombre real**: la `fuente` de cada árbol lo cita.
+
+## Las fotos de los árboles NO entran al repo
+Los originales, el manifiesto y las fotos publicadas (`media/`) quedan fuera de git. El manifiesto es un `.csv` con `codigo`, `archivo` (relativo a la carpeta de originales), `incluir` (`si` o `no`) y `conservar_alto` (vacío, o la fracción del alto que se mantiene para cortar un sello). No se publican fotos con niños, adultos reconocibles sin consentimiento ni placas de auto.
+
+```
+docker compose run --rm -v "<originales>:/originales:ro" -v "<manifiesto.csv>:/manifiesto.csv:ro" api python manage.py importar_fotos /manifiesto.csv /originales --seco
+```
+
+Sin `--seco` escribe en `media/fotos-arboles/`. La carpeta queda igual al manifiesto: para retirar una foto, ponle `no` y vuelve a importar.

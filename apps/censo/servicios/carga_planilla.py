@@ -169,6 +169,7 @@ def _evaluar_fila(numero_fila, datos, planilla, sector, orden_en_sector, catalog
     ]
     valores["fuente"] = ", ".join(parte for parte in partes_fuente if parte)
     valores["fila_origen"] = fila_en_hoja
+    valores["hoja_origen"] = hoja
     valores["co2_simulado"] = CO2_PLANILLA_ES_SIMULADO
     valores[CAMPO_GRUPO] = texto_de(datos.get(CAMPO_GRUPO))
     fila.valores, no_resueltos = resolutor.resolver_con_aviso(valores)

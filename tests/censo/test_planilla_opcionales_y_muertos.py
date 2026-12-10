@@ -97,11 +97,9 @@ def test_sin_este_y_norte_el_arbol_sigue_en_revision(ruta_planilla, sectores):
 # --- árbol muerto ----------------------------------------------------------------------------
 
 
-def planilla_de_muerto(ruta, punto, tipo=TIPO_INDIVIDUO_MUERTO):
+def planilla_de_muerto(ruta, punto, tipo=TIPO_INDIVIDUO_MUERTO, hoja="MUERTOS"):
     encabezados = [*ENCABEZADOS_REALES, ENCABEZADO_POR_CAMPO["tipo_individuo"]]
-    return guardar(
-        libro_con({"MUERTOS": [encabezados, [*fila_real("S01-262", punto), tipo]]}), ruta
-    )
+    return guardar(libro_con({hoja: [encabezados, [*fila_real("S01-262", punto), tipo]]}), ruta)
 
 
 def test_un_arbol_muerto_va_a_revision_con_el_motivo_arbol_muerto_por_consola(
@@ -140,7 +138,7 @@ def test_el_tipo_se_compara_sin_importar_mayusculas_ni_tildes(ruta_planilla, pun
 
 
 def test_un_adulto_o_un_juvenil_no_es_un_muerto(ruta_planilla, punto_dentro):
-    importar_planilla(planilla_de_muerto(ruta_planilla, punto_dentro, tipo="Adulto"))
+    importar_planilla(planilla_de_muerto(ruta_planilla, punto_dentro, tipo="Adulto", hoja="Molle"))
 
     assert Arbol.objects.get(codigo="S01-262").estado_registro == ESTADO_REGISTRO_PUBLICADO
 

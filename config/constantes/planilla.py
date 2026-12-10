@@ -141,3 +141,13 @@ AVISO_COLUMNAS_COORDENADAS_CON_UTM = (
 PATRON_ROTULO_SECTOR_PLANILLA = r"S\s*(\d+)"
 """Rótulo con que la planilla puede nombrar un sector en lugar del número («S01»); sin distinguir
 mayúsculas."""
+
+CAMPOS_DONDE_CERO_ES_SIN_DATO = frozenset({"co2_captura_anual_kg"})
+"""Un árbol vivo no captura exactamente 0 kg al año: ese 0 viene de una celda vacía de la planilla
+(zona 3, `borrador!B37`), así que se lee como «Sin dato»."""
+
+COLUMNA_PERIMETRO = "Perímetro medido a 1.30 m (cm)"
+"""Columna de las planillas v4 con la medida de campo de la que sale el DAP."""
+
+DAP_VECES_PARA_SER_PERIMETRO = 2
+"""Un DAP guardado que es más del doble de perímetro/π es en realidad un perímetro (π veces)."""

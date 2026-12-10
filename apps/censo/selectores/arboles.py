@@ -7,13 +7,19 @@ Aquí no se sabe de HTTP ni se escribe en la BD. Las coordenadas se guardan en U
 entregan en WGS 84 (`SRID_MAPA`), transformadas por PostGIS; el redondeo lo hace el serializer.
 """
 
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib.gis.db.models.functions import Transform
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q, TextField
+from django.db.models.fields.json import KeyTextTransform
+from django.db.models.functions import Coalesce
 
 from apps.censo.models import Arbol, AyudaCampo, Sector, ValorCatalogo
 from apps.censo.selectores.capsulas import armar_capsulas, buscar_ficha
 from apps.censo.selectores.textos import RELACIONES_DEL_ARBOL
 from config.constantes.calidad import ESTADO_REGISTRO_PUBLICADO
+from config.constantes.fotos import CARPETA_FOTOS, EXTENSION_FOTO, SUFIJO_MINIATURA
 from config.constantes.general import SRID_MAPA
 
 
@@ -42,6 +48,58 @@ def sectores_con_total():
         ),
         geom_mapa=Transform("geom", SRID_MAPA),
     ).order_by("id")
+
+
+def conteos_por_sector_y_especie():
+    """Cuántos árboles hay por sector y por especie, desde la base y en una sola consulta.
+
+    Cada árbol vigente cae en una sola categoría, en este orden: muerto; sin ubicar (vivo sin
+    coordenadas); vivo publicado; en revisión (vivo con coordenadas, en revisión por otro motivo).
+    `vivos` suma los publicados y los sin ubicar. La especie es la vinculada y, si no hay, el nombre
+    que trajo la planilla.
+    """
+    vivo = Q(es_muerto=False)
+    con_ubicacion = Q(ubicacion__isnull=False)
+    filas = (
+        Arbol.objects.annotate(
+            cientifico=Coalesce(
+                F("especie__nombre_cientifico"),
+                KeyTextTransform("nombre_cientifico", "valores_originales"),
+                output_field=TextField(),
+            ),
+            comun=Coalesce(
+                F("especie__nombre_comun"),
+                KeyTextTransform("nombre_comun", "valores_originales"),
+                output_field=TextField(),
+            ),
+        )
+        .values("sector_id", "cientifico", "comun")
+        .annotate(
+            vivos_publicados=Count(
+                "pk",
+                filter=vivo & con_ubicacion & Q(estado_registro=ESTADO_REGISTRO_PUBLICADO),
+            ),
+            sin_ubicar=Count("pk", filter=vivo & Q(ubicacion__isnull=True)),
+            muertos=Count("pk", filter=Q(es_muerto=True)),
+            en_revision=Count(
+                "pk", filter=vivo & con_ubicacion & ~Q(estado_registro=ESTADO_REGISTRO_PUBLICADO)
+            ),
+        )
+        .order_by("sector_id", "cientifico", "comun")
+    )
+    return [
+        {
+            "sector": fila["sector_id"],
+            "nombre_cientifico": fila["cientifico"],
+            "nombre_comun": fila["comun"],
+            "vivos_publicados": fila["vivos_publicados"],
+            "sin_ubicar": fila["sin_ubicar"],
+            "vivos": fila["vivos_publicados"] + fila["sin_ubicar"],
+            "muertos": fila["muertos"],
+            "en_revision": fila["en_revision"],
+        }
+        for fila in filas
+    ]
 
 
 def arboles_de_sector(sector_id):
@@ -83,3 +141,20 @@ def arbol_por_codigo(codigo):
 def _con_ubicacion_mapa():
     """Anotación común: la ubicación del árbol transformada a WGS 84."""
     return {"ubicacion_mapa": Transform("ubicacion", SRID_MAPA)}
+
+
+def fotos_de_arboles():
+    """Las fotos publicadas, por `uid`: `{uid: {"foto": ruta, "miniatura": ruta}}`.
+
+    Un árbol entra solo si tiene los dos archivos en los medios (los deja `importar_fotos`).
+    """
+    carpeta = Path(settings.MEDIA_ROOT) / CARPETA_FOTOS
+    nombres = {ruta.name for ruta in carpeta.glob(f"*{EXTENSION_FOTO}")}
+    base = f"{settings.MEDIA_URL}{CARPETA_FOTOS}/"
+    fotos = {}
+    for nombre in nombres:
+        uid = nombre.removesuffix(EXTENSION_FOTO)
+        miniatura = f"{uid}{SUFIJO_MINIATURA}{EXTENSION_FOTO}"
+        if miniatura in nombres:
+            fotos[uid] = {"foto": base + nombre, "miniatura": base + miniatura}
+    return fotos

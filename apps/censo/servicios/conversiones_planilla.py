@@ -11,7 +11,11 @@ from decimal import Decimal, InvalidOperation
 from django.db import models
 
 from apps.censo.models import Arbol
-from config.constantes.planilla import FORMATOS_FECHA_PLANILLA, PATRON_ROTULO_SECTOR_PLANILLA
+from config.constantes.planilla import (
+    CAMPOS_DONDE_CERO_ES_SIN_DATO,
+    FORMATOS_FECHA_PLANILLA,
+    PATRON_ROTULO_SECTOR_PLANILLA,
+)
 
 CAMPOS_DECIMALES = {
     campo.name: campo
@@ -63,6 +67,8 @@ def numero_de(valor, campo):
         return None, texto
     if isinstance(valor, bool) or not numero.is_finite() or not cabe(numero, campo):
         return None, texto
+    if numero == 0 and campo in CAMPOS_DONDE_CERO_ES_SIN_DATO:
+        return None, None
     return numero, None
 
 

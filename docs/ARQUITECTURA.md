@@ -44,7 +44,7 @@ backend/
 │       │   ├── especies.py, brigadas.py
 │       │   └── carga.py       ← LoteCarga, FilaCarga
 │       ├── selectores/        ← lecturas; el __init__ reexporta los nombres públicos
-│       │   ├── arboles.py     ← publicados(), sectores_con_total(), arboles_de_sector(id), arbol_por_codigo(cod)
+│       │   ├── arboles.py     ← publicados(), sectores_con_total(), conteos_por_sector_y_especie(), arboles_de_sector(id), arbol_por_codigo(cod), fotos_de_arboles()
 │       │   ├── catalogo.py    ← conteos del catálogo para el panel
 │       │   ├── textos.py      ← texto_de(arbol, campo), RELACIONES_DEL_ARBOL
 │       │   └── capsulas.py    ← armar_capsulas(), buscar_ficha(): armado puro de lo leído
@@ -55,8 +55,8 @@ backend/
 │       │   ├── lote_carga.py, resultados_carga.py              ← el lote del panel y sus reportes
 │       │   ├── resolver_campos.py, validar_especie.py          ← del texto de la planilla a las tablas
 │       │   ├── calidad_registro.py, papelera.py
-│       │   ├── capsulas.py                                     ← cargar el archivo de cápsulas
-│       │   ├── cargar_demo.py, validar_demo.py, completar_ejemplo.py
+│       │   ├── capsulas.py, historias_especies.py              ← cargar cápsulas e historias
+│       │   ├── alias_especies.py, correccion_medidas.py, fotos_arboles.py
 │       │   └── geometrias.py, mapa_del_panel.py, fronteras_del_sector.py
 │       ├── api/
 │       │   ├── serializers.py ← DTO de salida, con la forma exacta del contrato
