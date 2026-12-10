@@ -6,7 +6,7 @@ import pytest
 from django.urls import reverse
 
 from apps.censo.models import Arbol
-from apps.censo.servicios import geometrias
+from apps.censo.servicios import mapa_del_panel
 from tests.censo.conftest import arbol_evaluado
 from tests.censo.test_panel_geometrias import (
     configuracion_del_mapa,
@@ -83,11 +83,11 @@ def test_el_administrador_que_pone_la_marca_llena_la_fecha(cliente_administrador
 
 
 def test_sin_marca_no_hay_fecha():
-    assert geometrias.fecha_de_la_marca(False, AHORA) is None
+    assert mapa_del_panel.fecha_de_la_marca(False, AHORA) is None
 
 
 def test_con_marca_la_fecha_es_la_de_ahora():
-    assert geometrias.fecha_de_la_marca(True, AHORA) == AHORA
+    assert mapa_del_panel.fecha_de_la_marca(True, AHORA) == AHORA
 
 
 def test_poner_la_marca_sobre_una_fecha_vieja_deja_la_de_ahora(cliente_administrador, arbol):
