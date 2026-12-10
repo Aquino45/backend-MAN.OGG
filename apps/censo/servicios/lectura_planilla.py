@@ -32,6 +32,7 @@ from config.constantes.planilla import (
     CAMPO_COORDENADAS_NO_RECONOCIDAS,
     CAMPO_FILA_EN_HOJA,
     CAMPO_HOJA_ORIGEN,
+    CAMPOS_DONDE_CERO_ES_SIN_DATO,
     CAMPOS_MINIMOS_PLANILLA,
     COLUMNAS_OPCIONALES_PLANILLA,
     COLUMNAS_PLANILLA,
@@ -353,6 +354,8 @@ def numero_de(valor, campo):
         return None, texto
     if isinstance(valor, bool) or not numero.is_finite() or not cabe(numero, campo):
         return None, texto
+    if numero == 0 and campo in CAMPOS_DONDE_CERO_ES_SIN_DATO:
+        return None, None
     return numero, None
 
 
