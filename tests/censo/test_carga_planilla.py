@@ -567,7 +567,7 @@ def test_un_xlsx_dañado_se_rechaza_con_mensaje(cliente_administrador):
 def test_un_archivo_demasiado_grande_se_rechaza_con_mensaje(
     cliente_administrador, tmp_path, punto, monkeypatch
 ):
-    monkeypatch.setattr("apps.censo.admin_carga.TAMANO_MAXIMO_PLANILLA_BYTES", 10)
+    monkeypatch.setattr("apps.censo.admin.carga.TAMANO_MAXIMO_PLANILLA_BYTES", 10)
     contenido = contenido_de(tmp_path, [fila_buena(punto, "S01-A001")])
 
     cuerpo = rechazada(cliente_administrador, contenido)
@@ -578,7 +578,7 @@ def test_un_archivo_demasiado_grande_se_rechaza_con_mensaje(
 def test_una_hoja_con_demasiadas_filas_se_rechaza_con_mensaje(
     cliente_administrador, tmp_path, monkeypatch
 ):
-    monkeypatch.setattr("apps.censo.admin_carga.FILAS_MAXIMAS_PLANILLA", 2)
+    monkeypatch.setattr("apps.censo.admin.carga.FILAS_MAXIMAS_PLANILLA", 2)
     contenido = contenido_de(tmp_path, [fila(), fila(), fila()])
 
     cuerpo = rechazada(cliente_administrador, contenido)

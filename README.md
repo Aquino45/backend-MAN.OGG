@@ -41,11 +41,12 @@ Con los contenedores arriba, en Git Bash:
 
 ```bash
 docker compose run --rm api python manage.py migrate
-docker compose run --rm api python manage.py importar_sectores datos/sectores/sectores-utm18s-v0.geojson
+docker compose run --rm api python manage.py importar_sectores datos/sectores/sectores-utm18s-v1.geojson   # 5 sectores definitivos, 47,84 ha
+docker compose run --rm api python manage.py cargar_demo datos/demo/arboles-demo-v1.json   # 73 árboles simulados (S2 a S5)
 MSYS_NO_PATHCONV=1 docker compose run --rm -v /ruta/local/arb2-corregido.xlsx:/tmp/arb2-corregido.xlsx:ro   api python manage.py importar_planilla /tmp/arb2-corregido.xlsx --seco   # quita --seco para escribir
 ```
 
-Cada árbol entra «publicado» o «en revisión» según la regla de calidad (ver abajo); el importador lista publicados, en revisión con sus motivos, duplicados no incorporados, ejemplos sin cambios y los textos de la planilla que no coinciden con una especie, un valor del catálogo, una brigada o un grupo. Los dos importadores se pueden repetir sin duplicar. La planilla de la brigada **no entra al repo**: se monta desde fuera, de solo lectura. Detalle y licencias en [datos/README.md](datos/README.md). Contorno del campus © colaboradores de OpenStreetMap, ODbL.
+Cada árbol entra «publicado» o «en revisión» según la regla de calidad (ver abajo); el importador lista publicados, en revisión con sus motivos, duplicados no incorporados, ejemplos sin cambios y los textos de la planilla que no coinciden con una especie, un valor del catálogo, una brigada o un grupo. Los dos importadores se pueden repetir sin duplicar. La planilla de la brigada **no entra al repo**: se monta desde fuera, de solo lectura. Detalle y licencias en [datos/README.md](datos/README.md).
 
 ## Panel de administración
 Mientras llega el panel propio (M2), el censo se administra en `/<ADMIN_RUTA>`. El panel usa [Unfold](https://github.com/unfoldadmin/django-unfold) con la paleta y la tipografía del sitio público: la configuración está en `config/unfold.py`, la hoja en `apps/censo/static/admin/censo/identidad.css` (un solo bloque `:root` con la paleta; el resto son variables) y el logo y el favicon en `static/admin/censo/marca/`. Las listas traen chips de color (estado del registro, de ejemplo, destacado), filtros, búsqueda y `PAGINA_ADMIN` filas por página. Un superusuario crea a cada persona desde «Usuarios», marca «Es staff» y la pone en un grupo:

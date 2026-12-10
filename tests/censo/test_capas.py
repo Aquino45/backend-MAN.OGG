@@ -18,7 +18,12 @@ def modulos_importados(ruta):
             yield nodo.module
 
 
-@pytest.mark.parametrize("archivo", ["api/serializers.py", "models.py", "models_catalogos.py"])
+MODULOS_DE_MODELOS = sorted(
+    ruta.relative_to(RAIZ).as_posix() for ruta in (RAIZ / "models").glob("*.py")
+)
+
+
+@pytest.mark.parametrize("archivo", ["api/serializers.py", *MODULOS_DE_MODELOS])
 def test_los_serializers_y_los_modelos_no_importan_servicios(archivo):
     importados = list(modulos_importados(RAIZ / archivo))
 
