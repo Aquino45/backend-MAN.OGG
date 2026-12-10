@@ -14,15 +14,15 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from apps.censo.models import Arbol, Especie
+from apps.censo.selectores import texto_de
 from apps.censo.servicios.historias_archivo import leer_archivo
-from apps.censo.servicios.normalizacion import lineas_de, normalizar
 from apps.censo.servicios.resolver_campos import (
     CAMPOS_DE_NOMBRE,
     Resolutor,
     aplicar_textos,
-    texto_de,
 )
 from apps.censo.servicios.validar_especie import validar_nombres_de_ficha
+from apps.core.normalizacion import lineas_de, normalizar
 from config.constantes.catalogos import CONFIANZA_BAJA
 from config.constantes.general import SEPARADOR_DE_LINEAS
 

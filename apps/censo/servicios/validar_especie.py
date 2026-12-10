@@ -10,7 +10,7 @@ comunes sí pueden repetirse. Se comparan normalizados (sin mayúsculas, tildes 
 from django.core.exceptions import ValidationError
 
 from apps.censo.models import Especie
-from apps.censo.servicios.normalizacion import lineas_de, normalizar
+from apps.core.normalizacion import lineas_de, normalizar
 from config.constantes.catalogos import MENSAJE_ALIAS_REPETIDO, MENSAJE_NOMBRE_CIENTIFICO_REPETIDO
 
 

@@ -1,0 +1,232 @@
+"""Panel de los árboles: se ven y se editan con el mapa, y «Eliminar» manda a la papelera.
+
+Cada cambio queda en el historial y la acción de borrado pide el motivo. Los permisos de cada rol
+vienen de la migración de grupos.
+"""
+
+from django import forms
+from django.contrib import admin, messages
+from django.contrib.admin.helpers import ActionForm
+from django.db import transaction
+from django.http import HttpResponseRedirect
+from django.urls import reverse
+from simple_history.admin import SimpleHistoryAdmin
+from unfold.admin import ModelAdmin
+
+from apps.censo.admin.calidad import (
+    FIELDSET_ESTADO_REGISTRO,
+    CalidadDelRegistroAdmin,
+    FiltroEstadoRegistro,
+)
+from apps.censo.admin.catalogos import ColumnasDeEspecie
+from apps.censo.admin.listas import ChipsDeEstado, filtro_relacionado
+from apps.censo.admin.ubicacion import FIELDSET_UBICACION, UbicacionDelArbolAdmin
+from apps.censo.models import Arbol
+from apps.censo.servicios import papelera
+from config.constantes.general import TOPE_DESTACADOS_POR_SECTOR
+from config.constantes.panel import (
+    AYUDA_CO2_ADMIN,
+    CAMPO_MOTIVO_ELIMINACION,
+    CAMPOS_FUERA_DE_LA_REVERSION,
+    DESCRIPCION_DESTACADO_ADMIN,
+    MENSAJE_MOTIVO_OBLIGATORIO,
+    PAGINA_ADMIN,
+)
+
+FormularioDeAcciones = type(
+    "FormularioDeAcciones",
+    (ActionForm,),
+    {
+        CAMPO_MOTIVO_ELIMINACION: forms.CharField(
+            required=False, label="Motivo (para mandar a la papelera)"
+        )
+    },
+)
+"""Barra de acciones del listado de árboles, con el campo del motivo."""
+
+
+@admin.register(Arbol)
+class ArbolAdmin(
+    ChipsDeEstado,
+    ColumnasDeEspecie,
+    UbicacionDelArbolAdmin,
+    CalidadDelRegistroAdmin,
+    SimpleHistoryAdmin,
+    ModelAdmin,
+):
+    """Árboles vigentes. «Eliminar» manda a la papelera: nunca borra la fila."""
+
+    list_display = (
+        "codigo",
+        "miniatura",
+        "sector",
+        "nombre_comun",
+        "estado_general",
+        "chip_estado_registro",
+        "motivos_de_revision",
+        "chip_destacado",
+    )
+    list_filter = (
+        FiltroEstadoRegistro,
+        filtro_relacionado("sector", "sector"),
+        filtro_relacionado("especie", "especie"),
+        filtro_relacionado("grupo", "grupo"),
+        "estado_general",
+        "destacado",
+        "co2_simulado",
+    )
+    list_per_page = PAGINA_ADMIN
+    search_fields = (
+        "codigo",
+        "especie__nombre_comun",
+        "especie__nombre_cientifico",
+        "especie__alias",
+    )
+    list_select_related = ("sector", "especie", "estado_general")
+    autocomplete_fields = ("especie",)
+    readonly_fields = (
+        "origen_de_la_especie",
+        "valores_originales",
+        "bloque_estado_registro",
+        "uid",
+        "fila_origen",
+        "hoja_origen",
+        "es_muerto",
+        "creado_en",
+        "actualizado_en",
+        "eliminado_en",
+        "eliminado_por",
+        "motivo_eliminacion",
+    )
+    action_form = FormularioDeAcciones
+    actions = ["mandar_a_la_papelera"]
+    fieldsets = (
+        FIELDSET_ESTADO_REGISTRO,
+        (
+            "Identificación",
+            {
+                "fields": (
+                    ("codigo", "uid"),
+                    "sector",
+                    "fecha_registro",
+                    "grupo",
+                    "tipo_individuo",
+                    "especie",
+                    "origen_de_la_especie",
+                    "identificacion",
+                    "condicion_conservacion",
+                )
+            },
+        ),
+        FIELDSET_UBICACION,
+        ("Medidas", {"fields": ("altura_total_m", "dap_cm", "copa_ns_m", "copa_eo_m")}),
+        (
+            "Estado",
+            {
+                "fields": (
+                    "estado_general",
+                    "estado_copa",
+                    "tronco_danos",
+                    "raices_base",
+                    "interferencia_entorno",
+                    "observaciones",
+                )
+            },
+        ),
+        (
+            "CO₂",
+            {
+                "fields": ("co2_almacenado_kg", "co2_captura_anual_kg", "co2_simulado"),
+                "description": AYUDA_CO2_ADMIN,
+            },
+        ),
+        (
+            "Destacado",
+            {
+                "fields": ("destacado", "motivo_destacado"),
+                "description": DESCRIPCION_DESTACADO_ADMIN.format(tope=TOPE_DESTACADOS_POR_SECTOR),
+            },
+        ),
+        (
+            "Trazabilidad",
+            {
+                "fields": (
+                    "fuente",
+                    "fila_origen",
+                    "hoja_origen",
+                    "es_muerto",
+                    "valores_originales",
+                    "creado_en",
+                    "actualizado_en",
+                    "eliminado_en",
+                    "eliminado_por",
+                    "motivo_eliminacion",
+                )
+            },
+        ),
+    )
+
+    def _es_reversion(self, request):
+        """True en la pantalla de volver a una versión anterior del historial."""
+        coincidencia = request.resolver_match
+        nombre = f"{self.opts.app_label}_{self.opts.model_name}_simple_history"
+        return coincidencia is not None and coincidencia.url_name == nombre
+
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        """Al volver a una versión, lo que no es del formulario se queda como está hoy."""
+        if obj is not None and obj.pk is not None and self._es_reversion(request):
+            actual = Arbol.todos.get(pk=obj.pk)
+            for nombre in CAMPOS_FUERA_DE_LA_REVERSION:
+                atributo = Arbol._meta.get_field(nombre).attname
+                setattr(obj, atributo, getattr(actual, atributo))
+        return super().get_form(request, obj, change=change, **kwargs)
+
+    def get_actions(self, request):
+        """Sin el borrado masivo de Django: la acción propia manda a la papelera."""
+        acciones = super().get_actions(request)
+        acciones.pop("delete_selected", None)
+        return acciones
+
+    @admin.action(description="Mandar a la papelera los árboles elegidos", permissions=["delete"])
+    def mandar_a_la_papelera(self, request, queryset):
+        self.delete_queryset(request, queryset)
+
+    def delete_view(self, request, object_id, extra_context=None):
+        """Sin motivo no se manda nada a la papelera: se vuelve a pedir."""
+        if request.method == "POST" and not self._motivo(request):
+            self.message_user(request, MENSAJE_MOTIVO_OBLIGATORIO, messages.ERROR)
+            return HttpResponseRedirect(request.get_full_path())
+        contexto = {"campo_motivo": CAMPO_MOTIVO_ELIMINACION, **(extra_context or {})}
+        return super().delete_view(request, object_id, contexto)
+
+    def response_delete(self, request, obj_display, obj_id):
+        if Arbol.todos.filter(pk=obj_id, eliminado_en__isnull=False).exists():
+            self.message_user(
+                request, f"{obj_display} está en la papelera; puede restaurarse.", messages.SUCCESS
+            )
+        return HttpResponseRedirect(reverse("admin:censo_arbol_changelist"))
+
+    def delete_model(self, request, obj):
+        try:
+            papelera.mover_a_papelera(obj, request.user, self._motivo(request))
+        except ValueError as error:
+            self.message_user(request, str(error), messages.ERROR)
+
+    def delete_queryset(self, request, queryset):
+        motivo = self._motivo(request)
+        if not motivo:
+            self.message_user(request, MENSAJE_MOTIVO_OBLIGATORIO, messages.ERROR)
+            return
+        arboles = list(queryset)
+        try:
+            with transaction.atomic():  # todo o nada: si uno falla, ninguno se mueve
+                for arbol in arboles:
+                    papelera.mover_a_papelera(arbol, request.user, motivo)
+        except ValueError as error:
+            self.message_user(request, f"No se movió ninguno. {error}", messages.ERROR)
+            return
+        self.message_user(request, f"{len(arboles)} árbol(es) en la papelera.", messages.SUCCESS)
+
+    @staticmethod
+    def _motivo(request):
+        return request.POST.get(CAMPO_MOTIVO_ELIMINACION, "").strip()

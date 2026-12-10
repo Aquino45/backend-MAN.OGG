@@ -388,7 +388,7 @@
       "nombre_comun": "Sauce",
       "alias": [],
       "esperar_planilla": true,
-      "historia": "Salix es el género de los sauces. El sauce llorón (Salix babylonica) es originario de China; Linneo lo llamó «de Babilonia» creyendo que era el árbol del Salmo 137. De la corteza de los sauces se aisló la salicina, antecesora de la aspirina.",
+      "historia": "Salix es el género de los sauces. El sauce llorón (Salix babylonica) es originario de China; Linneo lo llamó «de Babilonia» creyendo que era el árbol del Salmo 137.",
       "datos_curiosos": [
         "Sus ramas colgantes lo hacen reconocible.",
         "Los sauces crecen cerca del agua."
@@ -819,8 +819,7 @@
       "esperar_planilla": true,
       "historia": "En los Andes se llama «huaranhuay» a Tecoma stans, un arbusto o árbol pequeño de flores amarillas en racimos. Es nativo de América, desde el sur de Estados Unidos hasta el norte de Argentina. Es la flor nacional de las Bahamas.",
       "datos_curiosos": [
-        "Sus flores amarillas atraen a colibríes.",
-        "Se usa en medicina popular, pero no la recomiendo como curativa en la cartilla."
+        "Sus flores amarillas atraen a colibríes."
       ],
       "fuentes": [
         "Wikipedia — https://en.wikipedia.org/wiki/Tecoma_stans"
