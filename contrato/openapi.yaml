@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Censo arbóreo UPeU Lima — API
-  version: 0.7.0
+  version: 0.10.0
   description: |
     Contrato entre el back y el front (solo lectura, v1 del lunes 12/10/2026).
 
@@ -11,7 +11,7 @@ info:
     - Coordenadas: la BD guarda UTM 18S (EPSG:32718) y la API entrega WGS84 (EPSG:4326). En GeoJSON el orden es `[longitud, latitud]`; en la cartilla van `lat` y `lon` aparte.
     - Todo campo de la cartilla viene siempre en la respuesta. Si no hay dato, viene `null`, y el front muestra «Sin dato». Nunca se rellena con un valor inventado.
     - Solo hay datos de campo: todo árbol viene de la brigada. No existe una marca de datos de ejemplo.
-    - El CO₂ lo calcula el stakeholder en gabinete. La API solo lo entrega. Mientras no llegue el dato real, los valores son una estimación simulada y `co2_simulado: true` lo indica.
+    - El CO₂ lo calcula el stakeholder en gabinete y la API solo lo entrega. El CO₂ de las planillas es dato real; `co2_simulado: true` queda reservado para una estimación que se vaya a reemplazar y hoy vale `false` en todo árbol de campo.
 servers:
   - url: '{base}/api/v1'
     description: El back. En desarrollo, `{base}` sale de `API_PUERTO` del `.env` del back; el front lo lee de `VITE_API_URL`.
@@ -77,6 +77,23 @@ paths:
                   externalValue: ./ejemplos/sector-1-arboles.json
         '404':
           $ref: '#/components/responses/NoEncontrado'
+  /conteos:
+    get:
+      tags: [sectores]
+      operationId: obtenerConteos
+      summary: Cuántos árboles hay por sector y por especie, con los muertos y los que no tienen ubicación
+      description: |
+        Una fila por sector y por especie, contada desde la base cada vez que se pide. Cada árbol cae en una sola categoría, en este orden: **muerto** (tipo «Muerto» o de la hoja `MUERTOS`), **sin ubicar** (vivo sin coordenadas), **vivo publicado** (sale en el mapa) o **en revisión** (vivo con coordenadas que quedó en revisión por otro motivo). Un muerto sin coordenadas cuenta una sola vez, como muerto. Los vivos son los publicados más los sin ubicar (`vivos = vivos_publicados + sin_ubicar`), y `sin_ubicar` dice cuántos de ellos no están en el mapa. Los muertos y los que están en revisión no salen en `/sectores/{sector_id}/arboles`. Un árbol sin especie identificada va con el nombre que trae la planilla (por ejemplo «No identificado»).
+      responses:
+        '200':
+          description: Los conteos de todos los sectores; vacío si no hay árboles.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conteos' }
+              examples:
+                v0:
+                  summary: Tres filas reales (sectores 1 y 3)
+                  externalValue: ./ejemplos/conteos.json
   /arboles/{codigo}:
     get:
       tags: [arboles]
@@ -129,9 +146,9 @@ components:
         detail: { type: string, description: Mensaje en español. Es el formato de error de Django REST Framework. }
     CodigoArbol:
       type: string
-      pattern: '^S\d{2}-[A-Z]\d{3}$'
-      description: Código del árbol, por ejemplo `S01-A001` (sector 01, árbol 001). Es el mismo que va en la nota de la foto NoteCam.
-      examples: [S01-A001]
+      pattern: '^S\d{2}-[A-Z]?\d{3}$'
+      description: 'Código del árbol: sector con 2 dígitos, un guion, una letra opcional y 3 dígitos. Vale el «Código por ubicación» de la planilla de campo (`S03-262`, sin letra) y el correlativo por sector (`S01-A001`). Es el mismo que va en la nota de la foto NoteCam. Es el identificador estable del árbol en la API.'
+      examples: [S03-262, S01-A001]
     Posicion:
       type: array
       description: '[longitud, latitud] en grados WGS84.'
@@ -191,6 +208,26 @@ components:
         features:
           type: array
           items: { $ref: '#/components/schemas/SectorFeature' }
+    ConteoFila:
+      type: object
+      description: Los árboles de una especie en un sector, repartidos en categorías que no se cruzan.
+      required: [sector, nombre_cientifico, nombre_comun, vivos_publicados, sin_ubicar, vivos, muertos, en_revision]
+      properties:
+        sector: { type: integer, minimum: 1 }
+        nombre_cientifico: { type: [string, 'null'], description: El de la especie vinculada o, si no hay, el que trae la planilla. Es la clave con la que el front agrupa. }
+        nombre_comun: { type: [string, 'null'] }
+        vivos_publicados: { type: integer, minimum: 0, description: Vivos que salen en el mapa. }
+        sin_ubicar: { type: integer, minimum: 0, description: Vivos sin coordenadas; no salen en el mapa. Ya están dentro de `vivos`. }
+        vivos: { type: integer, minimum: 0, description: '`vivos_publicados` más `sin_ubicar`.' }
+        muertos: { type: integer, minimum: 0, description: Árboles muertos, con o sin coordenadas. No salen en el mapa. }
+        en_revision: { type: integer, minimum: 0, description: Vivos con coordenadas que están en revisión por otro motivo (no cuentan en `vivos`). }
+    Conteos:
+      type: object
+      required: [filas]
+      properties:
+        filas:
+          type: array
+          items: { $ref: '#/components/schemas/ConteoFila' }
     ArbolResumen:
       type: object
       description: Lo necesario para listar el árbol, dibujarlo como punto y sacar cifras del conjunto (DAP, altura y origen). La cartilla completa sale de `/arboles/{codigo}`.
@@ -208,7 +245,7 @@ components:
         foto_miniatura_url: { type: [string, 'null'], format: uri }
         co2_almacenado_kg: { type: [number, 'null'], minimum: 0, description: kg de CO₂ equivalente; lo calcula el stakeholder. }
         co2_captura_anual_kg: { type: [number, 'null'], minimum: 0, description: kg de CO₂ por año; lo calcula el stakeholder. }
-        co2_simulado: { type: boolean, description: 'true si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real' }
+        co2_simulado: { type: boolean, description: 'true solo si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real (el de las planillas lo es)' }
         destacado: { type: boolean, description: 'Árbol destacado del sector, elegido por la administración del censo (con un tope por sector)' }
         motivo_destacado: { type: [string, 'null'], description: 'Por qué se destaca; `null` si no es destacado' }
     ArbolResumenFeature:
@@ -294,7 +331,7 @@ components:
         foto_miniatura_url: { type: [string, 'null'], format: uri }
         co2_almacenado_kg: { type: [number, 'null'], minimum: 0, description: kg de CO₂ equivalente; lo calcula el stakeholder. }
         co2_captura_anual_kg: { type: [number, 'null'], minimum: 0, description: kg de CO₂ por año; lo calcula el stakeholder. }
-        co2_simulado: { type: boolean, description: 'true si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real' }
+        co2_simulado: { type: boolean, description: 'true solo si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real (el de las planillas lo es)' }
         fuente: { type: string, minLength: 1, description: De dónde sale el registro (planilla, fila, foto). Nunca vacío. }
         fecha_registro: { type: [string, 'null'], format: date }
         destacado: { type: boolean, description: 'Árbol destacado del sector, elegido por la administración del censo (con un tope por sector)' }
@@ -320,11 +357,13 @@ components:
     FichaEspecie:
       type: object
       description: Qué aporta la especie del árbol, en lenguaje simple. Siempre cita su fuente.
-      required: [nombre_cientifico, nombre_comun, beneficios, dato_curioso, cuidados, fuente]
+      required: [nombre_cientifico, nombre_comun, beneficios, dato_curioso, cuidados, fuente, historia, datos_curiosos]
       properties:
         nombre_cientifico: { type: string, minLength: 1, description: En cursiva en la UI. }
         nombre_comun: { type: string, minLength: 1 }
         beneficios: { type: array, items: { type: string }, description: Lo que aporta la especie, uno por elemento. }
         dato_curioso: { type: [string, 'null'] }
         cuidados: { type: [string, 'null'] }
-        fuente: { type: string, minLength: 1, description: De dónde sale el texto de la ficha. Nunca vacío. }
+        historia: { type: [string, 'null'], description: Historia de la especie en lenguaje simple; `null` si todavía no está redactada. }
+        datos_curiosos: { type: array, items: { type: string }, description: Datos curiosos de la especie, uno por elemento; vacío si no hay. }
+        fuente: { type: string, minLength: 1, description: 'De dónde sale el texto de la ficha (una fuente por línea). Nunca vacío.' }

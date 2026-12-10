@@ -33,9 +33,9 @@ MENSAJE_RESTAURADO_SIN_DESTACADO = (
 """Aviso cuando se restaura un destacado en un sector que ya está lleno."""
 
 AYUDA_CO2_ADMIN = (
-    "Lo calcula el stakeholder; aquí solo se registra el resultado. Marca «CO₂ simulado» si los "
-    "valores son una estimación que se va a reemplazar por el dato real. Sin CO₂, la marca se "
-    "quita sola."
+    "Lo calcula el stakeholder; aquí solo se registra el resultado, que es dato real. Marca "
+    "«CO₂ simulado» solo si los valores son una estimación que se va a reemplazar. Sin CO₂, la "
+    "marca se quita sola."
 )
 """Ayuda del bloque de CO₂ del formulario del árbol."""
 

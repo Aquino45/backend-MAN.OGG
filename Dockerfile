@@ -17,5 +17,10 @@ COPY requirements.txt requirements-dev.txt ./
 RUN pip install --no-cache-dir -r requirements.txt -r requirements-dev.txt
 
 COPY --chown=appuser:appuser . .
+RUN mkdir -p /app/staticfiles /app/media \
+    && chown -R appuser:appuser /app/staticfiles /app/media \
+    && chmod +x docker/arranque.sh
 
 USER appuser
+
+CMD ["sh", "docker/arranque.sh"]

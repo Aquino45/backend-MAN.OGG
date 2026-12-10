@@ -121,9 +121,6 @@ DIGITOS_DENSIDAD_MADERA = 6
 DECIMALES_DENSIDAD_MADERA = 3
 """Tamaño del campo `densidad_madera_g_cm3` (g/cm³)."""
 
-MOTIVO_ESPECIE_NO_REGISTRADA = "Especie no registrada: «{texto}»"
-"""Motivo cuando el nombre de la especie no coincide con una sola especie registrada."""
-
 CAMPO_MOTIVO_ESPECIE = "nombre_cientifico"
 """Campo al que apunta el motivo de especie no registrada."""
 
@@ -148,6 +145,21 @@ MENSAJE_NOMBRE_CIENTIFICO_REPETIDO = (
     "El nombre científico «{nombre}» ya es un nombre o un alias de la especie {especie}."
 )
 MENSAJE_FICHA_PUBLICADA_INCOMPLETA = (
-    "Una ficha publicada necesita el nombre común, los beneficios y la fuente de la ficha."
+    "Una ficha publicada necesita el nombre común, la fuente de la ficha y al menos uno de estos "
+    "textos: beneficios, historia o datos curiosos."
+)
+MENSAJE_CONFIANZA_BAJA_SIN_MARCA = (
+    "Una ficha de confianza baja solo se publica a propósito: marca «Publicar aunque la confianza "
+    "sea baja», o sube la confianza cuando confirmes la especie."
 )
 """Errores de validación de una especie."""
+
+CONFIANZA_ALTA = "alta"
+CONFIANZA_MEDIA = "media"
+CONFIANZA_BAJA = "baja"
+CONFIANZAS_FICHA = (
+    (CONFIANZA_ALTA, "Alta"),
+    (CONFIANZA_MEDIA, "Media"),
+    (CONFIANZA_BAJA, "Baja"),
+)
+"""Qué tan firme es el contenido de la ficha de una especie, con su nombre para el panel."""

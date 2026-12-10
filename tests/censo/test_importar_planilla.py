@@ -17,7 +17,6 @@ from apps.censo.selectores import texto_de
 from apps.censo.servicios.importar_planilla import importar_planilla
 from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, ESTADO_REGISTRO_PUBLICADO
 from config.constantes.general import SRID_UTM_CENSO
-from config.constantes.planilla import HOJA_PLANILLA
 from tests.censo.conftest import (
     MEDIDAS_FILA_COMPLETA,
     NOMBRE_ARCHIVO,
@@ -99,7 +98,7 @@ def test_calcular_en_gabinete_queda_en_null_y_va_al_reporte(ruta_planilla, secto
     arbol = Arbol.objects.get()
     assert arbol.co2_almacenado_kg is None
     assert arbol.co2_captura_anual_kg == Decimal("12")
-    assert arbol.observaciones is None  # el CO₂ no deja nota, solo DAP y copas
+    assert arbol.observaciones == "CO₂ almacenado (kg CO₂e) en planilla: CALCULAR EN GABINETE"
     assert [(v.codigo, v.columna, v.texto) for v in reporte.numeros_no_validos] == [
         ("S01-A001", "CO₂ almacenado (kg CO₂e)", "CALCULAR EN GABINETE")
     ]
@@ -136,7 +135,10 @@ def test_un_numero_que_no_cabe_en_el_campo_queda_null_y_no_rompe_la_bd(ruta_plan
     arbol = Arbol.objects.get()
     assert (arbol.dap_cm, arbol.altura_total_m) == (None, None)
     assert arbol.copa_ns_m == Decimal("4.5")
-    assert arbol.observaciones == f"DAP (cm) en planilla: {demasiado_grande}"
+    assert arbol.observaciones == (
+        f"Altura total (m) en planilla: {demasiado_grande}; "
+        f"DAP (cm) en planilla: {demasiado_grande}"
+    )
     assert [(v.columna, v.texto) for v in reporte.numeros_no_validos] == [
         ("Altura total (m)", str(demasiado_grande)),
         ("DAP (cm)", str(demasiado_grande)),
@@ -180,22 +182,37 @@ def test_reimportar_actualiza_lo_que_cambio_en_la_planilla(ruta_planilla, sector
     assert Arbol.objects.get().observaciones == "Eucalipto"
 
 
-def test_falta_una_columna_y_el_error_la_nombra(ruta_planilla, sectores):
-    crear_planilla(ruta_planilla, [fila()], sin_columnas=["DAP (cm)", "Brigada"])
+def test_falta_una_columna_minima_y_el_error_la_nombra(ruta_planilla, sectores):
+    crear_planilla(ruta_planilla, [fila()], sin_columnas=["Nombre científico", "Sector"])
 
-    with pytest.raises(ValueError, match=r"Brigada, DAP \(cm\)"):
+    with pytest.raises(ValueError, match=r"Sector, Nombre científico"):
         importar_planilla(ruta_planilla)
 
     assert Arbol.objects.count() == 0
 
 
-def test_falta_la_hoja_y_el_error_la_nombra(tmp_path, sectores):
+def test_las_columnas_que_no_son_minimas_pueden_faltar(ruta_planilla, punto_dentro):
+    crear_planilla(
+        ruta_planilla,
+        [fila_completa(punto_dentro, codigo="S01-A001")],
+        sin_columnas=["DAP (cm)", "Brigada", "Altura total (m)", "Estado general"],
+    )
+
+    reporte = importar_planilla(ruta_planilla)
+
+    arbol = Arbol.objects.get(codigo="S01-A001")
+    assert (arbol.dap_cm, arbol.altura_total_m) == (None, None)
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert reporte.publicados == 1
+
+
+def test_un_libro_sin_hoja_con_las_columnas_minimas_nombra_lo_que_falta(tmp_path, sectores):
     libro = Workbook()
     libro.active.title = "Otra"
     ruta = tmp_path / "sin-hoja.xlsx"
     libro.save(ruta)
 
-    with pytest.raises(ValueError, match=HOJA_PLANILLA):
+    with pytest.raises(ValueError, match="Faltan columnas en la planilla: Sector"):
         importar_planilla(ruta)
 
 
@@ -373,21 +390,19 @@ def test_una_fila_completa_entra_publicada_y_una_vacia_entra_en_revision(
     assert "Falta el dato «Ubicación»" in reporte.en_revision[0].motivos
 
 
-def test_un_vacio_entra_en_revision_por_la_consola_aunque_el_arbol_ya_existiera(
-    ruta_planilla, punto_dentro
-):
-    arbol_evaluado("S01-A001", altura_total_m=Decimal("2.85"))
+def test_la_consola_conserva_la_ubicacion_si_la_planilla_la_trae_vacia(ruta_planilla, punto_dentro):
+    arbol_evaluado("S01-A001")
     crear_planilla(
-        ruta_planilla, [fila_completa(punto_dentro, codigo="S01-A001", altura_total_m=None)]
+        ruta_planilla,
+        [fila_completa(punto_dentro, codigo="S01-A001", utm_este_m=None, utm_norte_m=None)],
     )
 
     reporte = importar_planilla(ruta_planilla)
 
     arbol = Arbol.objects.get(codigo="S01-A001")
-    assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert arbol.altura_total_m is None
-    assert "Falta el dato «Altura total»" in arbol.motivos_revision
-    assert [r.codigo for r in reporte.en_revision] == ["S01-A001"]
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert arbol.ubicacion is not None
+    assert reporte.en_revision == []
 
 
 def test_nada_se_descarta_por_calidad_aunque_el_registro_este_muy_mal(ruta_planilla, sectores):
@@ -399,13 +414,15 @@ def test_nada_se_descarta_por_calidad_aunque_el_registro_este_muy_mal(ruta_plani
     assert (reporte.creados, len(reporte.en_revision), reporte.publicados) == (2, 2, 0)
 
 
-def test_un_dap_con_texto_explica_el_motivo_con_el_texto(ruta_planilla, punto_dentro):
+def test_un_dap_con_texto_ya_no_manda_a_revision_y_queda_como_nota(ruta_planilla, punto_dentro):
     crear_planilla(ruta_planilla, [fila_completa(punto_dentro, dap_cm="muerto")])
 
     reporte = importar_planilla(ruta_planilla)
 
-    assert reporte.en_revision[0].motivos == ["DAP no es un número: «muerto»"]
-    assert Arbol.objects.get(codigo="S01-A001").dap_cm is None
+    arbol = Arbol.objects.get(codigo="S01-A001")
+    assert (reporte.publicados, reporte.en_revision) == (1, [])
+    assert arbol.dap_cm is None
+    assert "DAP (cm) en planilla: muerto" in arbol.observaciones
 
 
 def test_un_codigo_repetido_en_el_archivo_no_se_incorpora_y_se_lista(ruta_planilla, punto_dentro):
@@ -461,13 +478,17 @@ def test_una_fila_completa_actualiza_al_arbol_existente_y_conserva_su_uid(
     assert (reporte.actualizados, reporte.publicados) == (1, 1)
 
 
-def test_el_valor_fuera_del_catalogo_manda_a_revision(ruta_planilla, punto_dentro):
+def test_el_valor_fuera_del_catalogo_se_informa_y_no_manda_a_revision(ruta_planilla, punto_dentro):
     ValorCatalogo.objects.create(campo="estado_general", valor="Regular", explicacion="x")
     crear_planilla(ruta_planilla, [fila_completa(punto_dentro, estado_general="Bueno")])
 
     reporte = importar_planilla(ruta_planilla)
 
-    assert reporte.en_revision[0].motivos == ["Valor fuera del catálogo en Estado general: «Bueno»"]
+    assert reporte.en_revision == []
+    assert reporte.publicados == 1
+    assert [(v.columna, v.texto) for v in reporte.fuera_de_catalogo] == [
+        ("Estado general", "Bueno")
+    ]
 
 
 def test_el_reporte_avisa_si_falta_cargar_el_catalogo(ruta_planilla, punto_dentro):
@@ -509,7 +530,20 @@ def test_el_comando_imprime_publicados_en_revision_y_duplicados(ruta_planilla, p
 # --- CO₂ simulado ---------------------------------------------------------------------
 
 
-def test_el_co2_de_la_planilla_entra_marcado_como_simulado(ruta_planilla, sectores):
+def test_el_co2_de_la_planilla_entra_como_dato_real(ruta_planilla, sectores):
+    crear_planilla(ruta_planilla, [fila(co2_almacenado_kg=120.5, co2_captura_anual_kg=10.25)])
+
+    importar_planilla(ruta_planilla)
+
+    arbol = Arbol.objects.get()
+    assert arbol.co2_almacenado_kg == Decimal("120.5")
+    assert arbol.co2_simulado is False
+
+
+def test_la_constante_decide_si_el_co2_de_la_planilla_es_simulado(
+    ruta_planilla, sectores, monkeypatch
+):
+    monkeypatch.setattr("apps.censo.servicios.carga_planilla.CO2_PLANILLA_ES_SIMULADO", True)
     crear_planilla(ruta_planilla, [fila(co2_almacenado_kg=120.5, co2_captura_anual_kg=10.25)])
 
     importar_planilla(ruta_planilla)
@@ -517,20 +551,10 @@ def test_el_co2_de_la_planilla_entra_marcado_como_simulado(ruta_planilla, sector
     assert Arbol.objects.get().co2_simulado is True
 
 
-def test_la_constante_decide_si_el_co2_de_la_planilla_es_simulado(
+def test_una_fila_sin_co2_no_queda_marcada_aunque_la_constante_sea_verdadera(
     ruta_planilla, sectores, monkeypatch
 ):
-    monkeypatch.setattr("apps.censo.servicios.carga_planilla.CO2_PLANILLA_ES_SIMULADO", False)
-    crear_planilla(ruta_planilla, [fila(co2_almacenado_kg=120.5, co2_captura_anual_kg=10.25)])
-
-    importar_planilla(ruta_planilla)
-
-    assert Arbol.objects.get().co2_simulado is False
-
-
-def test_una_fila_sin_co2_no_queda_marcada_aunque_la_constante_sea_verdadera(
-    ruta_planilla, sectores
-):
+    monkeypatch.setattr("apps.censo.servicios.carga_planilla.CO2_PLANILLA_ES_SIMULADO", True)
     crear_planilla(ruta_planilla, [fila()])
 
     importar_planilla(ruta_planilla)
@@ -538,11 +562,11 @@ def test_una_fila_sin_co2_no_queda_marcada_aunque_la_constante_sea_verdadera(
     assert Arbol.objects.get().co2_simulado is False
 
 
-def test_al_reimportar_la_constante_vuelve_a_marcar_el_co2(ruta_planilla, sectores):
+def test_al_reimportar_el_co2_sigue_siendo_real(ruta_planilla, sectores):
     crear_planilla(ruta_planilla, [fila(co2_almacenado_kg=120.5)])
     importar_planilla(ruta_planilla)
-    Arbol.objects.update(co2_simulado=False)
+    Arbol.objects.update(co2_simulado=True)  # una marca vieja, puesta antes de la decisión
 
     importar_planilla(ruta_planilla)
 
-    assert Arbol.objects.get().co2_simulado is True
+    assert Arbol.objects.get().co2_simulado is False

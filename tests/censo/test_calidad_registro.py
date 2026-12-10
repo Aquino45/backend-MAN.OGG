@@ -18,6 +18,7 @@ from apps.censo.servicios.calidad_registro import (
     cargar_catalogo,
     evaluar,
     recalcular_calidad,
+    valores_fuera_del_catalogo,
 )
 from apps.core.normalizacion import normalizar
 from config.constantes.calidad import (
@@ -25,7 +26,6 @@ from config.constantes.calidad import (
     CAMPOS_OPCIONALES_CALIDAD,
     ESTADO_REGISTRO_EN_REVISION,
     ESTADO_REGISTRO_PUBLICADO,
-    VALOR_TIPO_JUVENIL,
 )
 from config.constantes.catalogos import CAMPOS_CATALOGADOS
 from config.constantes.general import SRID_UTM_CENSO
@@ -87,26 +87,30 @@ def test_el_motivo_dice_el_campo_y_el_porque_en_lenguaje_simple():
     assert motivo.porque == "Falta el dato «Nombre científico»"
 
 
-def test_un_juvenil_sin_dap_se_publica():
-    arbol = arbol_en_memoria(tipo_individuo=VALOR_TIPO_JUVENIL, dap_cm=None)
-
-    assert evaluar_en_sector(arbol) == []
+def test_un_arbol_sin_dap_se_publica():
+    assert evaluar_en_sector(arbol_en_memoria(dap_cm=None)) == []
 
 
-def test_un_juvenil_se_reconoce_normalizado():
-    arbol = arbol_en_memoria(tipo_individuo="  juvenil <1.30 M (sin dap) ", dap_cm=None)
-
-    assert evaluar_en_sector(arbol) == []
+def test_solo_un_nombre_o_la_ubicacion_vacios_mandan_a_revision():
+    assert CAMPOS_OBLIGATORIOS_CALIDAD == ("nombre_comun", "nombre_cientifico", "ubicacion")
 
 
-def test_un_no_juvenil_sin_dap_va_a_revision():
-    assert campos_de(evaluar_en_sector(arbol_en_memoria(dap_cm=None))) == ["dap_cm"]
-
-
-def test_un_juvenil_sigue_sin_poder_traer_un_dap_fuera_de_rango():
-    arbol = arbol_en_memoria(tipo_individuo=VALOR_TIPO_JUVENIL, dap_cm=Decimal("5000"))
+def test_un_dap_presente_pero_fuera_de_rango_sigue_yendo_a_revision():
+    arbol = arbol_en_memoria(dap_cm=Decimal("5000"))
 
     assert campos_de(evaluar_en_sector(arbol)) == ["dap_cm"]
+
+
+def test_un_arbol_con_solo_lo_minimo_se_publica():
+    sin_los_demas = dict.fromkeys(CAMPOS_OPCIONALES_CALIDAD)
+
+    assert evaluar_en_sector(arbol_en_memoria(**sin_los_demas)) == []
+
+
+def test_una_especie_que_no_esta_registrada_no_manda_a_revision():
+    arbol = arbol_en_memoria(nombre_cientifico="Especie que no está en la tabla")
+
+    assert evaluar_en_sector(arbol) == []
 
 
 def test_la_brigada_es_opcional_y_nunca_manda_a_revision():
@@ -163,14 +167,6 @@ def test_un_texto_donde_va_un_numero_va_a_revision_con_el_texto():
     assert [str(motivo) for motivo in motivos] == ["DAP no es un número: «muerto»"]
 
 
-def test_un_texto_donde_va_un_numero_manda_aunque_sea_juvenil():
-    arbol = arbol_en_memoria(tipo_individuo=VALOR_TIPO_JUVENIL, dap_cm=None)
-
-    motivos = evaluar_en_sector(arbol, textos_no_numericos={"dap_cm": "muerto"})
-
-    assert campos_de(motivos) == ["dap_cm"]
-
-
 def catalogo_de_prueba():
     return {
         campo: {normalizar(texto_de(arbol_en_memoria(), campo))} for campo in CAMPOS_CATALOGADOS
@@ -185,23 +181,21 @@ def test_un_valor_del_catalogo_se_compara_normalizado():
     assert evaluar_en_sector(arbol_en_memoria(estado_general="bueno  "), catalogo) == []
 
 
-def test_un_valor_fuera_del_catalogo_va_a_revision():
+def test_un_valor_fuera_del_catalogo_se_informa_y_no_manda_a_revision():
     catalogo = catalogo_de_prueba()
     catalogo["estado_general"] = {normalizar("Bueno")}
+    arbol = arbol_en_memoria(estado_general="Excelente")
 
-    motivos = evaluar_en_sector(arbol_en_memoria(estado_general="Excelente"), catalogo)
-
-    assert [str(motivo) for motivo in motivos] == [
-        "Valor fuera del catálogo en Estado general: «Excelente»"
-    ]
+    assert evaluar_en_sector(arbol, catalogo) == []
+    assert valores_fuera_del_catalogo(arbol, catalogo) == [("estado_general", "Excelente")]
 
 
-def test_una_condicion_de_conservacion_fuera_del_catalogo_tambien_manda_a_revision():
+def test_una_condicion_de_conservacion_fuera_del_catalogo_tambien_solo_se_informa():
     catalogo = catalogo_de_prueba()
+    arbol = arbol_en_memoria(condicion_conservacion="Rara")
 
-    motivos = evaluar_en_sector(arbol_en_memoria(condicion_conservacion="Rara"), catalogo)
-
-    assert campos_de(motivos) == ["condicion_conservacion"]
+    assert evaluar_en_sector(arbol, catalogo) == []
+    assert valores_fuera_del_catalogo(arbol, catalogo) == [("condicion_conservacion", "Rara")]
 
 
 def test_un_campo_con_catalogo_vacio_no_se_evalua():
@@ -244,7 +238,7 @@ def test_los_motivos_se_acumulan():
 
 
 def test_aplicar_pone_estado_y_motivos_uno_por_linea():
-    arbol = arbol_en_memoria(nombre_comun=None, origen=None)
+    arbol = arbol_en_memoria(nombre_comun=None, nombre_cientifico=None)
 
     motivos = aplicar(arbol, {}, SECTOR_DE_PRUEBA)
 
@@ -323,7 +317,7 @@ def test_sin_campos_sin_catalogo_no_hay_aviso(db):
 
 def test_recalcular_calidad_evalua_a_todos_y_es_idempotente(sectores):
     bueno = arbol_evaluado("S01-A001")
-    malo = arbol_evaluado("S01-A002", estado_general=None)
+    malo = arbol_evaluado("S01-A002", ubicacion=None)
     Arbol.todos.filter(pk__in=[bueno.pk, malo.pk]).update(
         estado_registro=ESTADO_REGISTRO_EN_REVISION, motivos_revision=""
     )
@@ -335,7 +329,7 @@ def test_recalcular_calidad_evalua_a_todos_y_es_idempotente(sectores):
     malo.refresh_from_db()
     assert bueno.estado_registro == ESTADO_REGISTRO_PUBLICADO
     assert malo.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert "Estado general" in malo.motivos_revision
+    assert "Ubicación" in malo.motivos_revision
     assert (primera.revisados, primera.publicados, primera.en_revision) == (2, 1, 1)
     assert primera.cambiaron == 2
     assert segunda.cambiaron == 0
@@ -387,7 +381,7 @@ def test_no_es_duplicado_con_otra_especie_ni_con_su_propio_codigo(sectores):
 
 def test_el_comando_recalcular_calidad_imprime_el_reporte(sectores):
     arbol_evaluado("S01-A001")
-    arbol_evaluado("S01-A002", estado_general=None)
+    arbol_evaluado("S01-A002", ubicacion=None)
     salida = StringIO()
 
     call_command("recalcular_calidad", stdout=salida)
@@ -440,3 +434,38 @@ def test_recalcular_calidad_respeta_un_real_con_co2_desmarcado(sectores):
 
     assert Arbol.todos.get(pk=arbol.pk).co2_simulado is False
     assert reporte.cambiaron == 0
+
+
+def test_recalcular_calidad_no_publica_duplicado_retenido(sectores):
+    original = arbol_evaluado("S01-A001")
+    duplicado = arbol_evaluado("S01-A002", ubicacion=original.ubicacion, especie=original.especie)
+    Arbol.todos.filter(pk=duplicado.pk).update(
+        estado_registro=ESTADO_REGISTRO_EN_REVISION,
+        motivos_revision="misma ubicación y misma especie que S01-A001; no se incorporó",
+    )
+
+    recalcular_calidad()
+
+    original.refresh_from_db()
+    duplicado.refresh_from_db()
+    assert original.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert duplicado.estado_registro == ESTADO_REGISTRO_EN_REVISION
+    assert "S01-A001" in duplicado.motivos_revision
+
+
+def test_duplicado_se_libera_cuando_deja_de_compartir_ubicacion(sectores):
+    original = arbol_evaluado("S01-A001")
+    duplicado = arbol_evaluado("S01-A002", ubicacion=original.ubicacion, especie=original.especie)
+    Arbol.todos.filter(pk=duplicado.pk).update(
+        estado_registro=ESTADO_REGISTRO_EN_REVISION,
+        motivos_revision="misma ubicación y misma especie que S01-A001; no se incorporó",
+    )
+    duplicado.refresh_from_db()
+    duplicado.ubicacion = Point(
+        original.ubicacion.x + 1, original.ubicacion.y + 1, srid=SRID_UTM_CENSO
+    )
+
+    motivos = aplicar(duplicado)
+
+    assert motivos == []
+    assert duplicado.estado_registro == ESTADO_REGISTRO_PUBLICADO

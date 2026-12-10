@@ -16,7 +16,6 @@ from apps.censo.servicios.resolver_campos import (
     resolver_valores,
     valores_sobre_existente,
 )
-from config.constantes.catalogos import MOTIVO_ESPECIE_NO_REGISTRADA
 from tests.censo.conftest import arbol_evaluado
 
 pytestmark = pytest.mark.django_db
@@ -252,7 +251,7 @@ def test_fusionar_originales_quita_lo_que_ahora_se_resuelve_y_suma_lo_nuevo():
 # --- la regla de calidad con las tablas -------------------------------------------------------
 
 
-def test_un_nombre_sin_especie_manda_a_revision_con_el_motivo_y_sin_inventar_nada(sectores):
+def test_un_nombre_sin_especie_no_manda_a_revision_ni_inventa_nada(sectores):
     arbol = arbol_evaluado("S01-A001")
     arbol.especie = None
     arbol.valores_originales = {
@@ -263,19 +262,17 @@ def test_un_nombre_sin_especie_manda_a_revision_con_el_motivo_y_sin_inventar_nad
 
     motivos = aplicar(arbol)
 
-    assert [m.porque for m in motivos] == [MOTIVO_ESPECIE_NO_REGISTRADA.format(texto="Quercus")]
+    assert motivos == []
     assert Especie.objects.filter(nombre_cientifico="Quercus").count() == 0
 
 
-def test_con_el_catalogo_cargado_un_estado_sin_referencia_va_a_revision(sectores):
+def test_con_el_catalogo_cargado_un_estado_sin_referencia_no_manda_a_revision(sectores):
     crear_valor("estado_general", "Bueno")
     arbol = arbol_evaluado("S01-A001", estado_general="Excelente")
 
     assert arbol.estado_general is None
     assert arbol.valores_originales["estado_general"] == "Excelente"
-    assert [m.porque for m in aplicar(arbol)] == [
-        "Valor fuera del catálogo en Estado general: «Excelente»"
-    ]
+    assert aplicar(arbol) == []
 
 
 def test_sin_grupo_ni_brigada_un_arbol_real_se_publica(sectores):
@@ -302,7 +299,7 @@ def _con_la_fila(existente, textos):
     return existente
 
 
-def test_un_estado_nuevo_que_no_resuelve_quita_el_viejo_y_manda_a_revision(
+def test_un_estado_nuevo_que_no_resuelve_quita_el_viejo_y_deja_el_texto(
     sectores, catalogo_de_estados
 ):
     existente = arbol_evaluado("S01-A001")
@@ -312,12 +309,10 @@ def test_un_estado_nuevo_que_no_resuelve_quita_el_viejo_y_manda_a_revision(
 
     assert arbol.estado_general is None
     assert arbol.valores_originales["estado_general"] == "Excelente"
-    assert [m.porque for m in aplicar(arbol)] == [
-        "Valor fuera del catálogo en Estado general: «Excelente»"
-    ]
+    assert aplicar(arbol) == []
 
 
-def test_una_especie_nueva_que_no_resuelve_quita_la_vieja_y_manda_a_revision(
+def test_una_especie_nueva_que_no_resuelve_quita_la_vieja_y_deja_el_texto(
     sectores, catalogo_de_estados
 ):
     existente = arbol_evaluado("S01-A001")
@@ -327,9 +322,8 @@ def test_una_especie_nueva_que_no_resuelve_quita_la_vieja_y_manda_a_revision(
 
     assert arbol.especie is None
     assert arbol.valores_originales["nombre_cientifico"] == "Quercus"
-    assert MOTIVO_ESPECIE_NO_REGISTRADA.format(texto="Quercus") in [
-        m.porque for m in aplicar(arbol)
-    ]
+    # sin la especie ya no hay nombre común: solo ese dato falta, la especie no es motivo
+    assert [m.campo for m in aplicar(arbol)] == ["nombre_comun"]
 
 
 def test_una_celda_vacia_sigue_conservando_el_estado_y_la_especie(sectores, catalogo_de_estados):

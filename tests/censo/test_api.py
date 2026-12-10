@@ -9,7 +9,7 @@ from django.contrib.gis.geos import Point
 from django.core.cache import cache
 from django.urls import reverse
 
-from apps.censo.models import Arbol, Especie
+from apps.censo.models import Arbol, Especie, Sector
 from apps.censo.servicios.calidad_registro import aplicar
 from apps.censo.servicios.capsulas import cargar_capsulas
 from apps.core.seguridad import LimiteAnonimo
@@ -102,7 +102,7 @@ def arboles_del_sector_1(punto_dentro):
         foto_archivo="IMG_0001.jpg",
     )
     crear_arbol("S01-A002", nombre_comun="Palma real", nombre_cientifico="Roystonea regia")
-    crear_arbol("S01-A009", dap_cm=None, nombre_comun=None)  # «muerto»: queda en revisión
+    crear_arbol("S01-A009", ubicacion=None)  # «muerto»: queda en revisión
 
 
 def url_sectores():
@@ -196,7 +196,7 @@ def test_arbol_en_revision_no_cuenta_en_el_total_del_sector(cliente_api, arboles
 
 def test_al_corregir_un_arbol_en_revision_empieza_a_salir(cliente_api, arboles_del_sector_1):
     arbol = Arbol.objects.get(codigo="S01-A009")
-    arbol.nombre_comun, arbol.dap_cm = "Molle", 20
+    arbol.ubicacion = Sector.objects.get(id=1).geom.point_on_surface
     aplicar(arbol)
     arbol.save()
 

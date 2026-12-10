@@ -17,6 +17,8 @@ from apps.censo.servicios.calidad_registro import (
     aviso_catalogo_sin_cargar,
     buscar_duplicado_por_ubicacion,
     cargar_catalogo,
+    rango_incumplido,
+    valores_fuera_del_catalogo,
 )
 from apps.censo.servicios.conversiones_planilla import (
     entero_sector,
@@ -38,6 +40,7 @@ from apps.censo.servicios.resultados_carga import (
 from config.constantes.calidad import (
     CO2_PLANILLA_ES_SIMULADO,
     ETIQUETAS_CAMPOS_CALIDAD,
+    MOTIVO_ARBOL_MUERTO,
     MOTIVO_DUPLICADO_CODIGO,
     MOTIVO_DUPLICADO_UBICACION,
     MOTIVO_FALTA_DATO,
@@ -53,11 +56,15 @@ from config.constantes.general import PATRON_CODIGO_ARBOL, SRID_UTM_CENSO
 from config.constantes.panel import MENSAJE_CODIGO_EN_PAPELERA
 from config.constantes.planilla import (
     CAMPO_COORDENADAS_NO_RECONOCIDAS,
+    CAMPO_FILA_EN_HOJA,
+    CAMPO_HOJA_ORIGEN,
     CAMPOS_CON_NOTA_PLANILLA,
+    CAMPOS_NOTA_SIN_BLOQUEO_PLANILLA,
     CAMPOS_NUMERICOS_PLANILLA,
     COLUMNAS_PLANILLA,
     ENCABEZADO_COORDENADAS_NO_RECONOCIDAS,
     FORMATO_CODIGO_CALCULADO,
+    FORMATO_NOTA_FUERA_DE_RANGO,
     FORMATO_NOTA_PLANILLA,
     HOJA_PLANILLA,
     SEPARADOR_NOTAS,
@@ -122,14 +129,20 @@ def _cargar_sectores(filas):
 
 def _evaluar_fila(numero_fila, datos, planilla, sector, orden_en_sector, catalogo, resolutor):
     """Convierte una fila en lo que se guardaría y le aplica la regla de calidad."""
+    hoja, fila_en_hoja = _origen_de(datos, numero_fila)
     codigo = texto_de(datos["codigo"])
     calculado = codigo is None
     if calculado:
         codigo = FORMATO_CODIGO_CALCULADO.format(sector=sector.id, orden=orden_en_sector[sector.id])
     if not re.fullmatch(PATRON_CODIGO_ARBOL, codigo):
-        raise ValueError(f"Fila {numero_fila}: el código «{codigo}» no cumple el patrón.")
+        raise ValueError(
+            f"Hoja «{hoja}», fila {fila_en_hoja}: el código «{codigo}» no cumple el patrón."
+        )
     if Arbol.todos.filter(codigo=codigo, eliminado_en__isnull=False).exists():
-        raise ValueError(f"Fila {numero_fila}: " + MENSAJE_CODIGO_EN_PAPELERA.format(codigo=codigo))
+        raise ValueError(
+            f"Hoja «{hoja}», fila {fila_en_hoja}: "
+            + MENSAJE_CODIGO_EN_PAPELERA.format(codigo=codigo)
+        )
     fila = FilaEvaluada(
         numero_fila, codigo, datos, {}, {}, [], CLASIFICACION_LISTO, codigo_calculado=calculado
     )
@@ -151,11 +164,12 @@ def _evaluar_fila(numero_fila, datos, planilla, sector, orden_en_sector, catalog
     valores["sector"] = sector
     partes_fuente = [
         valores["brigada"],
-        f"hoja {HOJA_PLANILLA} de {planilla.nombre_archivo}",
-        f"fila {numero_fila}",
+        f"hoja {hoja} de {planilla.nombre_archivo}",
+        f"fila {fila_en_hoja}",
     ]
     valores["fuente"] = ", ".join(parte for parte in partes_fuente if parte)
-    valores["fila_origen"] = numero_fila
+    valores["fila_origen"] = fila_en_hoja
+    valores["hoja_origen"] = hoja
     valores["co2_simulado"] = CO2_PLANILLA_ES_SIMULADO
     valores[CAMPO_GRUPO] = texto_de(datos.get(CAMPO_GRUPO))
     fila.valores, no_resueltos = resolutor.resolver_con_aviso(valores)
@@ -164,8 +178,20 @@ def _evaluar_fila(numero_fila, datos, planilla, sector, orden_en_sector, catalog
     ]
     candidato = Arbol(codigo=codigo, **fila.valores)
     motivos = aplicar(candidato, catalogo, sector.geom, fila.textos_no_numericos)
+    for campo, valor in valores_fuera_del_catalogo(candidato, catalogo):
+        ya_avisado = any(v.columna == ENCABEZADO_POR_CAMPO[campo] for v in fila.fuera_de_catalogo)
+        if not ya_avisado:
+            fila.fuera_de_catalogo.append(ValorNoValido(codigo, ENCABEZADO_POR_CAMPO[campo], valor))
     fila.motivos, fila.clasificacion = motivos, _clasificar(motivos)
     return fila
+
+
+def _origen_de(datos, numero_fila):
+    """`(hoja, fila en la hoja)`; sin esas notas (lotes viejos) vale la hoja clásica y el número."""
+    return (
+        datos.get(CAMPO_HOJA_ORIGEN) or HOJA_PLANILLA,
+        datos.get(CAMPO_FILA_EN_HOJA) or numero_fila,
+    )
 
 
 def _leer_numeros(fila):
@@ -173,10 +199,21 @@ def _leer_numeros(fila):
     notas = []
     for campo in (c for c in COLUMNAS_PLANILLA.values() if c in CAMPOS_NUMERICOS_PLANILLA):
         fila.valores[campo], texto = numero_de(fila.datos[campo], campo)
-        if texto is not None:
-            encabezado = ENCABEZADO_POR_CAMPO[campo]
+        encabezado = ENCABEZADO_POR_CAMPO[campo]
+        rango = None
+        if fila.valores[campo] is not None and campo in CAMPOS_NOTA_SIN_BLOQUEO_PLANILLA:
+            rango = rango_incumplido(campo, fila.valores[campo])
+        if rango is not None:
+            texto = texto_de(fila.datos[campo])
+            fila.valores[campo] = None
             fila.numeros_no_validos.append(ValorNoValido(fila.codigo, encabezado, texto))
-            fila.textos_no_numericos[campo] = texto
+            notas.append(
+                FORMATO_NOTA_FUERA_DE_RANGO.format(encabezado=encabezado, texto=texto, rango=rango)
+            )
+        elif texto is not None:
+            fila.numeros_no_validos.append(ValorNoValido(fila.codigo, encabezado, texto))
+            if campo not in CAMPOS_NOTA_SIN_BLOQUEO_PLANILLA:
+                fila.textos_no_numericos[campo] = texto
             if campo in CAMPOS_CON_NOTA_PLANILLA:
                 notas.append(FORMATO_NOTA_PLANILLA.format(encabezado=encabezado, texto=texto))
     return notas
@@ -202,7 +239,11 @@ def _poner_ubicacion(fila, sector):
 
 
 def _clasificar(motivos):
-    """Sin motivos es listo; si solo faltan datos, campos vacíos; si no, inconsistente."""
+    """Sin motivos es listo; si solo faltan datos, campos vacíos; si no, inconsistente.
+
+    «Árbol muerto» no es un problema de datos: el árbol está bien registrado y solo se revisa.
+    """
+    motivos = [motivo for motivo in motivos if str(motivo) != MOTIVO_ARBOL_MUERTO]
     if not motivos:
         return CLASIFICACION_LISTO
     if all(_es_falta_de_dato(motivo) for motivo in motivos):

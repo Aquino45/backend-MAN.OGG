@@ -53,6 +53,8 @@ def buscar_ficha(arbol):
         "nombre_comun": especie.nombre_comun,
         "beneficios": lineas_de(especie.beneficios),
         "dato_curioso": especie.dato_curioso,
+        "historia": especie.historia,
+        "datos_curiosos": lineas_de(especie.datos_curiosos),
         "cuidados": especie.cuidados,
         "fuente": especie.fuente_ficha,
     }

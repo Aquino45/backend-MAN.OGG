@@ -5,6 +5,7 @@ panel con el cliente de pruebas.
 """
 
 import hashlib
+import re
 from datetime import timedelta
 from decimal import Decimal
 from io import BytesIO
@@ -53,6 +54,10 @@ URL_SUBIR = "admin:censo_lotecarga_changelist"
 pytestmark = pytest.mark.usefixtures("especie_molle")
 
 
+FUERA = 5000
+"""Desplazamiento en metros que deja un árbol fuera de su sector: un problema de ubicación."""
+
+
 def fila_buena(punto, codigo, desplazamiento_m=0, **extra):
     """Una fila completa y consistente; cada código lleva su propio punto."""
     este, norte = punto
@@ -66,11 +71,11 @@ def planilla_mixta(punto):
     return [
         fila_buena(punto, "S01-A001", 1),
         fila(codigo="S01-A002"),
-        fila_buena(punto, "S01-A003", 2, dap_cm="muerto"),
-        fila_buena(punto, "S01-A004", 3, dap_cm="muerto", observaciones="Del archivo"),
+        fila_buena(punto, "S01-A003", FUERA + 2),
+        fila_buena(punto, "S01-A004", FUERA + 3, observaciones="Del archivo"),
         fila_buena(punto, "S01-A005", 4),
         fila_buena(punto, "S01-A005", 5, observaciones="Otro molle"),
-        fila_buena(punto, "S01-A006", 6, dap_cm="muerto"),
+        fila_buena(punto, "S01-A006", FUERA + 6),
     ]
 
 
@@ -180,43 +185,22 @@ def test_la_revision_lista_los_problemas_con_el_campo_editable_y_conservar_sin_m
     cuerpo = texto(cliente_administrador.get(url("revisar", lote_mixto)))
 
     pk = fila_del_lote(lote_mixto, "S01-A003").pk
-    assert f'name="{PREFIJO_CAMPO_CARGA}{pk}-dap_cm"' in cuerpo
+    assert f'name="{PREFIJO_CAMPO_CARGA}{pk}-utm_este_m"' in cuerpo
     assert 'type="number"' in cuerpo
-    assert "DAP no es un número: «muerto»" in cuerpo
+    assert "La ubicación cae a" in cuerpo
     assert f'name="{PREFIJO_CONSERVAR_CARGA}{pk}"' in cuerpo
-    assert "checked" not in cuerpo
+    assert not re.search(r"<input[^>]*\schecked", cuerpo)  # el script usa la palabra
     assert "S01-A001" not in cuerpo  # el registro bueno no se pregunta
 
 
-def test_el_campo_de_catalogo_se_elige_de_una_lista_con_los_valores_activos(
-    cliente_administrador, tmp_path, punto
-):
-    ValorCatalogo.objects.create(campo="estado_general", valor="Regular", explicacion="x")
-    ValorCatalogo.objects.create(campo="estado_general", valor="Bueno", explicacion="x", orden=2)
-    ValorCatalogo.objects.create(
-        campo="estado_general", valor="Retirado", explicacion="x", activo=False
-    )
-    lote = cargar(
-        cliente_administrador,
-        tmp_path,
-        [fila_buena(punto, "S01-A001", estado_general="Excelente")],
-    )
-
-    cuerpo = texto(cliente_administrador.get(url("revisar", lote)))
-
-    pk = fila_del_lote(lote, "S01-A001").pk
-    assert f'<select name="{PREFIJO_CAMPO_CARGA}{pk}-estado_general"' in cuerpo
-    assert ">Regular<" in cuerpo and ">Bueno<" in cuerpo
-    assert "Retirado" not in cuerpo
-    assert "Excelente" in cuerpo  # el valor que llegó se ve, para saber qué se cambia
-
-
 def test_guardar_publica_lo_corregido_y_conservado_y_manda_a_revision_lo_que_sigue_mal(
-    lote_mixto, cliente_administrador
+    lote_mixto, cliente_administrador, punto
 ):
     datos = {
         f"{PREFIJO_CONSERVAR_CARGA}{fila_del_lote(lote_mixto, 'S01-A003').pk}": "on",
-        f"{PREFIJO_CAMPO_CARGA}{fila_del_lote(lote_mixto, 'S01-A003').pk}-dap_cm": "30.5",
+        f"{PREFIJO_CAMPO_CARGA}{fila_del_lote(lote_mixto, 'S01-A003').pk}-utm_este_m": str(
+            punto[0] + 2
+        ),
         f"{PREFIJO_CONSERVAR_CARGA}{fila_del_lote(lote_mixto, 'S01-A004').pk}": "on",
         f"{PREFIJO_CONSERVAR_CARGA}{fila_del_lote(lote_mixto, 'S01-A005', 0).pk}": "on",
     }
@@ -232,18 +216,18 @@ def test_guardar_publica_lo_corregido_y_conservado_y_manda_a_revision_lo_que_sig
         "S01-A004": ESTADO_REGISTRO_EN_REVISION,
         "S01-A005": ESTADO_REGISTRO_PUBLICADO,
     }
-    assert str(Arbol.todos.get(codigo="S01-A003").dap_cm) == "30.500"
-    assert Arbol.todos.get(codigo="S01-A004").observaciones == (
-        "Del archivo; DAP (cm) en planilla: muerto"
-    )
+    assert round(Arbol.todos.get(codigo="S01-A003").ubicacion.x) == round(punto[0] + 2)
+    assert Arbol.todos.get(codigo="S01-A004").observaciones == "Del archivo"
     assert Arbol.todos.get(codigo="S01-A005").observaciones == TEXTOS_FILA_COMPLETA["observaciones"]
     for codigo in ("S01-A001", "S01-A003", "S01-A006"):
         assert codigo in cuerpo
 
 
-def test_lo_que_no_se_conserva_no_entra_aunque_se_haya_corregido(lote_mixto, cliente_administrador):
+def test_lo_que_no_se_conserva_no_entra_aunque_se_haya_corregido(
+    lote_mixto, cliente_administrador, punto
+):
     pk = fila_del_lote(lote_mixto, "S01-A006").pk
-    datos = {f"{PREFIJO_CAMPO_CARGA}{pk}-dap_cm": "20"}
+    datos = {f"{PREFIJO_CAMPO_CARGA}{pk}-utm_este_m": str(punto[0] + 6)}
 
     cliente_administrador.post(url("revisar", lote_mixto), datos)
 
@@ -275,11 +259,11 @@ def test_se_puede_conservar_la_segunda_fila_de_un_codigo_repetido(
     assert Arbol.todos.get(codigo="S01-A005").observaciones == "Otro molle"
 
 
-def test_solo_se_editan_los_campos_que_la_pantalla_ofrece(lote_mixto, cliente_administrador):
+def test_solo_se_editan_los_campos_que_la_pantalla_ofrece(lote_mixto, cliente_administrador, punto):
     pk = fila_del_lote(lote_mixto, "S01-A003").pk
     datos = {
         f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on",
-        f"{PREFIJO_CAMPO_CARGA}{pk}-dap_cm": "30",
+        f"{PREFIJO_CAMPO_CARGA}{pk}-utm_este_m": str(punto[0] + 2),
         f"{PREFIJO_CAMPO_CARGA}{pk}-observaciones": "Cambiado a la fuerza",
     }
 
@@ -417,8 +401,8 @@ def foto_de_la_bd():
     return list(Arbol.todos.order_by("codigo").values())
 
 
-def fila_vacia_de_altura(punto, codigo, desplazamiento_m=0):
-    return fila_buena(punto, codigo, desplazamiento_m, altura_total_m=None)
+def fila_sin_coordenadas(punto, codigo, desplazamiento_m=0):
+    return fila_buena(punto, codigo, desplazamiento_m, utm_este_m=None, utm_norte_m=None)
 
 
 def test_la_alerta_cuenta_los_vacios_junto_a_inconsistentes_y_duplicados(
@@ -429,7 +413,7 @@ def test_la_alerta_cuenta_los_vacios_junto_a_inconsistentes_y_duplicados(
         tmp_path,
         [
             fila(codigo="S01-A001"),
-            fila_buena(punto, "S01-A002", 1, dap_cm="muerto"),
+            fila_buena(punto, "S01-A002", FUERA + 1),
             fila_buena(punto, "S01-A003", 2),
             fila_buena(punto, "S01-A003", 3),
         ],
@@ -444,7 +428,7 @@ def test_con_no_un_vacio_de_un_codigo_existente_no_cambia_nada(
     cliente_administrador, tmp_path, punto
 ):
     arbol_evaluado("S01-A001", altura_total_m=Decimal("2.85"))
-    lote = cargar(cliente_administrador, tmp_path, [fila_vacia_de_altura(punto, "S01-A001")])
+    lote = cargar(cliente_administrador, tmp_path, [fila_sin_coordenadas(punto, "S01-A001")])
     antes = foto_de_la_bd()
 
     assert "S01-A001 no se actualiza; se mantiene lo que había" in texto(
@@ -461,7 +445,7 @@ def test_con_no_un_vacio_de_un_codigo_existente_no_cambia_nada(
 
 
 def test_con_no_un_vacio_de_un_codigo_nuevo_no_se_incorpora(cliente_administrador, tmp_path, punto):
-    lote = cargar(cliente_administrador, tmp_path, [fila_vacia_de_altura(punto, "S01-A001")])
+    lote = cargar(cliente_administrador, tmp_path, [fila_sin_coordenadas(punto, "S01-A001")])
 
     cuerpo = texto(cliente_administrador.get(url("no", lote)))
     cliente_administrador.post(url("confirmar", lote))
@@ -473,38 +457,37 @@ def test_con_no_un_vacio_de_un_codigo_nuevo_no_se_incorpora(cliente_administrado
 def test_con_si_el_vacio_aparece_en_la_revision_y_corregido_se_publica(
     cliente_administrador, tmp_path, punto
 ):
-    lote = cargar(cliente_administrador, tmp_path, [fila_vacia_de_altura(punto, "S01-A001")])
+    lote = cargar(cliente_administrador, tmp_path, [fila_sin_coordenadas(punto, "S01-A001")])
     pk = fila_del_lote(lote, "S01-A001").pk
 
     cuerpo = texto(cliente_administrador.get(url("revisar", lote)))
-    assert f'name="{PREFIJO_CAMPO_CARGA}{pk}-altura_total_m"' in cuerpo
+    assert f'name="{PREFIJO_CAMPO_CARGA}{pk}-utm_este_m"' in cuerpo
     assert f'name="{PREFIJO_CONSERVAR_CARGA}{pk}"' in cuerpo
-    assert "checked" not in cuerpo
+    assert not re.search(r"<input[^>]*\schecked", cuerpo)
 
     datos = {
         f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on",
-        f"{PREFIJO_CAMPO_CARGA}{pk}-altura_total_m": "6.2",
+        f"{PREFIJO_CAMPO_CARGA}{pk}-utm_este_m": str(punto[0]),
+        f"{PREFIJO_CAMPO_CARGA}{pk}-utm_norte_m": str(punto[1]),
     }
     cliente_administrador.post(url("revisar", lote), datos)
 
     arbol = Arbol.todos.get(codigo="S01-A001")
-    assert (arbol.altura_total_m, arbol.estado_registro) == (
-        Decimal("6.2"),
-        ESTADO_REGISTRO_PUBLICADO,
-    )
+    assert arbol.ubicacion is not None
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
 
 
 def test_con_si_un_vacio_sin_corregir_mantiene_el_dato_que_ya_habia_y_publica(
     cliente_administrador, tmp_path, punto
 ):
-    arbol_evaluado("S01-A001", altura_total_m=Decimal("2.85"), observaciones="Ya registrado")
-    lote = cargar(cliente_administrador, tmp_path, [fila_vacia_de_altura(punto, "S01-A001")])
+    ubicacion_anterior = arbol_evaluado("S01-A001", observaciones="Ya registrado").ubicacion
+    lote = cargar(cliente_administrador, tmp_path, [fila_sin_coordenadas(punto, "S01-A001")])
     pk = fila_del_lote(lote, "S01-A001").pk
 
     cliente_administrador.post(url("revisar", lote), {f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on"})
 
     arbol = Arbol.todos.get(codigo="S01-A001")
-    assert arbol.altura_total_m == Decimal("2.85")
+    assert arbol.ubicacion.equals(ubicacion_anterior)
     assert (
         arbol.observaciones == TEXTOS_FILA_COMPLETA["observaciones"]
     )  # lo que la fila trae se actualiza
@@ -514,15 +497,15 @@ def test_con_si_un_vacio_sin_corregir_mantiene_el_dato_que_ya_habia_y_publica(
 def test_un_vacio_sin_corregir_sobre_un_dato_incompleto_queda_en_revision(
     cliente_administrador, tmp_path, punto
 ):
-    arbol_evaluado("S01-A001", altura_total_m=None)
-    lote = cargar(cliente_administrador, tmp_path, [fila_vacia_de_altura(punto, "S01-A001")])
+    arbol_evaluado("S01-A001", ubicacion=None)
+    lote = cargar(cliente_administrador, tmp_path, [fila_sin_coordenadas(punto, "S01-A001")])
     pk = fila_del_lote(lote, "S01-A001").pk
 
     cliente_administrador.post(url("revisar", lote), {f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on"})
 
     arbol = Arbol.todos.get(codigo="S01-A001")
     assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert "Falta el dato «Altura total»" in arbol.motivos_revision
+    assert "Falta el dato «Ubicación»" in arbol.motivos_revision
 
 
 def test_la_planilla_de_tres_filas_danadas_con_no_deja_la_bd_identica(
@@ -537,8 +520,8 @@ def test_la_planilla_de_tres_filas_danadas_con_no_deja_la_bd_identica(
         tmp_path,
         [
             fila_buena(punto, "S01-A001", 1),
-            fila_vacia_de_altura(punto, "S01-A005", 2),
-            fila_buena(punto, "S01-A006", 3, dap_cm="muerto"),
+            fila_sin_coordenadas(punto, "S01-A005", 2),
+            fila_buena(punto, "S01-A006", FUERA + 3),
             fila_buena(punto, "S01-A008", 4),
             fila_buena(punto, "S01-A008", 5, dap_cm=69.3),
         ],
@@ -612,7 +595,7 @@ def test_un_libro_sin_la_hoja_de_la_brigada_se_rechaza_con_mensaje(cliente_admin
 
     cuerpo = rechazada(cliente_administrador, memoria.getvalue())
 
-    assert "La planilla no tiene la hoja «Registro_Campo»." in cuerpo
+    assert "Faltan columnas en la planilla: Sector, Nombre común" in cuerpo
 
 
 def test_una_planilla_sin_ningun_par_de_coordenadas_se_rechaza_nombrando_las_columnas(
@@ -772,3 +755,17 @@ def test_confirmar_un_lote_ya_cancelado_no_lo_pisa_y_avisa(lote_mixto, cliente_a
     lote_mixto.refresh_from_db()
     assert lote_mixto.estado == ESTADO_LOTE_CANCELADO
     assert list(Arbol.todos.values_list("codigo", flat=True)) == ["S01-A004"]
+
+
+def test_la_carga_web_guarda_el_co2_de_la_planilla_como_dato_real(
+    cliente_administrador, tmp_path, punto
+):
+    lote = cargar(
+        cliente_administrador, tmp_path, [fila_buena(punto, "S01-A001", co2_almacenado_kg=120.5)]
+    )
+
+    cliente_administrador.post(url("confirmar", lote))
+
+    arbol = Arbol.todos.get(codigo="S01-A001")
+    assert arbol.co2_almacenado_kg == Decimal("120.5")
+    assert arbol.co2_simulado is False

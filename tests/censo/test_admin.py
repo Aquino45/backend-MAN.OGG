@@ -616,7 +616,7 @@ def url_de_arboles(**parametros):
 @pytest.fixture
 def uno_publicado_y_uno_en_revision(sectores):
     publicado = arbol_evaluado("S01-A001")
-    en_revision = arbol_evaluado("S01-A002", estado_general=None)
+    en_revision = arbol_evaluado("S01-A002", ubicacion=None)
     return publicado, en_revision
 
 
@@ -641,7 +641,7 @@ def test_la_lista_muestra_el_estado_y_los_motivos(cliente_editor, uno_publicado_
     contenido = cliente_editor.get(url_de_arboles()).content.decode()
 
     assert "Motivos de revisión" in contenido
-    assert "Falta el dato «Estado general»" in contenido
+    assert "Falta el dato «Ubicación»" in contenido
     assert "En revisión" in contenido
 
 
@@ -653,7 +653,7 @@ def test_el_formulario_muestra_los_motivos_en_solo_lectura(
     respuesta = cliente_editor.get(reverse("admin:censo_arbol_change", args=[en_revision.pk]))
 
     contenido = respuesta.content.decode()
-    assert "<li>Falta el dato «Estado general»</li>" in contenido
+    assert "<li>Falta el dato «Ubicación»</li>" in contenido
     assert 'name="estado_registro"' not in contenido
     assert 'name="motivos_revision"' not in contenido
 
@@ -678,21 +678,22 @@ def test_guardar_un_arbol_publicado_con_un_dato_vacio_lo_manda_a_revision(
     datos = datos_de_alta(codigo="S01-A001", **formulario_completo())
     arbol = arbol_evaluado("S01-A001")
     assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
-    datos["estado_general"] = ""
+    datos["ubicacion"] = ""
 
     cliente_editor.post(reverse("admin:censo_arbol_change", args=[arbol.pk]), datos)
 
     arbol.refresh_from_db()
     assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert "Falta el dato «Estado general»" in arbol.motivos_revision
+    assert "Falta el dato «Ubicación»" in arbol.motivos_revision
     assert cliente_api.get(reverse("arbol", kwargs={"codigo": "S01-A001"})).status_code == 404
 
 
 def test_corregir_un_arbol_en_revision_en_el_panel_lo_publica_y_lo_avisa(
     sectores, cliente_editor, cliente_api
 ):
-    arbol = arbol_evaluado("S01-A001", estado_general=None)
-    ubicacion = arbol.ubicacion.transform(SRID_DEL_MAPA_DEL_PANEL, clone=True).wkt
+    arbol = arbol_evaluado("S01-A001", ubicacion=None)
+    punto = Sector.objects.get(id=1).geom.point_on_surface
+    ubicacion = punto.transform(SRID_DEL_MAPA_DEL_PANEL, clone=True).wkt
     datos = datos_de_alta(codigo="S01-A001", ubicacion=ubicacion, **formulario_completo())
 
     respuesta = cliente_editor.post(
@@ -730,8 +731,8 @@ def test_el_indice_avisa_cuantos_registros_estan_en_revision_con_enlace(
 
 def test_el_indice_cuenta_en_plural_y_no_avisa_si_no_hay_ninguno(cliente_administrador, sectores):
     assert "en revisión" not in cliente_administrador.get(reverse("admin:index")).content.decode()
-    arbol_evaluado("S01-A001", estado_general=None)
-    arbol_evaluado("S01-A002", estado_general=None)
+    arbol_evaluado("S01-A001", ubicacion=None)
+    arbol_evaluado("S01-A002", ubicacion=None)
 
     contenido = cliente_administrador.get(reverse("admin:index")).content.decode()
 

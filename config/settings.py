@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 import environ
 from csp.constants import NONE, SELF, UNSAFE_EVAL, UNSAFE_INLINE
 
+from config.constantes.fotos import CARPETA_MEDIOS, URL_MEDIOS
 from config.constantes.mapa import ESRI_URL_MOSAICOS, OSM_URL_MOSAICOS
 from config.constantes.seguridad import (
     AMBITO_LIMITE_DETALLE,
@@ -41,6 +42,8 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
 )
 SECURE_HSTS_PRELOAD = env.bool("DJANGO_SECURE_HSTS_PRELOAD", default=not DEBUG)
 """HSTS con subdominios y precarga: encendidos por defecto en producción (`DEBUG` apagado)."""
+if env.bool("DJANGO_TRAS_PROXY_HTTPS", default=False):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = env.bool("DJANGO_SESSION_COOKIE_SECURE")
 CSRF_COOKIE_SECURE = env.bool("DJANGO_CSRF_COOKIE_SECURE")
 SECURE_REFERRER_POLICY = env.str(
@@ -112,6 +115,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "csp.middleware.CSPMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -143,17 +147,33 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.contrib.gis.db.backends.postgis",
-        "NAME": env.str("POSTGRES_DB"),
-        "USER": env.str("POSTGRES_USER"),
-        "PASSWORD": env.str("POSTGRES_PASSWORD"),
-        "HOST": env.str("DB_HOST"),
-        "PORT": env.str("DB_PUERTO"),
-        "OPTIONS": {"options": f"-c search_path={DB_ESQUEMA},public"},
-    }
-}
+
+def _base_de_datos(entorno, esquema):
+    """Configuración PostGIS desde `DATABASE_URL` (nube) o desde `POSTGRES_*` (local)."""
+    search_path = f"-c search_path={esquema},public"
+    if entorno.str("DATABASE_URL", default=""):
+        config = entorno.db("DATABASE_URL")
+        config["ENGINE"] = "django.contrib.gis.db.backends.postgis"
+        opciones = dict(config.get("OPTIONS") or {})
+        previas = opciones.get("options")
+        opciones["options"] = f"{previas} {search_path}".strip() if previas else search_path
+        config["OPTIONS"] = opciones
+    else:
+        config = {
+            "ENGINE": "django.contrib.gis.db.backends.postgis",
+            "NAME": entorno.str("POSTGRES_DB"),
+            "USER": entorno.str("POSTGRES_USER"),
+            "PASSWORD": entorno.str("POSTGRES_PASSWORD"),
+            "HOST": entorno.str("DB_HOST"),
+            "PORT": entorno.str("DB_PUERTO"),
+            "OPTIONS": {"options": search_path},
+        }
+    config["CONN_MAX_AGE"] = entorno.int("DB_CONN_MAX_AGE", default=0)
+    config["CONN_HEALTH_CHECKS"] = True
+    return config
+
+
+DATABASES = {"default": _base_de_datos(env, DB_ESQUEMA)}
 
 CORS_ALLOWED_ORIGINS = env.list("CORS_ORIGENES_PERMITIDOS")
 
@@ -243,5 +263,12 @@ SIMPLE_HISTORY_HISTORY_CHANGE_REASON_USE_TEXT_FIELD = True
 """La razón de cada versión del historial lleva el motivo completo (texto largo)."""
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
+MEDIA_URL = URL_MEDIOS
+MEDIA_ROOT = Path(env.str("RUTA_MEDIOS", default=str(BASE_DIR / CARPETA_MEDIOS)))
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

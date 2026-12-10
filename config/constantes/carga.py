@@ -102,6 +102,12 @@ TEXTOS_CARGA_PLANILLA = {
         "Lo que no marques no se incorpora. En un código repetido, conserva solo uno."
     ),
     "etiqueta_conservar": "Conservar",
+    "etiqueta_marcar_todos": "Marcar / desmarcar todos",
+    "formato_contador_marcados": "{marcados} de {total} marcados",
+    "formato_anuncio_marcados": "{marcados} registros marcados",
+    "formato_aviso_repetidos": (
+        "Repetidos sin marcar: {repetidos}. Solo se conserva un registro por código."
+    ),
     "titulo_no_incorporar": "Confirmar sin los registros con problemas",
     "titulo_resultado": "Resultado de la carga",
     "columna_codigo": "Código",

@@ -9,6 +9,9 @@ públicos se reexportan para importarlos como `from apps.censo.selectores import
 from apps.censo.selectores.arboles import (
     arbol_por_codigo,
     arboles_de_sector,
+    conteos_por_sector_y_especie,
+    es_foto_publicada,
+    fotos_de_arboles,
     publicados,
     sectores_con_total,
 )
@@ -23,6 +26,9 @@ __all__ = [
     "armar_capsulas",
     "buscar_ficha",
     "conteo_de_valores_de_arboles",
+    "conteos_por_sector_y_especie",
+    "es_foto_publicada",
+    "fotos_de_arboles",
     "publicados",
     "sectores_con_total",
     "texto_de",

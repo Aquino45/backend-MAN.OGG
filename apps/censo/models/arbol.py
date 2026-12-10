@@ -63,7 +63,9 @@ class Arbol(models.Model):
     `estado_registro` y `motivos_revision` los pone la regla de calidad (nunca se editan a mano):
     un árbol nuevo nace «en revisión» y solo sale en la API cuando la regla lo publica.
 
-    `co2_simulado` dice que el CO₂ es una estimación que se reemplazará por el dato real.
+    `co2_simulado` dice que el CO₂ es una estimación que se reemplazará por el dato real. El CO₂
+    de la planilla es dato real, así que entra en falso; sin ningún CO₂ también queda en falso
+    (lo asegura la regla de calidad).
 
     `ubicacion_editada_en_panel` dice que alguien corrigió la ubicación a mano en el panel (y
     `fecha_ubicacion_editada` cuándo): mientras esté activa, la planilla no la pisa.
@@ -139,6 +141,25 @@ class Arbol(models.Model):
     )
     fuente = models.TextField(validators=[MinLengthValidator(1)], verbose_name="fuente")
     fila_origen = models.PositiveIntegerField(null=True, blank=True, verbose_name="fila de origen")
+    hoja_origen = models.CharField(
+        max_length=LARGO_TEXTO,
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name="hoja de origen",
+        help_text=(
+            "La hoja de la planilla de donde salió el árbol; la hoja de los muertos los marca."
+        ),
+    )
+    es_muerto = models.BooleanField(
+        default=False,
+        db_index=True,
+        editable=False,
+        verbose_name="muerto",
+        help_text=(
+            "Lo calcula la regla de calidad: tipo «Muerto» o árbol de la hoja de los muertos."
+        ),
+    )
     destacado = models.BooleanField(default=False, verbose_name="destacado")
     motivo_destacado = models.TextField(null=True, blank=True, verbose_name="motivo del destacado")
     estado_registro = models.CharField(

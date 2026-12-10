@@ -86,7 +86,7 @@ def test_todo_external_value_esta_en_la_lista_de_ejemplos(contrato):
 
 
 def test_la_version_del_contrato_es_la_vigente(contrato):
-    assert contrato["info"]["version"] == "0.7.0"
+    assert contrato["info"]["version"] == "0.10.0"
 
 
 @pytest.mark.parametrize("nombre_schema", ["Arbol", "ArbolResumen"])
@@ -149,6 +149,8 @@ def test_la_ficha_de_especie_exige_sus_claves_y_la_fuente_no_vacia(contrato):
         "dato_curioso",
         "cuidados",
         "fuente",
+        "historia",
+        "datos_curiosos",
     }
     assert propiedades["beneficios"]["type"] == "array"
     assert propiedades["beneficios"]["items"]["type"] == "string"
@@ -198,3 +200,114 @@ def test_el_co2_tiene_el_tipo_del_contrato(contrato, nombre_schema):
     for clave in ("co2_almacenado_kg", "co2_captura_anual_kg"):
         assert propiedades[clave]["type"] == ["number", "null"]
         assert propiedades[clave]["minimum"] == 0
+
+
+@pytest.mark.parametrize(
+    ("codigo", "vale"),
+    [
+        ("S01-A001", True),
+        ("S03-262", True),
+        ("S3-AM-001", False),
+        ("S03-26", False),
+        ("s03-262", False),
+        ("S03-AB262", False),
+    ],
+)
+def test_el_codigo_acepta_el_correlativo_y_el_codigo_por_ubicacion(contrato, codigo, vale):
+    validador = validar_contrato.validador_de_schema(contrato, "CodigoArbol")
+
+    assert validador.is_valid(codigo) is vale
+
+
+def test_el_patron_del_back_es_el_del_contrato(contrato):
+    from config.constantes.general import PATRON_CODIGO_ARBOL
+
+    assert PATRON_CODIGO_ARBOL == contrato["components"]["schemas"]["CodigoArbol"]["pattern"]
+
+
+def test_el_contrato_dice_que_el_co2_de_la_planilla_es_real(contrato):
+    texto = contrato["info"]["description"]
+
+    assert "Mientras no llegue el dato real" not in texto
+    assert "El CO₂ de las planillas es dato real" in texto
+
+
+FICHA_DE_PRUEBA = {
+    "nombre_cientifico": "Especie de prueba",
+    "nombre_comun": "Prueba",
+    "beneficios": [],
+    "dato_curioso": None,
+    "cuidados": None,
+    "fuente": "Fuente de prueba",
+    "historia": "Una historia de prueba.",
+    "datos_curiosos": ["Un dato.", "Otro dato."],
+}
+
+
+def _ficha_valida(contrato, ficha):
+    return validar_contrato.validador_de_schema(contrato, "FichaEspecie").is_valid(ficha)
+
+
+def test_la_ficha_de_especie_exige_historia_y_datos_curiosos(contrato):
+    assert _ficha_valida(contrato, FICHA_DE_PRUEBA)
+    for campo in ("historia", "datos_curiosos"):
+        sin_el_campo = {k: v for k, v in FICHA_DE_PRUEBA.items() if k != campo}
+        assert not _ficha_valida(contrato, sin_el_campo)
+
+
+def test_la_historia_puede_ser_null_y_los_datos_curiosos_son_una_lista(contrato):
+    assert _ficha_valida(contrato, {**FICHA_DE_PRUEBA, "historia": None})
+    assert _ficha_valida(contrato, {**FICHA_DE_PRUEBA, "datos_curiosos": []})
+    assert not _ficha_valida(contrato, {**FICHA_DE_PRUEBA, "datos_curiosos": "Un dato."})
+    assert not _ficha_valida(contrato, {**FICHA_DE_PRUEBA, "datos_curiosos": None})
+    assert not _ficha_valida(contrato, {**FICHA_DE_PRUEBA, "datos_curiosos": [1]})
+
+
+FILA_DE_CONTEO = {
+    "sector": 1,
+    "nombre_cientifico": "Prosopis pallida",
+    "nombre_comun": "Huarango",
+    "vivos_publicados": 48,
+    "sin_ubicar": 45,
+    "vivos": 93,
+    "muertos": 48,
+    "en_revision": 0,
+}
+
+
+def _conteos_validos(contrato, conteos):
+    return validar_contrato.validador_de_schema(contrato, "Conteos").is_valid(conteos)
+
+
+def test_el_contrato_tiene_la_ruta_de_conteos(contrato):
+    ruta = contrato["paths"]["/conteos"]["get"]
+
+    assert ruta["operationId"] == "obtenerConteos"
+    esquema = ruta["responses"]["200"]["content"]["application/json"]["schema"]
+    assert esquema == {"$ref": "#/components/schemas/Conteos"}
+
+
+def test_una_fila_de_conteo_exige_los_cinco_numeros_y_el_nombre(contrato):
+    assert _conteos_validos(contrato, {"filas": [FILA_DE_CONTEO]})
+    for campo in FILA_DE_CONTEO:
+        sin_el_campo = {k: v for k, v in FILA_DE_CONTEO.items() if k != campo}
+        assert not _conteos_validos(contrato, {"filas": [sin_el_campo]}), campo
+
+
+def test_los_nombres_de_un_conteo_pueden_ser_null_y_los_numeros_no_son_negativos(contrato):
+    sin_nombres = {**FILA_DE_CONTEO, "nombre_cientifico": None, "nombre_comun": None}
+    assert _conteos_validos(contrato, {"filas": [sin_nombres]})
+    assert _conteos_validos(contrato, {"filas": []})
+    assert not _conteos_validos(contrato, {"filas": [{**FILA_DE_CONTEO, "muertos": -1}]})
+    assert not _conteos_validos(contrato, {"filas": [{**FILA_DE_CONTEO, "vivos": "93"}]})
+    assert not _conteos_validos(contrato, {"filas": [{**FILA_DE_CONTEO, "sector": 0}]})
+
+
+def test_el_ejemplo_de_conteos_cumple_el_contrato_y_cuadra(contrato):
+    assert validar_contrato.EJEMPLOS["conteos.json"] == "Conteos"
+    ruta = validar_contrato.CARPETA_EJEMPLOS / "conteos.json"
+    ejemplo = json.loads(ruta.read_text(encoding="utf-8"))
+
+    assert _conteos_validos(contrato, ejemplo)
+    for fila in ejemplo["filas"]:
+        assert fila["vivos"] == fila["vivos_publicados"] + fila["sin_ubicar"]

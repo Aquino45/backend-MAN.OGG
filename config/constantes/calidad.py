@@ -13,12 +13,18 @@ ESTADOS_REGISTRO = (
 """Opciones del estado del registro, con su nombre para el panel."""
 
 CAMPOS_OBLIGATORIOS_CALIDAD = (
-    "tipo_individuo",
     "nombre_comun",
     "nombre_cientifico",
+    "ubicacion",
+)
+"""Datos que no pueden ir vacíos: si falta uno, el registro queda en revisión. El código y el
+sector los tiene todo árbol. Todo lo demás es opcional (decisión del stakeholder, 09/12/2026): un
+dato que sí viene se revisa (rango, catálogo), uno que falta no manda a revisión."""
+
+CAMPOS_OPCIONALES_CALIDAD = (
+    "tipo_individuo",
     "identificacion",
     "origen",
-    "ubicacion",
     "altura_total_m",
     "dap_cm",
     "copa_ns_m",
@@ -30,10 +36,6 @@ CAMPOS_OBLIGATORIOS_CALIDAD = (
     "interferencia_entorno",
     "co2_almacenado_kg",
     "co2_captura_anual_kg",
-)
-"""Datos de la cartilla que no pueden ir vacíos. Si falta uno, el registro queda en revisión."""
-
-CAMPOS_OPCIONALES_CALIDAD = (
     "foto_archivo",
     "foto_detalle_archivo",
     "observaciones",
@@ -42,12 +44,6 @@ CAMPOS_OPCIONALES_CALIDAD = (
     "motivo_destacado",
 )
 """Datos que pueden ir vacíos sin mandar el registro a revisión (también el motivo destacado)."""
-
-CAMPO_DAP_EXENTO_EN_JUVENIL = "dap_cm"
-"""Dato que un juvenil (menos de 1.30 m) no necesita: todavía no se mide el DAP."""
-
-VALOR_TIPO_JUVENIL = "Juvenil <1.30 m (sin DAP)"
-"""Valor de `tipo_individuo` del catálogo que corresponde a un juvenil (se compara normalizado)."""
 
 RANGOS_MEDIDAS = {
     "dap_cm": (0, False, 1000),
@@ -85,11 +81,18 @@ ETIQUETAS_CAMPOS_CALIDAD = {
 MOTIVO_FALTA_DATO = "Falta el dato «{etiqueta}»"
 MOTIVO_NO_ES_NUMERO = "{etiqueta} no es un número: «{texto}»"
 MOTIVO_FUERA_DE_RANGO = "{etiqueta} fuera de rango: {valor} (permitido: {rango})"
-MOTIVO_FUERA_DE_CATALOGO = "Valor fuera del catálogo en {etiqueta}: «{valor}»"
+FORMATO_NOTA_MEDIDA_FUERA_DE_RANGO = "{etiqueta}: {valor} (fuera de rango: {rango}; no se guardó)"
 MOTIVO_FUERA_DEL_SECTOR = (
     "La ubicación cae a {distancia_m:.1f} m del sector {sector} (se admiten {tolerancia_m} m)"
 )
 """Textos de los motivos por los que un registro queda en revisión."""
+
+TIPO_INDIVIDUO_MUERTO = "Muerto"
+"""Tipo de individuo de un árbol muerto: se registra, pero queda en revisión."""
+NOMBRE_HOJA_MUERTOS = "MUERTOS"
+"""Hoja de la planilla donde van los árboles muertos: todos los de esa hoja cuentan como muertos."""
+MOTIVO_ARBOL_MUERTO = "Árbol muerto"
+"""Motivo de revisión de un árbol de tipo «Muerto» (decisión del stakeholder, 09/12/2026)."""
 
 TEXTO_RANGO_DESDE = "desde {minimo}"
 TEXTO_RANGO_MAS_DE = "más de {minimo}"
@@ -135,9 +138,9 @@ MOTIVO_HISTORIAL_RECALCULO_CALIDAD = "Recálculo de la calidad del registro"
 PARAMETRO_FILTRO_ESTADO_REGISTRO = "estado_registro"
 """Parámetro de la URL del filtro «Estado del registro» del panel (el índice enlaza a él)."""
 
-CO2_PLANILLA_ES_SIMULADO = True
-"""Decisión del stakeholder (11/10/2026): el CO₂ que trae la planilla se muestra como simulado
-hasta que llegue el dato real. Ese día se cambia a `False` aquí, o se desmarca en el panel."""
+CO2_PLANILLA_ES_SIMULADO = False
+"""Decisión del stakeholder (09/12/2026): el CO₂ que trae la planilla es dato real, no simulado.
+Si algún día llegara una estimación, se cambia a `True` aquí o se marca en el panel."""
 
 ETIQUETA_CO2_SIMULADO = "CO₂ simulado"
 """Nombre de la casilla de CO₂ simulado en el panel."""

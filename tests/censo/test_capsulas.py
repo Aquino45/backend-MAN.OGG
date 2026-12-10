@@ -191,6 +191,8 @@ def test_la_ficha_sale_de_la_especie_del_arbol(nuevo_arbol):
         "dato_curioso": None,
         "cuidados": None,
         "fuente": FUENTE_FICHA,
+        "historia": None,
+        "datos_curiosos": [],
     }
 
 

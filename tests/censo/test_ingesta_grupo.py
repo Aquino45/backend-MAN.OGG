@@ -15,8 +15,8 @@ from apps.censo.servicios.importar_planilla import importar_planilla
 from apps.censo.servicios.lectura_planilla import leer
 from apps.censo.servicios.lote_carga import valores_activos_del_catalogo
 from apps.censo.servicios.resolver_campos import resolver_valores
-from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, ESTADO_REGISTRO_PUBLICADO
-from config.constantes.carga import DECISION_CONSERVAR, PREFIJO_CAMPO_CARGA, PREFIJO_CONSERVAR_CARGA
+from config.constantes.calidad import ESTADO_REGISTRO_PUBLICADO
+from config.constantes.carga import DECISION_CONSERVAR
 from config.constantes.catalogos import CAMPOS_ESTADO_ARBOL
 from config.constantes.planilla import COLUMNAS_OPCIONALES_PLANILLA
 from tests.censo.conftest import (
@@ -25,7 +25,6 @@ from tests.censo.conftest import (
     crear_planilla,
     fila,
 )
-from tests.censo.test_carga_planilla import cargar, fila_buena, fila_del_lote, texto, url
 
 CODIGO = "S01-A001"
 ENCABEZADO_GRUPO = "Grupo"
@@ -244,60 +243,3 @@ def test_el_selector_de_la_revision_ofrece_las_especies_por_nombre_cientifico(db
     activos = valores_activos_del_catalogo()
 
     assert activos["nombre_cientifico"] == ["Roystonea regia", "Schinus molle"]
-
-
-def test_la_revision_de_una_especie_no_registrada_es_una_lista_de_las_existentes(
-    cliente_administrador, tmp_path, punto_dentro
-):
-    Especie.objects.create(nombre_cientifico="Roystonea regia")
-    lote = cargar(
-        cliente_administrador,
-        tmp_path,
-        [fila_buena(punto_dentro, CODIGO, nombre_cientifico="Quercus robur")],
-    )
-
-    cuerpo = texto(cliente_administrador.get(url("revisar", lote)))
-
-    pk = fila_del_lote(lote, CODIGO).pk
-    assert f'<select name="{PREFIJO_CAMPO_CARGA}{pk}-nombre_cientifico"' in cuerpo
-    assert ">Schinus molle<" in cuerpo and ">Roystonea regia<" in cuerpo
-    assert "Quercus robur" in cuerpo  # lo que llegó se ve, para saber qué se cambia
-
-
-def test_elegir_una_especie_de_la_lista_re_evalua_el_registro_y_lo_publica(
-    cliente_administrador, tmp_path, punto_dentro
-):
-    lote = cargar(
-        cliente_administrador,
-        tmp_path,
-        [fila_buena(punto_dentro, CODIGO, nombre_cientifico="Quercus robur")],
-    )
-    pk = fila_del_lote(lote, CODIGO).pk
-    datos = {
-        f"{PREFIJO_CAMPO_CARGA}{pk}-nombre_cientifico": "Schinus molle",
-        f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on",
-    }
-
-    cliente_administrador.post(url("revisar", lote), datos)
-
-    arbol = Arbol.objects.get(codigo=CODIGO)
-    assert arbol.especie == Especie.objects.get(nombre_cientifico="Schinus molle")
-    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
-    assert Especie.objects.count() == 1
-
-
-def test_sin_elegir_especie_el_registro_conservado_queda_en_revision(
-    cliente_administrador, tmp_path, punto_dentro
-):
-    lote = cargar(
-        cliente_administrador,
-        tmp_path,
-        [fila_buena(punto_dentro, CODIGO, nombre_cientifico="Quercus robur")],
-    )
-    pk = fila_del_lote(lote, CODIGO).pk
-
-    cliente_administrador.post(url("revisar", lote), {f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on"})
-
-    arbol = Arbol.objects.get(codigo=CODIGO)
-    assert arbol.especie is None
-    assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION

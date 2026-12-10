@@ -16,34 +16,45 @@ from apps.censo.selectores.textos import RELACIONES_DEL_ARBOL, texto_de
 from apps.core.normalizacion import esta_vacio, normalizar
 from config.constantes.calidad import (
     AVISO_CATALOGO_SIN_CARGAR,
-    CAMPO_DAP_EXENTO_EN_JUVENIL,
     CAMPOS_OBLIGATORIOS_CALIDAD,
     ESTADO_REGISTRO_EN_REVISION,
     ESTADO_REGISTRO_PUBLICADO,
     ETIQUETAS_CAMPOS_CALIDAD,
+    FORMATO_NOTA_MEDIDA_FUERA_DE_RANGO,
+    MOTIVO_ARBOL_MUERTO,
+    MOTIVO_DUPLICADO_UBICACION,
     MOTIVO_FALTA_DATO,
-    MOTIVO_FUERA_DE_CATALOGO,
     MOTIVO_FUERA_DE_RANGO,
     MOTIVO_FUERA_DEL_SECTOR,
     MOTIVO_HISTORIAL_RECALCULO_CALIDAD,
     MOTIVO_NO_ES_NUMERO,
+    NOMBRE_HOJA_MUERTOS,
     RANGOS_MEDIDAS,
     TEXTO_RANGO_DESDE,
     TEXTO_RANGO_HASTA,
     TEXTO_RANGO_MAS_DE,
-    VALOR_TIPO_JUVENIL,
+    TIPO_INDIVIDUO_MUERTO,
 )
-from config.constantes.catalogos import (
-    CAMPO_MOTIVO_ESPECIE,
-    CAMPOS_CATALOGADOS,
-    CAMPOS_TEXTO_RESUELTOS,
-    MOTIVO_ESPECIE_NO_REGISTRADA,
-)
+from config.constantes.catalogos import CAMPOS_CATALOGADOS, CAMPOS_TEXTO_RESUELTOS
 from config.constantes.general import SEPARADOR_DE_LINEAS
 from config.constantes.geometrias import TOLERANCIA_FUERA_DE_SECTOR_M
+from config.constantes.planilla import SEPARADOR_NOTAS
 
-CAMPOS_DEL_ESTADO = ["estado_registro", "motivos_revision", "co2_simulado"]
-"""Lo único que cambia la regla al actualizar solo el estado de un árbol guardado."""
+CAMPOS_EVALUADOS = (
+    *CAMPOS_OBLIGATORIOS_CALIDAD,
+    *(campo for campo in RANGOS_MEDIDAS if campo not in CAMPOS_OBLIGATORIOS_CALIDAD),
+)
+"""Los obligatorios (vacíos o no) y las medidas con rango (solo si traen un valor)."""
+
+CAMPOS_DEL_ESTADO = [
+    "estado_registro",
+    "motivos_revision",
+    "co2_simulado",
+    "es_muerto",
+    "observaciones",
+    *RANGOS_MEDIDAS,
+]
+PREFIJO_DUPLICADO_UBICACION = MOTIVO_DUPLICADO_UBICACION.split("{otro}", 1)[0]
 
 
 @dataclass(frozen=True)
@@ -88,46 +99,82 @@ def aviso_catalogo_sin_cargar(catalogo):
 
 
 def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
-    """Los motivos por los que `arbol` no se puede publicar (lista vacía = publicable).
-
-    `catalogo` es `{campo: {valores normalizados}}`: un campo sin valores no se evalúa.
-    `geom_sector` es el polígono del sector en UTM; sin él no se mira la ubicación contra el
-    sector. `textos_no_numericos` es `{campo: texto}` de lo que llegó donde va un número.
-    """
+    """Motivos por los que `arbol` no se puede publicar (lista vacía = publicable)."""
     catalogo = catalogo or {}
     textos = textos_no_numericos or {}
     motivos = []
-    for campo in CAMPOS_OBLIGATORIOS_CALIDAD:
+    for campo in CAMPOS_EVALUADOS:
         if campo in textos:
             motivos.append(_motivo(campo, MOTIVO_NO_ES_NUMERO, texto=textos[campo]))
         elif esta_vacio(_valor_de(arbol, campo)):
-            if not (campo == CAMPO_DAP_EXENTO_EN_JUVENIL and _es_juvenil(arbol)):
+            if campo in CAMPOS_OBLIGATORIOS_CALIDAD:
                 motivos.append(_motivo(campo, MOTIVO_FALTA_DATO))
         elif campo in RANGOS_MEDIDAS:
             motivos += _motivos_de_medida(campo, getattr(arbol, campo))
-    motivos += _motivos_de_especie(arbol)
-    motivos += _motivos_de_catalogo(arbol, catalogo)
     motivos += _motivos_de_sector(arbol, geom_sector)
+    if es_arbol_muerto(arbol):
+        motivos.append(Motivo("tipo_individuo", MOTIVO_ARBOL_MUERTO))
     return motivos
 
 
+def es_arbol_muerto(arbol):
+    """True si el árbol es de tipo «Muerto» o viene de la hoja de los muertos."""
+    tipo = normalizar(_valor_de(arbol, "tipo_individuo"))
+    hoja = normalizar(arbol.hoja_origen)
+    es_del_tipo = tipo == normalizar(TIPO_INDIVIDUO_MUERTO)
+    return es_del_tipo or hoja == normalizar(NOMBRE_HOJA_MUERTOS)
+
+
 def aplicar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
-    """Pone en el árbol su estado y sus motivos (uno por línea) y devuelve los motivos.
-
-    También normaliza `co2_simulado`: sin ningún CO₂ queda en falso; con CO₂ se respeta lo que ya
-    tiene.
-
-    Sin `catalogo` o sin `geom_sector` los lee de la BD. Es lo que se llama antes de guardar.
-    """
+    """Pone estado y motivos en el árbol, normaliza CO₂ y conserva retención por duplicado."""
     if catalogo is None:
         catalogo = cargar_catalogo()
     if geom_sector is None and arbol.sector_id is not None:
         geom_sector = arbol.sector.geom
+    _pasar_a_nota_las_medidas_fuera_de_rango(arbol)
     motivos = evaluar(arbol, catalogo, geom_sector, textos_no_numericos)
+    duplicado = _motivo_duplicado_retenido(arbol)
+    if duplicado is not None:
+        motivos.append(duplicado)
+    arbol.es_muerto = es_arbol_muerto(arbol)
     arbol.estado_registro = ESTADO_REGISTRO_EN_REVISION if motivos else ESTADO_REGISTRO_PUBLICADO
     arbol.motivos_revision = SEPARADOR_DE_LINEAS.join(str(motivo) for motivo in motivos)
     _normalizar_co2_simulado(arbol)
     return motivos
+
+
+def _motivo_duplicado_retenido(arbol):
+    """Mantiene la retención por duplicado mientras siga compartiendo ubicación y especie."""
+    if PREFIJO_DUPLICADO_UBICACION not in (arbol.motivos_revision or ""):
+        return None
+    otro = buscar_duplicado_por_ubicacion(
+        arbol.codigo, arbol.ubicacion, texto_de(arbol, "nombre_cientifico")
+    )
+    return Motivo("ubicacion", MOTIVO_DUPLICADO_UBICACION.format(otro=otro)) if otro else None
+
+
+def _pasar_a_nota_las_medidas_fuera_de_rango(arbol):
+    """Una medida opcional fuera de su rango no se guarda: queda como nota en `observaciones`.
+
+    No bloquea el registro (decisión del stakeholder, 09/12/2026). Repetirlo no cambia nada.
+    """
+    notas = []
+    for campo in RANGOS_MEDIDAS:
+        numero = _a_numero(getattr(arbol, campo))
+        rango = None if numero is None else rango_incumplido(campo, numero)
+        if rango is not None:
+            valor = f"{numero:f}"
+            valor = valor.rstrip("0").rstrip(".") if "." in valor else valor
+            etiqueta = ETIQUETAS_CAMPOS_CALIDAD[campo]
+            notas.append(
+                FORMATO_NOTA_MEDIDA_FUERA_DE_RANGO.format(
+                    etiqueta=etiqueta, valor=valor, rango=rango
+                )
+            )
+            setattr(arbol, campo, None)
+    if notas:
+        partes = [arbol.observaciones, *notas]
+        arbol.observaciones = SEPARADOR_NOTAS.join(p for p in partes if p)
 
 
 def _normalizar_co2_simulado(arbol):
@@ -182,13 +229,21 @@ def _valor_de(arbol, campo):
     return texto_de(arbol, campo) if campo in CAMPOS_TEXTO_RESUELTOS else getattr(arbol, campo)
 
 
-def _es_juvenil(arbol):
-    return normalizar(texto_de(arbol, "tipo_individuo")) == normalizar(VALOR_TIPO_JUVENIL)
-
-
 def _motivo(campo, plantilla, **datos):
     etiqueta = ETIQUETAS_CAMPOS_CALIDAD[campo]
     return Motivo(campo, plantilla.format(etiqueta=etiqueta, **datos))
+
+
+def rango_incumplido(campo, numero):
+    """El rango permitido de la medida, en texto, si `numero` cae fuera de él; si no, None."""
+    minimo, minimo_incluido, maximo = RANGOS_MEDIDAS[campo]
+    debajo = numero < minimo or (numero == minimo and not minimo_incluido)
+    if not (debajo or (maximo is not None and numero > maximo)):
+        return None
+    piezas = [(TEXTO_RANGO_DESDE if minimo_incluido else TEXTO_RANGO_MAS_DE).format(minimo=minimo)]
+    if maximo is not None:
+        piezas.append(TEXTO_RANGO_HASTA.format(maximo=maximo))
+    return " ".join(piezas)
 
 
 def _motivos_de_medida(campo, valor):
@@ -196,15 +251,8 @@ def _motivos_de_medida(campo, valor):
     numero = _a_numero(valor)
     if numero is None:
         return [_motivo(campo, MOTIVO_NO_ES_NUMERO, texto=valor)]
-    minimo, minimo_incluido, maximo = RANGOS_MEDIDAS[campo]
-    debajo = numero < minimo or (numero == minimo and not minimo_incluido)
-    if debajo or (maximo is not None and numero > maximo):
-        piezas = [
-            (TEXTO_RANGO_DESDE if minimo_incluido else TEXTO_RANGO_MAS_DE).format(minimo=minimo)
-        ]
-        if maximo is not None:
-            piezas.append(TEXTO_RANGO_HASTA.format(maximo=maximo))
-        rango = " ".join(piezas)
+    rango = rango_incumplido(campo, numero)
+    if rango is not None:
         return [_motivo(campo, MOTIVO_FUERA_DE_RANGO, valor=format(numero, "f"), rango=rango)]
     return []
 
@@ -220,31 +268,15 @@ def _a_numero(valor):
     return numero if numero.is_finite() else None
 
 
-def _motivos_de_especie(arbol):
-    """Un nombre que no coincide con una sola especie registrada manda a revisión."""
-    if arbol.especie is not None:
-        return []
-    for campo in ("nombre_cientifico", "nombre_comun"):
-        nombre = texto_de(arbol, campo)
-        if not esta_vacio(nombre):
-            texto = MOTIVO_ESPECIE_NO_REGISTRADA.format(texto=nombre)
-            return [Motivo(CAMPO_MOTIVO_ESPECIE, texto)]
-    return []
-
-
-def _motivos_de_catalogo(arbol, catalogo):
-    """Un valor que no está en el catálogo (comparado normalizado) manda a revisión.
-
-    Una referencia al catálogo siempre está en él; manda a revisión el texto que la planilla trajo
-    y no se pudo resolver (queda en `valores_originales`).
-    """
-    motivos = []
+def valores_fuera_del_catalogo(arbol, catalogo):
+    """`[(campo, valor)]` de lo que el árbol trae fuera del catálogo (solo informa, no bloquea)."""
+    fuera = []
     for campo in CAMPOS_CATALOGADOS:
         valor = texto_de(arbol, campo)
         permitidos = catalogo.get(campo)
         if permitidos and not esta_vacio(valor) and normalizar(valor) not in permitidos:
-            motivos.append(_motivo(campo, MOTIVO_FUERA_DE_CATALOGO, valor=valor))
-    return motivos
+            fuera.append((campo, valor))
+    return fuera
 
 
 def _motivos_de_sector(arbol, geom_sector):
