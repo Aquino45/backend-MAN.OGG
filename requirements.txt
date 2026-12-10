@@ -6,3 +6,4 @@ psycopg[binary]==3.3.6
 openpyxl==3.1.5
 django-simple-history==3.13.0
 django-unfold==0.109.0
+pillow==12.3.0

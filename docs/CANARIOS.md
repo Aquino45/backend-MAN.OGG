@@ -57,3 +57,4 @@ rocas sedimentarias. Libres: caliza, arenisca, lutita, travertino, conglomerado,
 | 09/12/2026 | BE-042 | lumaquela | ORQ-CA | — |
 | 10/12/2026 | BE-044 | pelita | ORQ-CA | — |
 | 10/12/2026 | BE-045 | ritmita | ORQ-CA | — |
+| 10/12/2026 | BE-047 | tilita | ORQ-RISC | — |
