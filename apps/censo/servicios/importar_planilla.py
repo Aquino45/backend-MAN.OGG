@@ -64,7 +64,7 @@ def importar_planilla(ruta, seco=False):
         for fila in evaluacion.filas
     }
     with transaction.atomic():
-        resultado = aplicar_decisiones(evaluacion, decisiones)
+        resultado = aplicar_decisiones(evaluacion, decisiones, conservar_existentes=True)
         if seco:
             transaction.set_rollback(True)
     reporte = ReportePlanilla(

@@ -8,7 +8,9 @@ entregan en WGS 84 (`SRID_MAPA`), transformadas por PostGIS; el redondeo lo hace
 """
 
 from django.contrib.gis.db.models.functions import Transform
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q, TextField
+from django.db.models.fields.json import KeyTextTransform
+from django.db.models.functions import Coalesce
 
 from apps.censo.models import Arbol, AyudaCampo, Sector, ValorCatalogo
 from apps.censo.servicios.capsulas import armar_capsulas, buscar_ficha
@@ -43,6 +45,58 @@ def sectores_con_total():
         ),
         geom_mapa=Transform("geom", SRID_MAPA),
     ).order_by("id")
+
+
+def conteos_por_sector_y_especie():
+    """Cuántos árboles hay por sector y por especie, desde la base y en una sola consulta.
+
+    Cada árbol vigente cae en una sola categoría, en este orden: muerto; sin ubicar (vivo sin
+    coordenadas); vivo publicado; en revisión (vivo con coordenadas, en revisión por otro motivo).
+    `vivos` suma los publicados y los sin ubicar. La especie es la vinculada y, si no hay, el nombre
+    que trajo la planilla.
+    """
+    vivo = Q(es_muerto=False)
+    con_ubicacion = Q(ubicacion__isnull=False)
+    filas = (
+        Arbol.objects.annotate(
+            cientifico=Coalesce(
+                F("especie__nombre_cientifico"),
+                KeyTextTransform("nombre_cientifico", "valores_originales"),
+                output_field=TextField(),
+            ),
+            comun=Coalesce(
+                F("especie__nombre_comun"),
+                KeyTextTransform("nombre_comun", "valores_originales"),
+                output_field=TextField(),
+            ),
+        )
+        .values("sector_id", "cientifico", "comun")
+        .annotate(
+            vivos_publicados=Count(
+                "pk",
+                filter=vivo & con_ubicacion & Q(estado_registro=ESTADO_REGISTRO_PUBLICADO),
+            ),
+            sin_ubicar=Count("pk", filter=vivo & Q(ubicacion__isnull=True)),
+            muertos=Count("pk", filter=Q(es_muerto=True)),
+            en_revision=Count(
+                "pk", filter=vivo & con_ubicacion & ~Q(estado_registro=ESTADO_REGISTRO_PUBLICADO)
+            ),
+        )
+        .order_by("sector_id", "cientifico", "comun")
+    )
+    return [
+        {
+            "sector": fila["sector_id"],
+            "nombre_cientifico": fila["cientifico"],
+            "nombre_comun": fila["comun"],
+            "vivos_publicados": fila["vivos_publicados"],
+            "sin_ubicar": fila["sin_ubicar"],
+            "vivos": fila["vivos_publicados"] + fila["sin_ubicar"],
+            "muertos": fila["muertos"],
+            "en_revision": fila["en_revision"],
+        }
+        for fila in filas
+    ]
 
 
 def arboles_de_sector(sector_id):

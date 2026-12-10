@@ -12,6 +12,7 @@ from django.db import transaction
 
 from apps.censo.models import Arbol, Sector
 from apps.censo.servicios.calidad_registro import (
+    CAMPOS_DEL_ESTADO,
     Motivo,
     aplicar,
     aviso_catalogo_sin_cargar,
@@ -176,6 +177,7 @@ def _evaluar_fila(numero_fila, datos, planilla, sector, orden_en_sector, catalog
     ]
     valores["fuente"] = ", ".join(parte for parte in partes_fuente if parte)
     valores["fila_origen"] = fila_en_hoja
+    valores["hoja_origen"] = hoja
     valores["co2_simulado"] = CO2_PLANILLA_ES_SIMULADO
     valores[CAMPO_GRUPO] = texto_de(datos.get(CAMPO_GRUPO))
     fila.valores, no_resueltos = resolutor.resolver_con_aviso(valores)
@@ -346,11 +348,7 @@ def _guardar_fila(fila, catalogo, resultado, conservar_existentes=False):
         motivos = [*motivos, fila.duplicado]
         candidato.estado_registro = ESTADO_REGISTRO_EN_REVISION
         candidato.motivos_revision = SEPARADOR_DE_LINEAS.join(str(m) for m in motivos)
-    estado = {
-        "estado_registro": candidato.estado_registro,
-        "motivos_revision": candidato.motivos_revision,
-        "co2_simulado": candidato.co2_simulado,
-    }
+    estado = {campo: getattr(candidato, campo) for campo in CAMPOS_DEL_ESTADO}
     _, creado = Arbol.todos.update_or_create(codigo=codigo, defaults={**valores, **estado})
     if creado:
         resultado.creados += 1

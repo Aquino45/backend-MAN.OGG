@@ -11,7 +11,12 @@ from apps.censo.api.serializers import (
     ArbolSerializer,
     SectorColeccionSerializer,
 )
-from apps.censo.selectores import arbol_por_codigo, arboles_de_sector, sectores_con_total
+from apps.censo.selectores import (
+    arbol_por_codigo,
+    arboles_de_sector,
+    conteos_por_sector_y_especie,
+    sectores_con_total,
+)
 from config.constantes.general import PATRON_CODIGO_ARBOL
 
 
@@ -28,6 +33,12 @@ def arboles_de_un_sector(request, sector_id):
     if arboles is None:
         raise NotFound()
     return Response(ArbolResumenColeccionSerializer(arboles).data)
+
+
+@api_view(["GET"])
+def conteos(request):
+    """Cuántos árboles hay por sector y especie: vivos, sin ubicar, muertos y en revisión."""
+    return Response({"filas": conteos_por_sector_y_especie()})
 
 
 @api_view(["GET"])

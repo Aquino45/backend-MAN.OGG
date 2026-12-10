@@ -20,12 +20,14 @@ from config.constantes.calidad import (
     ESTADO_REGISTRO_EN_REVISION,
     ESTADO_REGISTRO_PUBLICADO,
     ETIQUETAS_CAMPOS_CALIDAD,
+    FORMATO_NOTA_MEDIDA_FUERA_DE_RANGO,
     MOTIVO_ARBOL_MUERTO,
     MOTIVO_FALTA_DATO,
     MOTIVO_FUERA_DE_RANGO,
     MOTIVO_FUERA_DEL_SECTOR,
     MOTIVO_HISTORIAL_RECALCULO_CALIDAD,
     MOTIVO_NO_ES_NUMERO,
+    NOMBRE_HOJA_MUERTOS,
     RANGOS_MEDIDAS,
     TEXTO_RANGO_DESDE,
     TEXTO_RANGO_HASTA,
@@ -35,6 +37,7 @@ from config.constantes.calidad import (
 from config.constantes.catalogos import CAMPOS_CATALOGADOS, CAMPOS_TEXTO_RESUELTOS
 from config.constantes.general import SEPARADOR_DE_LINEAS
 from config.constantes.geometrias import TOLERANCIA_FUERA_DE_SECTOR_M
+from config.constantes.planilla import SEPARADOR_NOTAS
 
 CAMPOS_EVALUADOS = (
     *CAMPOS_OBLIGATORIOS_CALIDAD,
@@ -42,8 +45,16 @@ CAMPOS_EVALUADOS = (
 )
 """Los obligatorios (vacíos o no) y las medidas con rango (solo si traen un valor)."""
 
-CAMPOS_DEL_ESTADO = ["estado_registro", "motivos_revision", "co2_simulado"]
-"""Lo único que cambia la regla al actualizar solo el estado de un árbol guardado."""
+CAMPOS_DEL_ESTADO = [
+    "estado_registro",
+    "motivos_revision",
+    "co2_simulado",
+    "es_muerto",
+    "observaciones",
+    *RANGOS_MEDIDAS,
+]
+"""Lo único que cambia la regla al actualizar un árbol guardado: su estado, si es muerto y las
+medidas fuera de rango, que pasan a una nota en `observaciones`."""
 
 
 @dataclass(frozen=True)
@@ -107,9 +118,17 @@ def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
         elif campo in RANGOS_MEDIDAS:
             motivos += _motivos_de_medida(campo, getattr(arbol, campo))
     motivos += _motivos_de_sector(arbol, geom_sector)
-    if normalizar(_valor_de(arbol, "tipo_individuo")) == normalizar(TIPO_INDIVIDUO_MUERTO):
+    if es_arbol_muerto(arbol):
         motivos.append(Motivo("tipo_individuo", MOTIVO_ARBOL_MUERTO))
     return motivos
+
+
+def es_arbol_muerto(arbol):
+    """True si el árbol es de tipo «Muerto» o viene de la hoja de los muertos."""
+    tipo = normalizar(_valor_de(arbol, "tipo_individuo"))
+    hoja = normalizar(arbol.hoja_origen)
+    es_del_tipo = tipo == normalizar(TIPO_INDIVIDUO_MUERTO)
+    return es_del_tipo or hoja == normalizar(NOMBRE_HOJA_MUERTOS)
 
 
 def aplicar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
@@ -124,11 +143,37 @@ def aplicar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
         catalogo = cargar_catalogo()
     if geom_sector is None and arbol.sector_id is not None:
         geom_sector = arbol.sector.geom
+    _pasar_a_nota_las_medidas_fuera_de_rango(arbol)
     motivos = evaluar(arbol, catalogo, geom_sector, textos_no_numericos)
+    arbol.es_muerto = es_arbol_muerto(arbol)
     arbol.estado_registro = ESTADO_REGISTRO_EN_REVISION if motivos else ESTADO_REGISTRO_PUBLICADO
     arbol.motivos_revision = SEPARADOR_DE_LINEAS.join(str(motivo) for motivo in motivos)
     _normalizar_co2_simulado(arbol)
     return motivos
+
+
+def _pasar_a_nota_las_medidas_fuera_de_rango(arbol):
+    """Una medida opcional fuera de su rango no se guarda: queda como nota en `observaciones`.
+
+    No bloquea el registro (decisión del stakeholder, 09/12/2026). Repetirlo no cambia nada.
+    """
+    notas = []
+    for campo in RANGOS_MEDIDAS:
+        numero = _a_numero(getattr(arbol, campo))
+        rango = None if numero is None else rango_incumplido(campo, numero)
+        if rango is not None:
+            valor = f"{numero:f}"
+            valor = valor.rstrip("0").rstrip(".") if "." in valor else valor
+            etiqueta = ETIQUETAS_CAMPOS_CALIDAD[campo]
+            notas.append(
+                FORMATO_NOTA_MEDIDA_FUERA_DE_RANGO.format(
+                    etiqueta=etiqueta, valor=valor, rango=rango
+                )
+            )
+            setattr(arbol, campo, None)
+    if notas:
+        partes = [arbol.observaciones, *notas]
+        arbol.observaciones = SEPARADOR_NOTAS.join(p for p in partes if p)
 
 
 def _normalizar_co2_simulado(arbol):

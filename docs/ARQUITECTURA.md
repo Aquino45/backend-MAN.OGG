@@ -38,7 +38,7 @@ backend/
 │   └── censo/                 ← el dominio del censo
 │       ├── models.py          ← Sector, Arbol, catálogos y lotes de carga
 │       ├── models_catalogos.py ← Especie, Brigada, GrupoBrigada (models.py los importa)
-│       ├── selectores.py      ← lecturas: sectores_con_total(), arboles_de_sector(id), arbol_por_codigo(cod)
+│       ├── selectores.py      ← lecturas: sectores_con_total(), arboles_de_sector(id), arbol_por_codigo(cod), conteos_por_sector_y_especie()
 │       ├── servicios/         ← importar_sectores.py, importar_planilla.py, carga_planilla.py, resolver_campos.py…
 │       ├── api/
 │       │   ├── serializers.py ← DTO de salida, con la forma exacta del contrato

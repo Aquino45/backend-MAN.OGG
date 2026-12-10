@@ -81,6 +81,7 @@ ETIQUETAS_CAMPOS_CALIDAD = {
 MOTIVO_FALTA_DATO = "Falta el dato «{etiqueta}»"
 MOTIVO_NO_ES_NUMERO = "{etiqueta} no es un número: «{texto}»"
 MOTIVO_FUERA_DE_RANGO = "{etiqueta} fuera de rango: {valor} (permitido: {rango})"
+FORMATO_NOTA_MEDIDA_FUERA_DE_RANGO = "{etiqueta}: {valor} (fuera de rango: {rango}; no se guardó)"
 MOTIVO_FUERA_DEL_SECTOR = (
     "La ubicación cae a {distancia_m:.1f} m del sector {sector} (se admiten {tolerancia_m} m)"
 )
@@ -88,6 +89,8 @@ MOTIVO_FUERA_DEL_SECTOR = (
 
 TIPO_INDIVIDUO_MUERTO = "Muerto"
 """Tipo de individuo de un árbol muerto: se registra, pero queda en revisión."""
+NOMBRE_HOJA_MUERTOS = "MUERTOS"
+"""Hoja de la planilla donde van los árboles muertos: todos los de esa hoja cuentan como muertos."""
 MOTIVO_ARBOL_MUERTO = "Árbol muerto"
 """Motivo de revisión de un árbol de tipo «Muerto» (decisión del stakeholder, 09/12/2026)."""
 

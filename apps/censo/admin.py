@@ -100,6 +100,8 @@ class ArbolAdmin(
         "bloque_estado_registro",
         "uid",
         "fila_origen",
+        "hoja_origen",
+        "es_muerto",
         "creado_en",
         "actualizado_en",
         "eliminado_en",
@@ -161,6 +163,8 @@ class ArbolAdmin(
                 "fields": (
                     "fuente",
                     "fila_origen",
+                    "hoja_origen",
+                    "es_muerto",
                     "valores_originales",
                     "creado_en",
                     "actualizado_en",
