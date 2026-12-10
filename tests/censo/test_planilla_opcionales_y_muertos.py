@@ -3,7 +3,8 @@
 import pytest
 
 from apps.censo.models import Arbol
-from apps.censo.servicios.carga_planilla import aplicar_decisiones, evaluar
+from apps.censo.servicios.carga_planilla import evaluar
+from apps.censo.servicios.decisiones_planilla import aplicar_decisiones
 from apps.censo.servicios.importar_planilla import importar_planilla
 from apps.censo.servicios.lectura_planilla import ENCABEZADO_POR_CAMPO, leer
 from config.constantes.calidad import (

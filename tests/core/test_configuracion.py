@@ -127,7 +127,8 @@ def test_drf_usa_permiso_throttle_y_manejador_del_proyecto():
         "apps.core.seguridad.SoloLectura"
     ]
     assert settings.REST_FRAMEWORK["DEFAULT_THROTTLE_CLASSES"] == [
-        "apps.core.seguridad.LimiteAnonimo"
+        "apps.core.seguridad.LimiteAnonimo",
+        "apps.core.seguridad.LimitePorTipoDeRuta",
     ]
     assert settings.REST_FRAMEWORK["EXCEPTION_HANDLER"] == "apps.core.excepciones.manejar_excepcion"
 

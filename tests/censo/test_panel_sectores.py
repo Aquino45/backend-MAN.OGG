@@ -4,9 +4,9 @@ import pytest
 from django.contrib.gis.geos import Point
 from django.urls import reverse
 
-from apps.censo.admin_geometrias import MapaEditable
+from apps.censo.admin.mapa import MapaEditable
 from apps.censo.models import Arbol, Sector
-from apps.censo.servicios import geometrias
+from apps.censo.servicios import fronteras_del_sector
 from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, ESTADO_REGISTRO_PUBLICADO
 from config.constantes.general import SRID_UTM_CENSO
 from config.constantes.geometrias import TOLERANCIA_FUERA_DE_SECTOR_M
@@ -60,7 +60,7 @@ def ruta_del_sector():
 def test_el_servicio_cuenta_los_arboles_que_quedarian_fuera_del_poligono_nuevo(
     dos_arboles, poligono_alrededor_del_primero
 ):
-    cuantos = geometrias.contar_arboles_fuera(SECTOR, poligono_alrededor_del_primero)
+    cuantos = fronteras_del_sector.contar_arboles_fuera(SECTOR, poligono_alrededor_del_primero)
 
     assert cuantos == 1
 
@@ -69,11 +69,11 @@ def test_un_arbol_a_menos_de_la_tolerancia_no_cuenta(dos_arboles):
     cerca, lejos = dos_arboles
     poligono = cerca.ubicacion.buffer(LEJOS_M - TOLERANCIA_FUERA_DE_SECTOR_M + 1)
 
-    assert geometrias.contar_arboles_fuera(SECTOR, poligono) == 0
+    assert fronteras_del_sector.contar_arboles_fuera(SECTOR, poligono) == 0
 
 
 def test_el_conteo_no_toca_la_base(dos_arboles, poligono_alrededor_del_primero):
-    geometrias.contar_arboles_fuera(SECTOR, poligono_alrededor_del_primero)
+    fronteras_del_sector.contar_arboles_fuera(SECTOR, poligono_alrededor_del_primero)
 
     assert Sector.objects.get(id=SECTOR).geom.contains(dos_arboles[0].ubicacion)
     assert all(a.estado_registro == ESTADO_REGISTRO_PUBLICADO for a in Arbol.objects.all())
@@ -84,7 +84,7 @@ def test_recalcular_el_sector_manda_a_revision_a_los_que_quedaron_fuera(
 ):
     Sector.objects.filter(id=SECTOR).update(geom=poligono_alrededor_del_primero)
 
-    resultado = geometrias.recalcular_calidad_del_sector(Sector.objects.get(id=SECTOR))
+    resultado = fronteras_del_sector.recalcular_calidad_del_sector(Sector.objects.get(id=SECTOR))
 
     cerca, lejos = dos_arboles
     cerca.refresh_from_db()
@@ -98,10 +98,10 @@ def test_recalcular_el_sector_manda_a_revision_a_los_que_quedaron_fuera(
 def test_recalcular_el_sector_vuelve_a_publicar_si_el_poligono_los_recupera(dos_arboles):
     cerca, lejos = dos_arboles
     Sector.objects.filter(id=SECTOR).update(geom=cerca.ubicacion.buffer(RADIO_DEL_NUEVO_POLIGONO_M))
-    geometrias.recalcular_calidad_del_sector(Sector.objects.get(id=SECTOR))
+    fronteras_del_sector.recalcular_calidad_del_sector(Sector.objects.get(id=SECTOR))
 
     Sector.objects.filter(id=SECTOR).update(geom=cerca.ubicacion.buffer(LEJOS_M * 2))
-    resultado = geometrias.recalcular_calidad_del_sector(Sector.objects.get(id=SECTOR))
+    resultado = fronteras_del_sector.recalcular_calidad_del_sector(Sector.objects.get(id=SECTOR))
 
     lejos.refresh_from_db()
     assert (resultado.a_revision, resultado.publicados) == (0, 1)
@@ -115,7 +115,7 @@ def test_recalcular_el_sector_deja_el_cambio_en_el_historial_de_cada_arbol(
     antes = lejos.history.count()
     Sector.objects.filter(id=SECTOR).update(geom=poligono_alrededor_del_primero)
 
-    geometrias.recalcular_calidad_del_sector(Sector.objects.get(id=SECTOR))
+    fronteras_del_sector.recalcular_calidad_del_sector(Sector.objects.get(id=SECTOR))
 
     assert lejos.history.count() == antes + 1
     assert cerca.history.count() == 1
