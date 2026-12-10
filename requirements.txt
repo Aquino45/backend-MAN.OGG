@@ -9,4 +9,4 @@ django-unfold==0.109.0
 django-axes==9.1.0
 argon2-cffi==25.1.0
 django-csp==4.0
-pillow==12.3.0
+pillow==13.0.0
