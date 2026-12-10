@@ -72,7 +72,20 @@ docker compose run --rm api python manage.py migrate censo <número de la migrac
 Una migración que borra columnas o mueve datos no siempre vuelve igual. Ante la duda, el respaldo.
 
 ## 6. Cifrar un respaldo antes de sacarlo de la PC
-Pendiente: lo documenta el ticket de seguridad (BE-030). Hasta entonces, un respaldo no sale de la PC.
+Un respaldo trae todos los datos y las cuentas del panel. Si va a salir de la PC (un pendrive, un correo, una carpeta en la nube), **se cifra antes** y lo que sale es el archivo cifrado. Git Bash ya trae `gpg`.
+```bash
+# Cifrar: pide una frase de paso dos veces y crea <archivo>.dump.gpg (AES de 256 bits)
+gpg --symmetric --cipher-algo AES256 ../respaldos-censo/<archivo>.dump
+# Comprobar que se puede abrir antes de confiar en él (pide la frase)
+gpg --decrypt ../respaldos-censo/<archivo>.dump.gpg | cmp - ../respaldos-censo/<archivo>.dump && echo "El cifrado abre y es idéntico"
+```
+Para restaurar desde un respaldo cifrado, primero se descifra y después se sigue con § 3:
+```bash
+gpg --decrypt --output ../respaldos-censo/<archivo>.dump ../respaldos-censo/<archivo>.dump.gpg
+```
+- **La frase de paso no viaja con el archivo** ni se escribe en el repo, en un chat o en un correo: se pasa por otro canal (en persona o por teléfono).
+- Usa una frase larga (cuatro o cinco palabras). Si se pierde, el respaldo cifrado no se puede abrir.
+- El respaldo sin cifrar se queda en la PC, en la carpeta de respaldos; no se sube a ningún lado.
 
 ## 7. Pruebas de persistencia
 Demuestran, sobre PostgreSQL de verdad, que los datos no se pierden. Solo crean y borran bases que empiezan con `prueba_`; nunca tocan la base de trabajo.
