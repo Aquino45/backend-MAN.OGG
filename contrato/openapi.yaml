@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Censo arbóreo UPeU Lima — API
-  version: 0.9.0
+  version: 0.10.0
   description: |
     Contrato entre el back y el front (solo lectura, v1 del lunes 12/10/2026).
 
@@ -77,6 +77,23 @@ paths:
                   externalValue: ./ejemplos/sector-1-arboles.json
         '404':
           $ref: '#/components/responses/NoEncontrado'
+  /conteos:
+    get:
+      tags: [sectores]
+      operationId: obtenerConteos
+      summary: Cuántos árboles hay por sector y por especie, con los muertos y los que no tienen ubicación
+      description: |
+        Una fila por sector y por especie, contada desde la base cada vez que se pide. Cada árbol cae en una sola categoría, en este orden: **muerto** (tipo «Muerto» o de la hoja `MUERTOS`), **sin ubicar** (vivo sin coordenadas), **vivo publicado** (sale en el mapa) o **en revisión** (vivo con coordenadas que quedó en revisión por otro motivo). Un muerto sin coordenadas cuenta una sola vez, como muerto. Los vivos son los publicados más los sin ubicar (`vivos = vivos_publicados + sin_ubicar`), y `sin_ubicar` dice cuántos de ellos no están en el mapa. Los muertos y los que están en revisión no salen en `/sectores/{sector_id}/arboles`. Un árbol sin especie identificada va con el nombre que trae la planilla (por ejemplo «No identificado»).
+      responses:
+        '200':
+          description: Los conteos de todos los sectores; vacío si no hay árboles.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conteos' }
+              examples:
+                v0:
+                  summary: Tres filas reales (sectores 1 y 3)
+                  externalValue: ./ejemplos/conteos.json
   /arboles/{codigo}:
     get:
       tags: [arboles]
@@ -191,6 +208,26 @@ components:
         features:
           type: array
           items: { $ref: '#/components/schemas/SectorFeature' }
+    ConteoFila:
+      type: object
+      description: Los árboles de una especie en un sector, repartidos en categorías que no se cruzan.
+      required: [sector, nombre_cientifico, nombre_comun, vivos_publicados, sin_ubicar, vivos, muertos, en_revision]
+      properties:
+        sector: { type: integer, minimum: 1 }
+        nombre_cientifico: { type: [string, 'null'], description: El de la especie vinculada o, si no hay, el que trae la planilla. Es la clave con la que el front agrupa. }
+        nombre_comun: { type: [string, 'null'] }
+        vivos_publicados: { type: integer, minimum: 0, description: Vivos que salen en el mapa. }
+        sin_ubicar: { type: integer, minimum: 0, description: Vivos sin coordenadas; no salen en el mapa. Ya están dentro de `vivos`. }
+        vivos: { type: integer, minimum: 0, description: '`vivos_publicados` más `sin_ubicar`.' }
+        muertos: { type: integer, minimum: 0, description: Árboles muertos, con o sin coordenadas. No salen en el mapa. }
+        en_revision: { type: integer, minimum: 0, description: Vivos con coordenadas que están en revisión por otro motivo (no cuentan en `vivos`). }
+    Conteos:
+      type: object
+      required: [filas]
+      properties:
+        filas:
+          type: array
+          items: { $ref: '#/components/schemas/ConteoFila' }
     ArbolResumen:
       type: object
       description: Lo necesario para listar el árbol, dibujarlo como punto y sacar cifras del conjunto (DAP, altura y origen). La cartilla completa sale de `/arboles/{codigo}`.
