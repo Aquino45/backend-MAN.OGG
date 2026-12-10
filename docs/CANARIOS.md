@@ -62,4 +62,8 @@ rocas sedimentarias. Libres: caliza, arenisca, lutita, travertino, conglomerado,
 | 10/12/2026 | BE-043 | radiolarita | ORQ-CA | — |
 | 10/12/2026 | BE-044 | pelita | ORQ-CA | — |
 | 10/12/2026 | BE-045 | ritmita | ORQ-CA | — |
+| 10/12/2026 | BE-046 | sapropelita | ORQ-CA | — |
 | 10/12/2026 | BE-047 | tilita | ORQ-RISC | — |
+| 10/12/2026 | BE-048 | novaculita | ORQ-CA | — |
+| 10/12/2026 | BE-049 | fanglomerado | ORQ-CA | — |
+| 10/12/2026 | BE-010 | baritina | ASISTENTE | Kakariko |
