@@ -330,7 +330,13 @@ class CargaPlanillaAdmin(ModelAdmin):
                     and bool(enviado.get(f"{PREFIJO_CONSERVAR_CARGA}{fila.pk}")),
                 }
             )
-        return self._pantalla(request, "revisar", lote=lote, revisadas=revisadas)
+        marcados = sum(1 for revisada in revisadas if revisada["conservar"])
+        contador = TEXTOS_CARGA_PLANILLA["formato_contador_marcados"].format(
+            marcados=marcados, total=len(revisadas)
+        )
+        return self._pantalla(
+            request, "revisar", lote=lote, revisadas=revisadas, contador_marcados=contador
+        )
 
     def _pantalla(self, request, plantilla, **contexto):
         textos = TEXTOS_CARGA_PLANILLA
