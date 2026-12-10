@@ -16,15 +16,13 @@ from django.core.management.base import CommandError
 from apps.censo.models import AyudaCampo, Especie, ValorCatalogo
 from apps.censo.selectores import (
     arbol_por_codigo,
+    armar_capsulas,
+    buscar_ficha,
     conteo_de_valores_de_arboles,
     valores_fuera_del_catalogo,
 )
-from apps.censo.servicios.capsulas import (
-    armar_capsulas,
-    buscar_ficha,
-    cargar_capsulas,
-    normalizar,
-)
+from apps.censo.servicios.capsulas import cargar_capsulas
+from apps.core.normalizacion import normalizar
 from config.constantes.catalogos import CAMPOS_CATALOGADOS, CAMPOS_CON_AYUDA
 from config.constantes.permisos import (
     NOMBRE_ROL_ADMINISTRADOR,
