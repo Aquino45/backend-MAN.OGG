@@ -1,9 +1,29 @@
 """Configuración de Django: todo sale del entorno (.env) y los secretos no tienen defecto."""
 
+from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import environ
+from csp.constants import NONE, SELF, UNSAFE_EVAL, UNSAFE_INLINE
 
+from config.constantes.mapa import ESRI_URL_MOSAICOS, OSM_URL_MOSAICOS
+from config.constantes.seguridad import (
+    AMBITO_LIMITE_DETALLE,
+    AMBITO_LIMITE_LISTA,
+    CABECERAS_DE_IP_TRAS_PROXY,
+    CDN_OPENLAYERS,
+    ESQUEMAS_DE_FUENTE_EN_LINEA,
+    ESQUEMAS_DE_IMAGEN_EN_LINEA,
+    FORMATO_REGISTRO_ACCESOS,
+    INTENTOS_FALLIDOS_MAXIMOS_POR_DEFECTO,
+    LARGO_MINIMO_CLAVE,
+    MINUTOS_DE_BLOQUEO_POR_DEFECTO,
+    MINUTOS_DE_INACTIVIDAD_POR_DEFECTO,
+    NOMBRE_REGISTRO_ACCESOS,
+    PLANTILLA_BLOQUEO,
+    SEGUNDOS_POR_MINUTO,
+)
 from config.unfold import UNFOLD  # noqa: F401  (Unfold lee `settings.UNFOLD`)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -16,6 +36,11 @@ ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS")
 SECURE_SSL_REDIRECT = env.bool("DJANGO_SECURE_SSL_REDIRECT")
 SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS")
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
+    "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", default=not DEBUG
+)
+SECURE_HSTS_PRELOAD = env.bool("DJANGO_SECURE_HSTS_PRELOAD", default=not DEBUG)
+"""HSTS con subdominios y precarga: encendidos por defecto en producción (`DEBUG` apagado)."""
 SESSION_COOKIE_SECURE = env.bool("DJANGO_SESSION_COOKIE_SECURE")
 CSRF_COOKIE_SECURE = env.bool("DJANGO_CSRF_COOKIE_SECURE")
 SECURE_REFERRER_POLICY = env.str(
@@ -24,6 +49,38 @@ SECURE_REFERRER_POLICY = env.str(
 """Qué Referer mandan las páginas del panel a otros sitios. Con la política por defecto de Django
 (same-origin) el navegador pide los mosaicos del mapa sin Referer y OpenStreetMap los bloquea;
 esta envía solo el origen, nunca la ruta."""
+
+
+def _origen(url):
+    """Esquema y servidor de una URL: lo que la política de contenido pide para dejarla pasar."""
+    partes = urlsplit(url)
+    return f"{partes.scheme}://{partes.netloc}"
+
+
+_ORIGENES_DE_MOSAICOS = [_origen(ESRI_URL_MOSAICOS), _origen(OSM_URL_MOSAICOS)]
+_POLITICA_DE_CONTENIDO = {
+    "DIRECTIVES": {
+        "default-src": [SELF],
+        # 'unsafe-inline' porque la plantilla del mapa lleva scripts y estilos en línea;
+        # 'unsafe-eval' porque Alpine.js, que usa Unfold, evalúa expresiones de x-data.
+        "script-src": [SELF, UNSAFE_INLINE, UNSAFE_EVAL, CDN_OPENLAYERS],
+        "style-src": [SELF, UNSAFE_INLINE, CDN_OPENLAYERS],
+        "img-src": [SELF, *ESQUEMAS_DE_IMAGEN_EN_LINEA, *_ORIGENES_DE_MOSAICOS],
+        "connect-src": [SELF, *_ORIGENES_DE_MOSAICOS],
+        "font-src": [SELF, *ESQUEMAS_DE_FUENTE_EN_LINEA],
+        "object-src": [NONE],
+        "base-uri": [SELF],
+        "form-action": [SELF],
+        "frame-ancestors": [NONE],
+    }
+}
+if env.bool("DJANGO_CSP_OBLIGATORIA", default=False):
+    CONTENT_SECURITY_POLICY = _POLITICA_DE_CONTENIDO
+else:
+    CONTENT_SECURITY_POLICY_REPORT_ONLY = _POLITICA_DE_CONTENIDO
+"""Política de contenido: solo informa (cabecera Report-Only) hasta que
+`DJANGO_CSP_OBLIGATORIA=true` la vuelve obligatoria. Sin `report-uri`: no hay ruta que reciba
+los informes."""
 
 ADMIN_RUTA = env.str("ADMIN_RUTA")
 
@@ -45,6 +102,8 @@ INSTALLED_APPS = [
     "django.contrib.gis",
     "rest_framework",
     "corsheaders",
+    "csp",
+    "axes",
     "simple_history",
     "apps.core",
     "apps.censo",
@@ -53,6 +112,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "csp.middleware.CSPMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -60,6 +120,7 @@ MIDDLEWARE = [
     "simple_history.middleware.HistoryRequestMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -96,27 +157,82 @@ DATABASES = {
 
 CORS_ALLOWED_ORIGINS = env.list("CORS_ORIGENES_PERMITIDOS")
 
+API_LIMITE_ANONIMO = env.str("API_LIMITE_ANONIMO")
+
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     # Sin login de usuarios en la v1: la API no autentica (el admin usa su propia sesión).
     "DEFAULT_AUTHENTICATION_CLASSES": [],
     "UNAUTHENTICATED_USER": None,
     "DEFAULT_PERMISSION_CLASSES": ["apps.core.seguridad.SoloLectura"],
-    "DEFAULT_THROTTLE_CLASSES": ["apps.core.seguridad.LimiteAnonimo"],
-    "DEFAULT_THROTTLE_RATES": {"anonimo": env.str("API_LIMITE_ANONIMO")},
+    "DEFAULT_THROTTLE_CLASSES": [
+        "apps.core.seguridad.LimiteAnonimo",
+        "apps.core.seguridad.LimitePorTipoDeRuta",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anonimo": API_LIMITE_ANONIMO,
+        AMBITO_LIMITE_LISTA: env.str("API_LIMITE_LISTA", default=API_LIMITE_ANONIMO),
+        AMBITO_LIMITE_DETALLE: env.str("API_LIMITE_DETALLE", default=API_LIMITE_ANONIMO),
+    },
     "EXCEPTION_HANDLER": "apps.core.excepciones.manejar_excepcion",
 }
 
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": f"django.contrib.auth.password_validation.{nombre}"}
-    for nombre in (
-        "UserAttributeSimilarityValidator",
-        "MinimumLengthValidator",
-        "CommonPasswordValidator",
-        "NumericPasswordValidator",
-    )
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": LARGO_MINIMO_CLAVE},
+    },
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 """Contraseñas del panel: ni parecidas al usuario, ni cortas, ni comunes, ni solo números."""
+
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
+"""Argon2 guarda las claves nuevas; PBKDF2 solo lee las viejas y las pasa a Argon2 al entrar."""
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+AXES_FAILURE_LIMIT = env.int(
+    "PANEL_INTENTOS_FALLIDOS_MAXIMOS", default=INTENTOS_FALLIDOS_MAXIMOS_POR_DEFECTO
+)
+AXES_COOLOFF_TIME = timedelta(
+    minutes=env.int("PANEL_MINUTOS_DE_BLOQUEO", default=MINUTOS_DE_BLOQUEO_POR_DEFECTO)
+)
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+"""Se bloquea la pareja usuario + IP: nadie puede dejar fuera a otra persona desde otra red."""
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_TEMPLATE = PLANTILLA_BLOQUEO
+AXES_IPWARE_PROXY_COUNT = env.int("PANEL_PROXIES_DELANTE", default=None)
+"""Proxies de confianza delante de la API; sin valor, no se confía en cabeceras de proxy."""
+if AXES_IPWARE_PROXY_COUNT:
+    AXES_IPWARE_META_PRECEDENCE_ORDER = CABECERAS_DE_IP_TRAS_PROXY
+
+SESSION_COOKIE_AGE = (
+    env.int("PANEL_MINUTOS_DE_INACTIVIDAD", default=MINUTOS_DE_INACTIVIDAD_POR_DEFECTO)
+    * SEGUNDOS_POR_MINUTO
+)
+SESSION_SAVE_EVERY_REQUEST = True
+"""La sesión del panel vence tras estos segundos sin actividad: cada pedido renueva el plazo."""
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"accesos": {"format": FORMATO_REGISTRO_ACCESOS}},
+    "handlers": {
+        "consola": {"class": "logging.StreamHandler", "formatter": "accesos"},
+    },
+    "loggers": {
+        NOMBRE_REGISTRO_ACCESOS: {"handlers": ["consola"], "level": "INFO"},
+    },
+}
+"""El registro de accesos (ingresos, intentos fallidos y salidas) sale por consola."""
 
 LANGUAGE_CODE = "es-pe"
 TIME_ZONE = env.str("TZ")

@@ -9,6 +9,19 @@ TAMANO_MAXIMO_PLANILLA_BYTES = 5 * 1024 * 1024
 FILAS_MAXIMAS_PLANILLA = 5000
 """Tope de filas que declara la hoja de la planilla subida desde el panel."""
 
+VECES_MAXIMAS_AL_DESCOMPRIMIR = 20
+"""Cuántas veces su tamaño puede ocupar, como mucho, un libro al descomprimirse. Un `.xlsx` normal
+ocupa unas 10 veces más; el margen deja pasar cualquier planilla real y corta una bomba."""
+
+TAMANO_MAXIMO_DESCOMPRIMIDO_BYTES = VECES_MAXIMAS_AL_DESCOMPRIMIR * TAMANO_MAXIMO_PLANILLA_BYTES
+"""Tope de lo que puede ocupar la planilla subida una vez descomprimida."""
+
+PIEZAS_DE_UN_LIBRO_DE_EXCEL = frozenset({"[Content_Types].xml", "xl/workbook.xml"})
+"""Piezas que todo libro `.xlsx` trae dentro de su ZIP; sin ellas el archivo no es un libro."""
+
+PIEZA_DE_MACROS = "vbaProject.bin"
+"""Pieza que solo traen los libros con macros; un libro así no se acepta."""
+
 HORAS_VIDA_LOTE_CARGA = 24
 """Horas que un lote validado espera una decisión; después sus filas se descartan."""
 
@@ -140,6 +153,15 @@ MENSAJE_CARGA_SIN_ARCHIVO = "Elige el archivo .xlsx de la brigada."
 MENSAJE_CARGA_NO_ES_XLSX = "El archivo debe ser una planilla de Excel (.xlsx)."
 MENSAJE_CARGA_MUY_GRANDE = "El archivo pesa más de {maximo_mb:g} MB; no se puede cargar."
 MENSAJE_CARGA_MUCHAS_FILAS = "La hoja declara {filas} filas; el máximo es {maximo}."
+MENSAJE_CARGA_NO_ES_EXCEL = (
+    "No se pudo abrir {nombre} como planilla de Excel: el archivo no es un libro .xlsx."
+)
+MENSAJE_CARGA_CON_MACROS = (
+    "El archivo trae macros. Guárdalo como libro de Excel (.xlsx), sin macros, y súbelo otra vez."
+)
+MENSAJE_CARGA_MUY_GRANDE_AL_ABRIR = (
+    "El archivo ocupa más de {maximo_mb:g} MB al abrirlo; no se puede cargar."
+)
 MENSAJE_CARGA_LOTE_CERRADO = "Esa carga ya no está pendiente: sube la planilla otra vez."
 MENSAJE_CARGA_UN_SOLO_CODIGO = "Conserva solo un registro del código {codigo}."
 MENSAJE_CARGA_CANCELADA = "Carga cancelada: no se guardó nada."
