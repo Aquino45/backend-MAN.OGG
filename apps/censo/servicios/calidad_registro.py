@@ -12,8 +12,8 @@ from decimal import Decimal, InvalidOperation
 from django.db import transaction
 
 from apps.censo.models import Arbol, ValorCatalogo
-from apps.censo.servicios.normalizacion import normalizar
-from apps.censo.servicios.resolver_campos import RELACIONES_DEL_ARBOL, texto_de
+from apps.censo.selectores.textos import RELACIONES_DEL_ARBOL, texto_de
+from apps.core.normalizacion import esta_vacio, normalizar
 from config.constantes.calidad import (
     AVISO_CATALOGO_SIN_CARGAR,
     CAMPOS_OBLIGATORIOS_CALIDAD,
@@ -101,7 +101,7 @@ def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
     for campo in CAMPOS_EVALUADOS:
         if campo in textos:
             motivos.append(_motivo(campo, MOTIVO_NO_ES_NUMERO, texto=textos[campo]))
-        elif _vacio(_valor_de(arbol, campo)):
+        elif esta_vacio(_valor_de(arbol, campo)):
             if campo in CAMPOS_OBLIGATORIOS_CALIDAD:
                 motivos.append(_motivo(campo, MOTIVO_FALTA_DATO))
         elif campo in RANGOS_MEDIDAS:
@@ -178,10 +178,6 @@ def _estado_de(arbol):
     return tuple(getattr(arbol, campo) for campo in CAMPOS_DEL_ESTADO)
 
 
-def _vacio(valor):
-    return valor is None or (isinstance(valor, str) and not valor.strip())
-
-
 def _valor_de(arbol, campo):
     """El dato del árbol; los nombres, estados y la brigada se leen como texto desde sus tablas."""
     return texto_de(arbol, campo) if campo in CAMPOS_TEXTO_RESUELTOS else getattr(arbol, campo)
@@ -237,7 +233,7 @@ def valores_fuera_del_catalogo(arbol, catalogo):
     for campo in CAMPOS_CATALOGADOS:
         valor = texto_de(arbol, campo)
         permitidos = catalogo.get(campo)
-        if permitidos and not _vacio(valor) and normalizar(valor) not in permitidos:
+        if permitidos and not esta_vacio(valor) and normalizar(valor) not in permitidos:
             fuera.append((campo, valor))
     return fuera
 
