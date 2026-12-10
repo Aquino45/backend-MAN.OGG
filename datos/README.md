@@ -10,15 +10,9 @@ Aquí solo viven los datos que **pueden ser públicos**. Los repos del proyecto 
 - **Licencia:** trazo propio del proyecto; el contorno no sale de OpenStreetMap.
 - **Cargarlo:** `docker compose run --rm api python manage.py importar_sectores datos/sectores/sectores-utm18s-v1.geojson`
 
-## `demo/arboles-demo-v1.json` (vigente)
-- **Qué es:** los 73 árboles simulados de los sectores 2 a 5 (`demo: true`), con los mismos códigos y datos que la v0. Solo cambian `lat` y `lon` de 36, que con los sectores v1 quedaban fuera de su sector: con la v1, ninguno queda fuera.
-- **Copia literal** del archivo fuente del proyecto. SHA-256: `241a6006845ba6af293814317248e9500950f2dac6352690e4f56d8179c75a40`.
-- **Cargarlo** (después de los sectores): `docker compose run --rm api python manage.py cargar_demo datos/demo/arboles-demo-v1.json`. `completar-ejemplo-v1.json` sigue valiendo sin cambios.
-
-## Históricos: `sectores-utm18s-v0.geojson` y `arboles-demo-v0.json`
-Siguen en el repo **solo porque los tests los usan como accesorio**; ya no se cargan en una BD.
+## Histórico: `sectores-utm18s-v0.geojson`
+Sigue en el repo **solo porque los tests lo usan como accesorio**; ya no se carga en una BD.
 - `sectores-utm18s-v0.geojson`: el Sector 1 de un croquis (foto del plano del campus, 08/10/2026, georreferenciado con 4 puntos de control, error de 5 a 11 m) y S2 a S5 como propuesta provisional (`provisional: true`), 50,16 ha. SHA-256: `a6d817ff6eb0a345b49df24a87d97e2918263f7eb2d2052f3a982fd135a645b1`. Su límite exterior sale del contorno del campus en OpenStreetMap (way 701396579): © colaboradores de OpenStreetMap, licencia ODbL (https://www.openstreetmap.org/copyright).
-- `arboles-demo-v0.json`: los 73 simulados ubicados sobre los sectores v0.
 
 ## La planilla de la brigada NO entra al repo
 `arb2-corregido.xlsx` (hoja `Registro_Campo`) son datos crudos del censo. Nunca se copia ni se sube aquí.

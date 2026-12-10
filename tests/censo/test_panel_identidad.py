@@ -21,7 +21,7 @@ from apps.censo.models import (
 from config.constantes.calidad import PARAMETRO_FILTRO_ESTADO_REGISTRO
 from config.constantes.carga import ESTADO_LOTE_CONFIRMADO
 from config.constantes.panel import PAGINA_ADMIN, TEXTOS_CHIPS_ADMIN
-from tests.censo.conftest import arbol_de_ejemplo, arbol_evaluado
+from tests.censo.conftest import arbol_de_prueba, arbol_evaluado
 
 PALABRAS_SIN_TILDE = re.compile(
     r"\b(arbol|arbols|sectors|explicacion|cientifico|comun|ubicacion|identificacion|condicion"
@@ -68,15 +68,16 @@ def test_la_lista_de_arboles_trae_los_filtros_y_la_busqueda_pedidos():
     busqueda = set(admin.site._registry[Arbol].search_fields)
 
     filtros = set(nombres_de_filtros(Arbol))
-    assert {"sector", "especie", "grupo", "demo", "destacado"} <= filtros
+    assert {"sector", "especie", "grupo", "destacado"} <= filtros
+    assert "demo" not in filtros
     assert PARAMETRO_FILTRO_ESTADO_REGISTRO in filtros
     assert {"codigo", "especie__nombre_comun", "especie__nombre_cientifico"} <= busqueda
     assert "especie__alias" in busqueda
 
 
 def test_buscar_por_alias_y_por_nombre_cientifico(cliente_administrador, sectores):
-    arbol_de_ejemplo("S01-A001", nombre_comun="Molle", nombre_cientifico="Schinus molle")
-    arbol_de_ejemplo("S01-A002", nombre_comun="Huarango", nombre_cientifico="Prosopis pallida")
+    arbol_de_prueba("S01-A001", nombre_comun="Molle", nombre_cientifico="Schinus molle")
+    arbol_de_prueba("S01-A002", nombre_comun="Huarango", nombre_cientifico="Prosopis pallida")
     Especie.objects.filter(nombre_comun="Huarango").update(alias="Algarrobo costeño")
     lista = reverse("admin:censo_arbol_changelist")
 
@@ -87,8 +88,8 @@ def test_buscar_por_alias_y_por_nombre_cientifico(cliente_administrador, sectore
     assert "S01-A001" in por_cientifico and "S01-A002" not in por_cientifico
 
 
-def test_los_filtros_de_especie_grupo_y_ejemplo_filtran(cliente_administrador, sectores):
-    molle = arbol_de_ejemplo("S01-A001", nombre_comun="Molle", nombre_cientifico="Schinus molle")
+def test_los_filtros_de_especie_y_grupo_filtran(cliente_administrador, sectores):
+    molle = arbol_de_prueba("S01-A001", nombre_comun="Molle", nombre_cientifico="Schinus molle")
     arbol_evaluado("S01-A002", nombre_comun="Huarango", nombre_cientifico="Prosopis pallida")
     grupo = GrupoBrigada.objects.create(
         brigada=Brigada.objects.create(nombre="Brigada de prueba tres"), nombre="G1"
@@ -101,7 +102,6 @@ def test_los_filtros_de_especie_grupo_y_ejemplo_filtran(cliente_administrador, s
         return [arbol.codigo for arbol in respuesta.context["cl"].result_list]
 
     assert codigos({"especie__id__exact": molle.especie_id}) == ["S01-A001"]
-    assert codigos({"demo__exact": "1"}) == ["S01-A001"]
     assert codigos({"grupo__id__exact": grupo.pk}) == ["S01-A002"]
 
 
@@ -120,10 +120,10 @@ def test_la_lista_de_brigadas_filtra_por_grupo(cliente_administrador, db):
 
 
 def test_las_columnas_de_arboles_son_ordenables(cliente_administrador, sectores):
-    arbol_de_ejemplo("S01-A001")
+    arbol_de_prueba("S01-A001")
     modelo = admin.site._registry[Arbol]
 
-    for columna in ("chip_estado_registro", "chip_ejemplo", "chip_destacado", "miniatura"):
+    for columna in ("chip_estado_registro", "chip_destacado", "miniatura"):
         assert getattr(modelo, columna).admin_order_field, columna
         posicion = list(modelo.list_display).index(columna)
         lista = reverse("admin:censo_arbol_changelist")
@@ -148,20 +148,19 @@ def test_los_chips_muestran_el_estado_del_registro(cliente_administrador, sector
     assert 'class="chip chip--publicado">Publicado<' in html
 
 
-def test_los_chips_de_ejemplo_y_destacado(cliente_administrador, sectores):
-    arbol_de_ejemplo("S01-A001", destacado=True)
+def test_el_chip_de_destacado_sale_solo_en_los_destacados(cliente_administrador, sectores):
+    arbol_de_prueba("S01-A001", destacado=True)
     arbol_evaluado("S01-A002")
 
     html = lista_de_arboles(cliente_administrador)
 
-    assert f'class="chip chip--ejemplo">{TEXTOS_CHIPS_ADMIN["ejemplo"]}<' in html
-    assert f'class="chip chip--censo">{TEXTOS_CHIPS_ADMIN["censo"]}<' in html
+    assert "chip--ejemplo" not in html
     assert html.count('class="chip chip--destacado"') == 1
 
 
 def test_la_miniatura_con_y_sin_foto(cliente_administrador, sectores):
-    arbol_de_ejemplo("S01-A001", foto_archivo="IMG_0001.jpg")
-    arbol_de_ejemplo("S01-A002")
+    arbol_de_prueba("S01-A001", foto_archivo="IMG_0001.jpg")
+    arbol_de_prueba("S01-A002")
 
     html = lista_de_arboles(cliente_administrador)
 
@@ -213,7 +212,7 @@ def test_ningun_nombre_de_modelo_ni_de_campo_queda_sin_tilde():
 
 
 def test_el_indice_y_las_listas_no_tienen_faltas(cliente_administrador, sectores):
-    arbol_de_ejemplo("S01-A001")
+    arbol_de_prueba("S01-A001")
     paginas = [reverse("admin:index")]
     for modelo in admin.site._registry:
         if modelo._meta.app_label == "censo":

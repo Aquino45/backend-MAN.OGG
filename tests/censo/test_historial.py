@@ -109,19 +109,6 @@ def url_de_version(arbol, version):
     return reverse("admin:censo_arbol_simple_history", args=[arbol.pk, version.pk])
 
 
-@pytest.mark.parametrize("rol", ["cliente_editor", "cliente_administrador"])
-def test_volver_a_una_version_no_cambia_la_marca_demo(nuevo_arbol, rol, request):
-    cliente = request.getfixturevalue(rol)
-    arbol = nuevo_arbol("S01-A010", demo=True)
-    arbol.demo = False
-    arbol.save()
-    version_vieja = arbol.history.filter(demo=True).get()
-
-    cliente.post(url_de_version(arbol, version_vieja), datos_de_alta(demo="on"))
-
-    assert Arbol.objects.get(pk=arbol.pk).demo is False
-
-
 def test_volver_a_una_version_conserva_uid_y_fila_de_origen(nuevo_arbol, cliente_editor):
     arbol = nuevo_arbol("S01-A010", observaciones="Molle", fila_origen=7)
     uid = arbol.uid

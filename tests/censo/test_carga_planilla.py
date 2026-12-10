@@ -40,7 +40,7 @@ from tests.censo.conftest import (
     MEDIDAS_FILA_COMPLETA,
     NOMBRE_ARCHIVO,
     TEXTOS_FILA_COMPLETA,
-    arbol_de_ejemplo,
+    arbol_de_prueba,
     arbol_evaluado,
     cliente_de,
     crear_planilla,
@@ -224,7 +224,7 @@ def test_guardar_publica_lo_corregido_y_conservado_y_manda_a_revision_lo_que_sig
     respuesta = cliente_administrador.post(url("revisar", lote_mixto), datos, follow=True)
 
     cuerpo = texto(respuesta)
-    assert "3 publicados · 1 en revisión · 3 no incorporados · 0 de ejemplo sin cambios" in cuerpo
+    assert "3 publicados · 1 en revisión · 3 no incorporados" in cuerpo
     estados = dict(Arbol.todos.values_list("codigo", "estado_registro"))
     assert estados == {
         "S01-A001": ESTADO_REGISTRO_PUBLICADO,
@@ -330,37 +330,14 @@ def test_un_duplicado_de_ubicacion_conservado_sin_corregir_entra_en_revision(
     assert "misma ubicación y misma especie que S01-A009" in nuevo.motivos_revision
 
 
-def test_un_ejemplo_no_se_pisa_con_una_fila_incompleta_y_se_cuenta(
-    cliente_administrador, tmp_path, punto
-):
-    arbol_de_ejemplo("S01-A001", observaciones="Del ejemplo")
-    lote = cargar(
-        cliente_administrador,
-        tmp_path,
-        [fila(codigo="S01-A001", observaciones="Incompleto"), fila_buena(punto, "S01-A002", 2)],
-    )
-
-    pk = fila_del_lote(lote, "S01-A001").pk
-
-    respuesta = cliente_administrador.post(
-        url("revisar", lote), {f"{PREFIJO_CONSERVAR_CARGA}{pk}": "on"}, follow=True
-    )
-
-    assert "1 publicados · 0 en revisión · 0 no incorporados · 1 de ejemplo sin cambios" in texto(
-        respuesta
-    )
-    ejemplo = Arbol.todos.get(codigo="S01-A001")
-    assert (ejemplo.demo, ejemplo.observaciones) == (True, "Del ejemplo")
-
-
-def test_una_fila_completa_reemplaza_al_ejemplo(cliente_administrador, tmp_path, punto):
-    arbol_de_ejemplo("S01-A001", observaciones="Del ejemplo")
+def test_una_fila_completa_actualiza_al_arbol_existente(cliente_administrador, tmp_path, punto):
+    arbol_de_prueba("S01-A001", observaciones="Anterior")
     lote = cargar(cliente_administrador, tmp_path, [fila_buena(punto, "S01-A001")])
 
     cliente_administrador.post(url("confirmar", lote))
 
-    real = Arbol.todos.get(codigo="S01-A001")
-    assert (real.demo, real.observaciones) == (False, TEXTOS_FILA_COMPLETA["observaciones"])
+    actualizado = Arbol.todos.get(codigo="S01-A001")
+    assert actualizado.observaciones == TEXTOS_FILA_COMPLETA["observaciones"]
 
 
 # --- No: segunda alerta y confirmar ------------------------------------------------------------
@@ -383,9 +360,7 @@ def test_confirmar_sin_revisar_incorpora_solo_los_buenos_y_deja_lo_demas_como_es
 ):
     respuesta = cliente_administrador.post(url("confirmar", lote_mixto), follow=True)
 
-    assert "1 publicados · 0 en revisión · 6 no incorporados · 0 de ejemplo sin cambios" in texto(
-        respuesta
-    )
+    assert "1 publicados · 0 en revisión · 6 no incorporados" in texto(respuesta)
     assert sorted(Arbol.todos.values_list("codigo", flat=True)) == [
         "S01-A001",
         "S01-A004",

@@ -3,7 +3,7 @@
 `openapi.yaml` es el contrato de la API del Censo arbóreo UPeU Lima (OpenAPI 3.1). **Manda sobre el back y sobre el front**: si el código y el contrato se contradicen, el que está mal es el código.
 
 ## Regla de cambios
-Un campo nuevo, o uno que cambia, exige **primero un ticket de contrato** (que solo toca esta carpeta), **después el ticket del back** y **al final el del front**. Los nombres llevan la unidad incluida (`_m`, `_cm`, `_kg`) y los datos de prueba llevan `demo: true`.
+Un campo nuevo, o uno que cambia, exige **primero un ticket de contrato** (que solo toca esta carpeta), **después el ticket del back** y **al final el del front**. Los nombres llevan la unidad incluida (`_m`, `_cm`, `_kg`). Solo hay datos de campo: los datos de prueba viven solo en los fixtures de los tests.
 
 ## Cómo genera el front sus tipos
 Desde la raíz del repo del front, con la ruta local de este contrato en `CONTRATO_RUTA` (en el `.env` del front):
@@ -29,6 +29,5 @@ Comprueba que el YAML es OpenAPI 3.1 válido y que cada ejemplo cumple su schema
 | `ejemplos/sectores.json` | `SectorColeccion` |
 | `ejemplos/sector-1-arboles.json` | `ArbolResumenColeccion` |
 | `ejemplos/arbol-real.json` | `Arbol` |
-| `ejemplos/arbol-demo.json` | `Arbol` |
 
 La lista vive, de forma declarativa, en `scripts/validar_contrato.py` (`EJEMPLOS`).

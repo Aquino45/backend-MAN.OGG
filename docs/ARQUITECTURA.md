@@ -121,7 +121,7 @@ El orden, de arriba hacia abajo: **`admin`, `api` y `management` → `servicios`
 | `permisos.py` | nombres de rol, permisos propios y permisos de cada rol |
 | `planilla.py` | hoja, columnas, formatos y coordenadas de la planilla de la brigada |
 | `carga.py` | cargar la planilla desde el panel: límites, estados del lote, decisiones, textos y mensajes |
-| `calidad.py` | estado del registro, obligatorios, rangos de medidas, motivos de revisión, ejemplos y CO₂ simulado |
+| `calidad.py` | estado del registro, obligatorios, rangos de medidas, motivos de revisión y CO₂ simulado |
 | `catalogos.py` | especies, brigadas, formas, ayudas y cápsulas del panel |
 | `geometrias.py` | rangos y márgenes del campus, ubicación de los árboles, fronteras de los sectores |
 | `mapa.py` | mapa editable del panel: mosaicos, capas, estilos, textos y campos de ubicación |

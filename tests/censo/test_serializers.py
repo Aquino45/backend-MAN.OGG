@@ -95,7 +95,7 @@ def es_numero(valor):
 
 
 def crear_arbol(codigo, ubicacion=None, **extra):
-    """Árbol de prueba: siempre con fuente y `demo=True`, y ya publicado.
+    """Árbol de prueba: siempre con fuente y ya publicado.
 
     Estos tests miran la forma de la salida (con y sin datos), no la regla de calidad; por eso
     el estado se fija a mano para que el selector lo entregue.
@@ -103,7 +103,7 @@ def crear_arbol(codigo, ubicacion=None, **extra):
     extra.setdefault("fuente", FUENTE_PRUEBA)
     extra.setdefault("estado_registro", ESTADO_REGISTRO_PUBLICADO)
     extra.setdefault("co2_simulado", any(extra.get(campo) is not None for campo in CAMPOS_DE_CO2))
-    arbol = arbol_con_textos(codigo, 1, ubicacion=ubicacion, demo=True, **extra)
+    arbol = arbol_con_textos(codigo, 1, ubicacion=ubicacion, **extra)
     arbol.save()
     return arbol
 
@@ -166,7 +166,8 @@ def test_cartilla_completa_entrega_textos_y_banderas(arbol_completo):
 
     assert (datos["codigo"], datos["sector"]) == (CODIGO_COMPLETO, 1)
     assert (datos["nombre_cientifico"], datos["estado_copa"]) == ("Schinus molle", "Completa")
-    assert (datos["fuente"], datos["demo"]) == (FUENTE_PRUEBA, True)
+    assert datos["fuente"] == FUENTE_PRUEBA
+    assert "demo" not in datos
     assert datos["fecha_registro"] == "2026-10-07"
     assert datos["foto_url"] is None
     assert datos["foto_miniatura_url"] is None
@@ -264,7 +265,7 @@ def test_cartilla_de_arbol_muerto_va_con_todo_en_null(contrato, arbol_muerto):
         assert datos[campo] is None, f"{campo} debía ser null: {datos[campo]!r}"
     assert datos["foto_miniatura_url"] is None
     assert datos["observaciones"] == "DAP en planilla: muerto"
-    assert (datos["fuente"], datos["demo"]) == ("Planilla de campo, fila 3", True)
+    assert datos["fuente"] == "Planilla de campo, fila 3"
 
 
 def test_lista_cumple_el_schema_y_sus_claves(contrato, arbol_completo, arbol_muerto):
@@ -305,7 +306,8 @@ def test_lista_resumen_lleva_textos_y_sin_foto(arbol_completo):
     assert propiedades["nombre_cientifico"] == "Schinus molle"
     assert propiedades["estado_general"] == "Bueno"
     assert propiedades["foto_miniatura_url"] is None
-    assert (propiedades["sector"], propiedades["demo"]) == (1, True)
+    assert propiedades["sector"] == 1
+    assert "demo" not in propiedades
 
 
 def test_lista_arbol_muerto_sin_geometria_y_textos_null(contrato, arbol_muerto):

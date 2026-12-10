@@ -22,7 +22,7 @@ from tests.censo.conftest import (
     MEDIDAS_FILA_COMPLETA,
     NOMBRE_ARCHIVO,
     TEXTOS_FILA_COMPLETA,
-    arbol_de_ejemplo,
+    arbol_de_prueba,
     arbol_evaluado,
     crear_planilla,
     fila,
@@ -62,7 +62,6 @@ def test_una_fila_completa_se_importa_con_todos_sus_campos_y_su_fuente(ruta_plan
     assert (arbol.ubicacion.x, arbol.ubicacion.y) == pytest.approx((este, norte))
     assert arbol.fuente == f"Brigada A, hoja Registro_Campo de {NOMBRE_ARCHIVO}, fila 2"
     assert arbol.fila_origen == 2
-    assert arbol.demo is False
     assert reporte.sin_coordenadas == 0
     assert not (reporte.numeros_no_validos or reporte.fuera_de_catalogo or reporte.fuera_de_sector)
 
@@ -446,34 +445,19 @@ def test_misma_ubicacion_con_otra_especie_no_es_duplicado(ruta_planilla, punto_d
     assert reporte.duplicados == []
 
 
-def test_una_fila_incompleta_no_pisa_a_un_arbol_de_ejemplo(ruta_planilla, sectores):
-    ejemplo = arbol_de_ejemplo("S01-A001", observaciones="Del ejemplo")
-    crear_planilla(ruta_planilla, [fila(codigo="S01-A001", observaciones="Incompleto")])
-
-    reporte = importar_planilla(ruta_planilla)
-
-    ejemplo.refresh_from_db()
-    assert (ejemplo.demo, ejemplo.observaciones) == (True, "Del ejemplo")
-    assert ejemplo.estado_registro == ESTADO_REGISTRO_PUBLICADO
-    assert reporte.ejemplo_sin_cambios == ["S01-A001"]
-    assert (reporte.creados, reporte.actualizados, reporte.publicados) == (0, 0, 0)
-
-
-def test_una_fila_completa_reemplaza_al_ejemplo_y_el_reporte_lo_dice(ruta_planilla, punto_dentro):
-    ejemplo = arbol_de_ejemplo("S01-A001", observaciones="Del ejemplo")
+def test_una_fila_completa_actualiza_al_arbol_existente_y_conserva_su_uid(
+    ruta_planilla, punto_dentro
+):
+    existente = arbol_de_prueba("S01-A001", observaciones="Anterior")
     crear_planilla(ruta_planilla, [fila_completa(punto_dentro, codigo="S01-A001")])
 
     reporte = importar_planilla(ruta_planilla)
 
-    real = Arbol.objects.get(pk=ejemplo.pk)
-    assert (real.demo, real.observaciones, texto_de(real, "brigada")) == (
-        False,
-        TEXTOS_FILA_COMPLETA["observaciones"],
-        "Brigada A",
-    )
-    assert real.estado_registro == ESTADO_REGISTRO_PUBLICADO
-    assert real.uid == ejemplo.uid
-    assert reporte.ejemplo_reemplazados == ["S01-A001"]
+    actualizado = Arbol.objects.get(pk=existente.pk)
+    assert actualizado.observaciones == TEXTOS_FILA_COMPLETA["observaciones"]
+    assert texto_de(actualizado, "brigada") == "Brigada A"
+    assert actualizado.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert actualizado.uid == existente.uid
     assert (reporte.actualizados, reporte.publicados) == (1, 1)
 
 
@@ -517,7 +501,7 @@ def test_el_comando_imprime_publicados_en_revision_y_duplicados(ruta_planilla, p
     call_command("importar_planilla", str(ruta_planilla), stdout=salida)
 
     texto = salida.getvalue()
-    assert "1 publicados, 1 en revisión, 1 duplicados no incorporados, 0 de ejemplo" in texto
+    assert "1 publicados, 1 en revisión, 1 duplicados no incorporados" in texto
     assert "En revisión S01-A002: Falta el dato" in texto
     assert "Duplicado S01-A003" in texto
 

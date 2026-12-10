@@ -13,9 +13,7 @@ from config.constantes.panel import (
     ETIQUETAS_FILTROS_ADMIN,
     TEXTOS_CHIPS_ADMIN,
     VARIANTE_CHIP_ACTIVO,
-    VARIANTE_CHIP_CENSO,
     VARIANTE_CHIP_DESTACADO,
-    VARIANTE_CHIP_EJEMPLO,
     VARIANTE_CHIP_INACTIVO,
     VARIANTE_CHIP_POR_ESTADO_LOTE,
     VARIANTE_CHIP_POR_ESTADO_REGISTRO,
@@ -47,23 +45,13 @@ def filtro_relacionado(campo, clave_de_titulo):
 
 
 class ChipsDeEstado:
-    """Columnas con chips para el árbol: estado del registro, de ejemplo, destacado y miniatura."""
+    """Columnas con chips para el árbol: estado del registro, destacado y miniatura."""
 
     @admin.display(description="Estado del registro", ordering="estado_registro")
     def chip_estado_registro(self, arbol):
         nombres = dict(ESTADOS_REGISTRO)
         variante = VARIANTE_CHIP_POR_ESTADO_REGISTRO.get(arbol.estado_registro)
         return chip(nombres.get(arbol.estado_registro, arbol.estado_registro), variante)
-
-    @admin.display(description=ETIQUETAS_COLUMNAS_ADMIN["ejemplo"], ordering="demo")
-    def chip_ejemplo(self, arbol):
-        return chip_si_no(
-            arbol.demo,
-            TEXTOS_CHIPS_ADMIN["ejemplo"],
-            TEXTOS_CHIPS_ADMIN["censo"],
-            VARIANTE_CHIP_EJEMPLO,
-            VARIANTE_CHIP_CENSO,
-        )
 
     @admin.display(description=ETIQUETAS_COLUMNAS_ADMIN["destacado"], ordering="destacado")
     def chip_destacado(self, arbol):

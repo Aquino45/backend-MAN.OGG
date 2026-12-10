@@ -25,7 +25,6 @@
     "co2_almacenado_kg": 104658.7,
     "co2_captura_anual_kg": 1593.38,
     "co2_simulado": true,
-    "demo": false,
     "destacado": false,
     "motivo_destacado": null
    }
@@ -54,38 +53,8 @@
     "co2_almacenado_kg": 96.59,
     "co2_captura_anual_kg": 4.1,
     "co2_simulado": true,
-    "demo": false,
     "destacado": false,
     "motivo_destacado": null
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S01-A012",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -76.841485,
-     -11.993413
-    ]
-   },
-   "properties": {
-    "codigo": "S01-A012",
-    "uid": "7dfe9d59-bac7-5194-9d89-17245c0d5c30",
-    "sector": 1,
-    "nombre_comun": "Huarango",
-    "nombre_cientifico": "Prosopis pallida",
-    "origen": "Nativa",
-    "altura_total_m": 9.4,
-    "dap_cm": 310.0,
-    "estado_general": "Regular",
-    "foto_miniatura_url": null,
-    "co2_almacenado_kg": 75185.25,
-    "co2_captura_anual_kg": 1459.49,
-    "co2_simulado": true,
-    "demo": true,
-    "destacado": true,
-    "motivo_destacado": "Dato de ejemplo: ejemplar de mayor copa del sector"
    }
   },
   {
@@ -112,7 +81,6 @@
     "co2_almacenado_kg": 5394.65,
     "co2_captura_anual_kg": 177.08,
     "co2_simulado": true,
-    "demo": false,
     "destacado": false,
     "motivo_destacado": null
    }

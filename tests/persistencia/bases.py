@@ -38,8 +38,6 @@ RAIZ = Path(__file__).resolve().parents[2]
 DATOS = RAIZ / "datos"
 SECTORES = DATOS / "sectores" / "sectores-utm18s-v0.geojson"
 CAPSULAS = DATOS / "capsulas" / "capsulas-v0.json"
-ARBOLES_DE_EJEMPLO = DATOS / "demo" / "arboles-demo-v0.json"
-COMPLETAR_EJEMPLO = DATOS / "demo" / "completar-ejemplo-v1.json"
 
 USUARIO_DE_PRUEBA = "persistencia"
 MOTIVO_DE_PAPELERA = "Prueba de persistencia: árbol en la papelera"
@@ -105,16 +103,13 @@ def usar_base(nombre):
 def sembrar(carpeta_temporal):
     """Instala y llena la base desechable como se hace de verdad, con datos que pueden ser públicos.
 
-    Migra y carga los sectores, las cápsulas y los árboles de ejemplo del repo (`demo: true`), una
-    planilla sintética de dos filas y un árbol en la papelera, para que haya filas en las tablas
-    del censo, del historial y de usuarios.
+    Migra y carga los sectores, las cápsulas, una planilla sintética de tres filas y un árbol en
+    la papelera, para que haya filas en las tablas del censo, del historial y de usuarios.
     """
     exigir_base_de_prueba()
     call_command("migrate", verbosity=0)
     call_command("importar_sectores", str(SECTORES), verbosity=0)
     call_command("cargar_capsulas", str(CAPSULAS), verbosity=0)
-    call_command("cargar_demo", str(ARBOLES_DE_EJEMPLO), verbosity=0)
-    call_command("completar_ejemplo", str(COMPLETAR_EJEMPLO), verbosity=0)
     punto = Sector.objects.get(id=1).geom.point_on_surface
     planilla = crear_planilla(
         Path(carpeta_temporal) / "arb-prueba.xlsx",
@@ -126,12 +121,20 @@ def sembrar(carpeta_temporal):
                 **TEXTOS_FILA_COMPLETA,
                 **MEDIDAS_FILA_COMPLETA,
             ),
-            fila(nombre_comun="Molle"),
+            fila(
+                codigo="S01-A002",
+                fecha_registro=datetime.datetime(2026, 10, 7),
+                utm_este_m=punto.x + 2,
+                utm_norte_m=punto.y,
+                **TEXTOS_FILA_COMPLETA,
+                **MEDIDAS_FILA_COMPLETA,
+            ),
+            fila(codigo="S01-A003", nombre_comun="Molle"),
         ],
     )
     call_command("importar_planilla", str(planilla), verbosity=0)
     usuario = User.objects.create_user(USUARIO_DE_PRUEBA)
-    papelera.mover_a_papelera(Arbol.objects.filter(demo=True).first(), usuario, MOTIVO_DE_PAPELERA)
+    papelera.mover_a_papelera(Arbol.objects.order_by("codigo").last(), usuario, MOTIVO_DE_PAPELERA)
 
 
 def conteos_por_tabla():

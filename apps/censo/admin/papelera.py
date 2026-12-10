@@ -24,12 +24,11 @@ class PapeleraAdmin(ChipsDeEstado, ColumnasDeEspecie, ModelAdmin):
         "miniatura",
         "sector",
         "nombre_comun",
-        "chip_ejemplo",
         "eliminado_por",
         "eliminado_en",
         "motivo_eliminacion",
     )
-    list_filter = (filtro_relacionado("sector", "sector"), "demo")
+    list_filter = (filtro_relacionado("sector", "sector"),)
     list_per_page = PAGINA_ADMIN
     search_fields = (
         "codigo",

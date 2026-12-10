@@ -18,7 +18,7 @@ Solo `contrato/openapi.yaml` y sus ejemplos. Un cambio de contrato va en su prop
 ## Reglas
 - Cero hardcoding: config en `.env`, constantes en el módulo de su dominio (`config/constantes/`), colores en tokens, datos desde la API.
 - Nombres iguales al contrato, con la unidad incluida.
-- Nunca inventes datos del censo; los de prueba llevan `demo: true`.
+- Nunca inventes datos del censo: solo hay datos de campo; los de prueba van solo en fixtures de los tests.
 - Tests primero. Nunca push, merge ni force-push.
 
 ## Informe (≤10 líneas)

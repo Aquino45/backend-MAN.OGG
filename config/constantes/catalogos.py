@@ -18,7 +18,6 @@ CAMPOS_CON_AYUDA = (
     "co2_almacenado_kg",
     "co2_captura_anual_kg",
     "ubicacion",
-    "demo",
 )
 """Datos de la cartilla que pueden llevar una ayuda «?». No todos son campos de `Arbol` tal cual
 (`ubicacion` agrupa las coordenadas)."""
@@ -54,7 +53,6 @@ ETIQUETAS_DE_CAMPOS_CON_AYUDA = {
     "co2_almacenado_kg": "CO₂ almacenado (kg)",
     "co2_captura_anual_kg": "CO₂ capturado por año (kg)",
     "ubicacion": "Ubicación",
-    "demo": "De ejemplo",
 }
 """Nombre legible de cada dato con ayuda o catálogo, para las listas desplegables del panel."""
 

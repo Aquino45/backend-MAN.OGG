@@ -18,7 +18,7 @@ Back: controladores delgados, lógica en servicios, tests en cada endpoint y ser
 - **Arquitectura:** un archivo fuera de su capa, o una capa que llama a otra que no le toca (tabla de `docs/ARQUITECTURA.md` § 4), es bloqueante.
 - Tests: existen, cubren lo nuevo y pasan (corre los comandos; no te fíes del informe).
 - **Hardcoding: lo rechazas.** Valores escritos a mano que debían ser `.env`, constantes, tokens o datos de la API son bloqueantes.
-- Datos: nada inventado; `fuente` en lo real y `demo: true` en lo de prueba.
+- Datos: nada inventado; `fuente` en todo árbol y datos de prueba solo en fixtures de los tests.
 
 ## Informe (≤10 líneas)
 - **Veredicto:** `APROBADO` | `CAMBIOS NECESARIOS`.

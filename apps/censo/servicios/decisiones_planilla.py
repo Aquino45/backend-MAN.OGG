@@ -37,10 +37,9 @@ def aplicar_decisiones(evaluacion, decisiones, conservar_existentes=False):
 
 
 def _gana_el_panel(existente):
-    """True si el árbol ya existe, es de campo y su ubicación se corrigió a mano en el panel."""
+    """True si el árbol ya existe y su ubicación se corrigió a mano en el panel."""
     return (
         existente is not None
-        and not existente.demo
         and existente.ubicacion_editada_en_panel
         and existente.ubicacion is not None
     )
@@ -54,14 +53,14 @@ def _es_otra_ubicacion(de_la_planilla, del_panel):
 
 
 def _guardar_fila(fila, catalogo, resultado, conservar_existentes=False):
-    """Guarda la fila con su estado. Un árbol de ejemplo solo se reemplaza por una fila completa.
+    """Guarda la fila con su estado.
 
     Un duplicado de ubicación que se conserva entra siempre en revisión, con ese motivo.
     """
     codigo = fila.codigo
     existente = Arbol.todos.filter(codigo=codigo).first()
     valores = fila.valores
-    if conservar_existentes and existente is not None and not existente.demo:
+    if conservar_existentes and existente is not None:
         valores = valores_sobre_existente(existente, fila.valores)
     if _gana_el_panel(existente):
         valores = {**valores, "ubicacion": existente.ubicacion}
@@ -73,11 +72,6 @@ def _guardar_fila(fila, catalogo, resultado, conservar_existentes=False):
         motivos = [*motivos, fila.duplicado]
         candidato.estado_registro = ESTADO_REGISTRO_EN_REVISION
         candidato.motivos_revision = SEPARADOR_DE_LINEAS.join(str(m) for m in motivos)
-    if existente is not None and existente.demo:
-        if motivos:
-            resultado.ejemplo_sin_cambios.append(codigo)
-            return
-        resultado.ejemplo_reemplazados.append(codigo)
     estado = {
         "estado_registro": candidato.estado_registro,
         "motivos_revision": candidato.motivos_revision,

@@ -104,8 +104,6 @@ class ResultadoCarga:
     publicados: list[str] = field(default_factory=list)
     en_revision: list[RegistroEnRevision] = field(default_factory=list)
     no_incorporados: list[str] = field(default_factory=list)
-    ejemplo_sin_cambios: list[str] = field(default_factory=list)
-    ejemplo_reemplazados: list[str] = field(default_factory=list)
     ubicaciones_del_panel: list[str] = field(default_factory=list)
     """Códigos cuya ubicación, corregida en el panel, se mantuvo frente a otra de la planilla."""
 
@@ -115,6 +113,5 @@ class ResultadoCarga:
             "publicados": self.publicados,
             "en_revision": [registro.codigo for registro in self.en_revision],
             "no_incorporados": self.no_incorporados,
-            "ejemplo_sin_cambios": self.ejemplo_sin_cambios,
             "ubicaciones_del_panel": self.ubicaciones_del_panel,
         }

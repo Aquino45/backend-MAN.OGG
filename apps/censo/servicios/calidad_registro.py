@@ -18,7 +18,6 @@ from config.constantes.calidad import (
     AVISO_CATALOGO_SIN_CARGAR,
     CAMPO_DAP_EXENTO_EN_JUVENIL,
     CAMPOS_OBLIGATORIOS_CALIDAD,
-    CAMPOS_OBLIGATORIOS_SI_NO_ES_EJEMPLO,
     ESTADO_REGISTRO_EN_REVISION,
     ESTADO_REGISTRO_PUBLICADO,
     ETIQUETAS_CAMPOS_CALIDAD,
@@ -98,7 +97,7 @@ def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
     catalogo = catalogo or {}
     textos = textos_no_numericos or {}
     motivos = []
-    for campo in _campos_exigidos(arbol):
+    for campo in CAMPOS_OBLIGATORIOS_CALIDAD:
         if campo in textos:
             motivos.append(_motivo(campo, MOTIVO_NO_ES_NUMERO, texto=textos[campo]))
         elif esta_vacio(_valor_de(arbol, campo)):
@@ -115,8 +114,8 @@ def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
 def aplicar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
     """Pone en el árbol su estado y sus motivos (uno por línea) y devuelve los motivos.
 
-    También normaliza `co2_simulado`: sin ningún CO₂ queda en falso y un árbol de ejemplo con algún
-    CO₂ queda en verdadero; en los demás casos se respeta lo que ya tiene.
+    También normaliza `co2_simulado`: sin ningún CO₂ queda en falso; con CO₂ se respeta lo que ya
+    tiene.
 
     Sin `catalogo` o sin `geom_sector` los lee de la BD. Es lo que se llama antes de guardar.
     """
@@ -132,12 +131,10 @@ def aplicar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
 
 
 def _normalizar_co2_simulado(arbol):
-    """Sin CO₂ no hay nada simulado; un árbol de ejemplo con CO₂ siempre lo es."""
+    """Sin CO₂ no hay nada simulado."""
     hay_co2 = arbol.co2_almacenado_kg is not None or arbol.co2_captura_anual_kg is not None
     if not hay_co2:
         arbol.co2_simulado = False
-    elif arbol.demo:
-        arbol.co2_simulado = True
 
 
 def buscar_duplicado_por_ubicacion(codigo, ubicacion, nombre_cientifico):
@@ -178,13 +175,6 @@ def recalcular_calidad():
 def _estado_de(arbol):
     """Lo que la regla puede cambiar en un árbol guardado, para saber si hay que guardarlo."""
     return tuple(getattr(arbol, campo) for campo in CAMPOS_DEL_ESTADO)
-
-
-def _campos_exigidos(arbol):
-    """Los campos que no pueden ir vacíos; la brigada solo se exige a un árbol real."""
-    if arbol.demo:
-        return CAMPOS_OBLIGATORIOS_CALIDAD
-    return (*CAMPOS_OBLIGATORIOS_CALIDAD, *CAMPOS_OBLIGATORIOS_SI_NO_ES_EJEMPLO)
 
 
 def _valor_de(arbol, campo):

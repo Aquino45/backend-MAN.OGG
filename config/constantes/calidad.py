@@ -1,13 +1,4 @@
-"""Calidad del registro: estados, obligatorios, rangos, motivos, ejemplos y CO₂ simulado."""
-
-LETRA_CODIGO_DEMO = "D"
-"""Letra del código de los árboles simulados (S02-D001); los reales usan otra letra, p. ej. A."""
-
-PATRON_CODIGO_DEMO = rf"^S\d{{2}}-{LETRA_CODIGO_DEMO}\d{{3}}$"
-"""Forma del código de un árbol simulado. Es un caso del PATRON_CODIGO_ARBOL."""
-
-CLAVES_EXTRA_DEMO = frozenset({"lat", "lon", "foto_url", "foto_miniatura_url"})
-"""Claves del archivo de árboles simulados que no son campos del modelo (nombres del contrato)."""
+"""Calidad del registro: estados, obligatorios, rangos, motivos y CO₂ simulado."""
 
 ESTADO_REGISTRO_PUBLICADO = "publicado"
 """El registro está completo y consistente: sale en la web."""
@@ -51,10 +42,6 @@ CAMPOS_OPCIONALES_CALIDAD = (
     "motivo_destacado",
 )
 """Datos que pueden ir vacíos sin mandar el registro a revisión (también el motivo destacado)."""
-
-CAMPOS_OBLIGATORIOS_SI_NO_ES_EJEMPLO = ()
-"""Datos que exige solo un árbol real y no uno de ejemplo (`demo`). Hoy ninguno: el grupo de la
-brigada es opcional y nunca manda un árbol a revisión."""
 
 CAMPO_DAP_EXENTO_EN_JUVENIL = "dap_cm"
 """Dato que un juvenil (menos de 1.30 m) no necesita: todavía no se mide el DAP."""
@@ -116,17 +103,6 @@ MOTIVO_DUPLICADO_CODIGO = "el código {codigo} está repetido en la planilla; no
 MOTIVO_DUPLICADO_UBICACION = "misma ubicación y misma especie que {otro}; no se incorporó"
 """Por qué el importador no incorpora una fila."""
 
-CLAVES_COMPLETAR_EJEMPLO = frozenset(
-    {"codigo", "marcar_ejemplo", "campos", "campos_simulados", "nota_fuente"}
-)
-"""Claves de un registro del archivo que completa los árboles de ejemplo."""
-
-FORMATO_FUENTE_EJEMPLO = "{nota} (campos simulados: {campos})"
-"""Lo que `completar_ejemplo` agrega a la `fuente` de un árbol de ejemplo."""
-
-SEPARADOR_FUENTE = " | "
-"""Une las partes de la `fuente` cuando se le agrega una nota."""
-
 ETIQUETA_FILTRO_ESTADO_REGISTRO = "Estado del registro"
 ETIQUETA_COLUMNA_ESTADO_REGISTRO = "Estado del registro"
 ETIQUETA_BLOQUE_ESTADO_REGISTRO = "Estado del registro"
@@ -155,9 +131,6 @@ PLANTILLA_INDICE_ADMIN = "admin/censo/index.html"
 
 MOTIVO_HISTORIAL_RECALCULO_CALIDAD = "Recálculo de la calidad del registro"
 """Motivo que queda en el historial cuando `recalcular_calidad` cambia el estado de un árbol."""
-
-MOTIVO_HISTORIAL_COMPLETAR_EJEMPLO = "Completar datos de ejemplo"
-"""Motivo que queda en el historial de cada árbol completado por `completar_ejemplo`."""
 
 PARAMETRO_FILTRO_ESTADO_REGISTRO = "estado_registro"
 """Parámetro de la URL del filtro «Estado del registro» del panel (el índice enlaza a él)."""

@@ -1,6 +1,6 @@
 """Tests de la papelera de árboles: mover, restaurar, código repetido y eliminación definitiva.
 
-Los árboles de prueba salen de `nuevo_arbol` (siempre `demo=True`); nunca se usa la planilla real.
+Los árboles de prueba salen de `nuevo_arbol`; nunca se usa la planilla real.
 """
 
 import pytest
@@ -12,7 +12,7 @@ from apps.censo.models import Arbol, ArbolEnPapelera
 from apps.censo.servicios.importar_planilla import importar_planilla
 from apps.censo.servicios.papelera import eliminar_definitivamente, mover_a_papelera, restaurar
 from config.constantes.general import TOPE_DESTACADOS_POR_SECTOR
-from tests.censo.conftest import arbol_de_ejemplo, crear_planilla, fila
+from tests.censo.conftest import arbol_de_prueba, crear_planilla, fila
 
 MOTIVO = "Se registró dos veces por error"
 MOTIVO_DESTACADO = "Ejemplar de mayor copa del sector"
@@ -61,8 +61,8 @@ def test_el_motivo_es_obligatorio(nuevo_arbol, usuario, motivo):
 def test_un_arbol_en_la_papelera_no_sale_en_la_lista_ni_en_la_cartilla(
     sectores, cliente_api, usuario
 ):
-    arbol_de_ejemplo("S01-A001")
-    arbol_de_ejemplo("S01-A002")
+    arbol_de_prueba("S01-A001")
+    arbol_de_prueba("S01-A002")
     mover_a_papelera(Arbol.objects.get(codigo="S01-A002"), usuario, MOTIVO)
 
     lista = cliente_api.get(reverse("arboles-de-sector", kwargs={"sector_id": 1})).json()
@@ -71,16 +71,6 @@ def test_un_arbol_en_la_papelera_no_sale_en_la_lista_ni_en_la_cartilla(
     assert [feature["id"] for feature in lista["features"]] == ["S01-A001"]
     assert cartilla.status_code == 404
     assert cartilla.json() == {"detail": "No encontrado."}
-
-
-def test_el_simulado_tambien_va_a_la_papelera_y_vuelve_sin_borrarse(nuevo_arbol, usuario):
-    arbol = nuevo_arbol(demo=True)
-
-    mover_a_papelera(arbol, usuario, MOTIVO)
-    assert Arbol.todos.filter(codigo="S01-A001", demo=True).count() == 1
-    restaurar(Arbol.todos.get(codigo="S01-A001"), usuario)
-
-    assert Arbol.objects.filter(codigo="S01-A001", demo=True).count() == 1
 
 
 # --- restaurar --------------------------------------------------------------------------------
@@ -154,7 +144,7 @@ def test_importar_planilla_rechaza_la_fila_de_un_arbol_en_la_papelera(
 
 
 def test_importar_planilla_sigue_actualizando_a_los_vigentes(nuevo_arbol, ruta_planilla):
-    nuevo_arbol("S01-A001", observaciones="Molle", demo=False)
+    nuevo_arbol("S01-A001", observaciones="Molle")
     crear_planilla(ruta_planilla, [fila(codigo="S01-A001", observaciones="Palma")])
 
     reporte = importar_planilla(ruta_planilla)
@@ -167,7 +157,7 @@ def test_importar_planilla_sigue_actualizando_a_los_vigentes(nuevo_arbol, ruta_p
 
 
 def test_eliminar_definitivamente_borra_la_fila_de_la_papelera(nuevo_arbol, usuario):
-    mover_a_papelera(nuevo_arbol("S01-A001", demo=False), usuario, MOTIVO)
+    mover_a_papelera(nuevo_arbol("S01-A001"), usuario, MOTIVO)
 
     eliminar_definitivamente(Arbol.todos.get(codigo="S01-A001"), usuario)
 
@@ -175,21 +165,12 @@ def test_eliminar_definitivamente_borra_la_fila_de_la_papelera(nuevo_arbol, usua
 
 
 def test_no_se_elimina_en_definitiva_un_arbol_vigente(nuevo_arbol, usuario):
-    arbol = nuevo_arbol(demo=False)
+    arbol = nuevo_arbol()
 
     with pytest.raises(ValueError, match="papelera"):
         eliminar_definitivamente(arbol, usuario)
 
     assert Arbol.objects.filter(codigo="S01-A001").exists()
-
-
-def test_no_se_elimina_en_definitiva_un_simulado(nuevo_arbol, usuario):
-    mover_a_papelera(nuevo_arbol("S01-A001", demo=True), usuario, MOTIVO)
-
-    with pytest.raises(ValueError, match="ejemplo"):
-        eliminar_definitivamente(Arbol.todos.get(codigo="S01-A001"), usuario)
-
-    assert Arbol.todos.filter(codigo="S01-A001").exists()
 
 
 # --- destacados y papelera --------------------------------------------------------------------
