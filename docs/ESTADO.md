@@ -3,7 +3,7 @@
 Actualizado: 09/12/2026 (ticket BE-031).
 
 ## Dónde estamos
-- BE-047 (en revisión, solo local): fotos de árboles importadas con `importar_fotos` y publicadas en `foto_url`. Falta cargarlas en la base local de Risc117.
+- BE-047 (en revisión, solo local): fotos de árboles importadas con `importar_fotos` y publicadas en `foto_url`. 45 fotos cargadas en el back local de Risc117 (`media/`, fuera de git).
 - El repo levanta con `docker compose up -d --build`: BD PostgreSQL 16 + PostGIS 3.4 (`db`) y API Django 5.2 + DRF + GeoDjango (`api`).
 - Rutas (solo GET, forma exacta del contrato): `/api/v1/salud`, `/api/v1/sectores`, `/api/v1/sectores/{sector_id}/arboles` y `/api/v1/arboles/{codigo}`. 404 y todo error con `{"detail"}` en español. El admin vive en `ADMIN_RUTA` (del `.env`).
 - Seguridad mínima activa: solo lectura por defecto, throttling para anónimos (`API_LIMITE_ANONIMO`), CORS con lista blanca y `SECURE_*` / cookies seguras desde el `.env`.
