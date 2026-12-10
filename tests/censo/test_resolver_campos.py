@@ -3,6 +3,7 @@
 import pytest
 
 from apps.censo.models import Arbol, Brigada, Especie, GrupoBrigada, ValorCatalogo
+from apps.censo.selectores import texto_de
 from apps.censo.servicios.calidad_registro import aplicar
 from apps.censo.servicios.resolver_campos import (
     Resolutor,
@@ -13,7 +14,6 @@ from apps.censo.servicios.resolver_campos import (
     resolver_grupo,
     resolver_valor,
     resolver_valores,
-    texto_de,
     valores_sobre_existente,
 )
 from tests.censo.conftest import arbol_evaluado
