@@ -14,7 +14,7 @@ from django.urls import path, reverse
 from simple_history.admin import SimpleHistoryAdmin
 from unfold.admin import ModelAdmin
 
-from apps.censo.admin_listas import chip_activo
+from apps.censo.admin.listas import chip_activo
 from apps.censo.models import AyudaCampo, ValorCatalogo
 from apps.censo.selectores import conteo_de_valores_de_arboles, valores_fuera_del_catalogo
 from config.constantes.catalogos import (
