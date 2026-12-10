@@ -16,9 +16,9 @@ from django.core.management.base import CommandError
 from django.db import connection
 
 from apps.censo.models import Arbol, Sector
+from apps.censo.selectores import texto_de
 from apps.censo.servicios.cargar_demo import ReporteDemo, borrar_demo, cargar_demo
 from apps.censo.servicios.importar_planilla import ArbolFueraDeSector
-from apps.censo.servicios.resolver_campos import texto_de
 from config.constantes.calidad import (
     ESTADO_REGISTRO_EN_REVISION,
     ESTADO_REGISTRO_PUBLICADO,
