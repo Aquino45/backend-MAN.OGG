@@ -147,14 +147,18 @@ class Arbol(models.Model):
         blank=True,
         editable=False,
         verbose_name="hoja de origen",
-        help_text="La hoja de la planilla de donde salió; la hoja de los muertos los marca.",
+        help_text=(
+            "La hoja de la planilla de donde salió el árbol; la hoja de los muertos los marca."
+        ),
     )
     es_muerto = models.BooleanField(
         default=False,
         db_index=True,
         editable=False,
         verbose_name="muerto",
-        help_text="Lo calcula la regla: tipo «Muerto» o árbol de la hoja de los muertos.",
+        help_text=(
+            "Lo calcula la regla de calidad: tipo «Muerto» o árbol de la hoja de los muertos."
+        ),
     )
     destacado = models.BooleanField(default=False, verbose_name="destacado")
     motivo_destacado = models.TextField(null=True, blank=True, verbose_name="motivo del destacado")

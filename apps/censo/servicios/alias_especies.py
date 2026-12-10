@@ -14,9 +14,9 @@ from pathlib import Path
 from django.db import transaction
 
 from apps.censo.models import Arbol, Especie
-from apps.censo.servicios.normalizacion import lineas_de, normalizar
 from apps.censo.servicios.resolver_campos import texto_de_especie
 from apps.censo.servicios.validar_especie import validar_nombres_de_especie
+from apps.core.normalizacion import lineas_de, normalizar
 from config.constantes.general import SEPARADOR_DE_LINEAS
 
 CAMPOS_QUE_DA_LA_ESPECIE = ("nombre_cientifico", "nombre_comun", "origen")

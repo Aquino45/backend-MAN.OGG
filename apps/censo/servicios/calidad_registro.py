@@ -268,12 +268,7 @@ def _a_numero(valor):
 
 
 def valores_fuera_del_catalogo(arbol, catalogo):
-    """`[(campo, valor)]` de lo que el árbol trae y no está en el catálogo (comparado normalizado).
-
-    Solo informa: no manda a revisión (decisión del stakeholder, 09/12/2026). Una referencia al
-    catálogo siempre está en él; cuenta el texto que la planilla trajo y no se pudo resolver (queda
-    en `valores_originales`).
-    """
+    """`[(campo, valor)]` de lo que el árbol trae fuera del catálogo (solo informa, no bloquea)."""
     fuera = []
     for campo in CAMPOS_CATALOGADOS:
         valor = texto_de(arbol, campo)
