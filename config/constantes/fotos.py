@@ -19,6 +19,9 @@ CALIDAD_MINIMA = 50
 
 PASO_CALIDAD = 5
 
+REDUCCION_DE_LADO = 0.9
+"""Si ni con la calidad mínima entra en su tope, el lado se reduce a esta fracción y se repite."""
+
 COLUMNAS_MANIFIESTO = ("codigo", "archivo", "incluir", "conservar_alto")
 """`conservar_alto`: fracción del alto que se mantiene desde arriba (corta sellos); vacío = toda."""
 

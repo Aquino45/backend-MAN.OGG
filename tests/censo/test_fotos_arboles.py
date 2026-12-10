@@ -5,6 +5,7 @@ Las fotos de prueba se generan aquí; nunca se usan las del censo.
 
 import csv
 import io
+import os
 
 import pytest
 from django.core.cache import cache
@@ -13,7 +14,7 @@ from django.urls import reverse
 from PIL import Image
 
 from apps.censo.servicios.fotos_arboles import importar_fotos
-from config.constantes.fotos import CARPETA_FOTOS
+from config.constantes.fotos import CARPETA_FOTOS, VERSION_COMPLETA, VERSION_MINIATURA
 from tests.censo.conftest import arbol_de_prueba
 
 ROJO = (255, 0, 0)
@@ -177,3 +178,13 @@ def test_las_fotos_se_sirven_y_lo_demas_no(sectores, originales, medios, cliente
     respuesta.close()
     for nombre in ("no-existe.webp", "nota.txt", "..%2Fmanage.py"):
         assert cliente_api.get(f"/media/{CARPETA_FOTOS}/{nombre}").status_code == 404
+
+
+def test_ninguna_version_pasa_de_su_peso_maximo(sectores, originales, medios):
+    """Ruido puro es el peor caso: si bajar la calidad no basta, la foto se reduce."""
+    arbol = arbol_de_prueba()
+    Image.frombytes("RGB", (1200, 1600), os.urandom(1200 * 1600 * 3)).save(originales / "r.png")
+    importar_fotos(manifiesto(originales, [arbol.codigo, "r.png", "si", ""]), originales)
+    assert (medios / f"{arbol.uid}.webp").stat().st_size <= VERSION_COMPLETA["peso_maximo_bytes"]
+    mini = medios / f"{arbol.uid}-mini.webp"
+    assert mini.stat().st_size <= VERSION_MINIATURA["peso_maximo_bytes"]

@@ -18,6 +18,7 @@ from config.constantes.fotos import (
     COLUMNAS_MANIFIESTO,
     EXTENSION_FOTO,
     PASO_CALIDAD,
+    REDUCCION_DE_LADO,
     SUFIJO_MINIATURA,
     VALOR_EXCLUIR,
     VALOR_INCLUIR,
@@ -134,15 +135,20 @@ def _convertir(pedido):
 
 
 def _comprimir(imagen, version):
+    """WebP que no pasa de su peso: primero baja la calidad y, si no basta, el tamaño."""
     from PIL import Image
 
-    reducida = imagen.copy()
-    # `thumbnail` conserva la proporción y nunca amplía
-    reducida.thumbnail((version["lado_px"], version["lado_px"]), Image.Resampling.LANCZOS)
+    lado = version["lado_px"]
     calidad = version["calidad"]
     while True:
+        reducida = imagen.copy()
+        # `thumbnail` conserva la proporción y nunca amplía
+        reducida.thumbnail((lado, lado), Image.Resampling.LANCZOS)
         salida = io.BytesIO()
         reducida.save(salida, "WEBP", quality=calidad, method=6)
-        if salida.tell() <= version["peso_maximo_bytes"] or calidad <= CALIDAD_MINIMA:
+        if salida.tell() <= version["peso_maximo_bytes"]:
             return salida.getvalue()
-        calidad -= PASO_CALIDAD
+        if calidad > CALIDAD_MINIMA:
+            calidad -= PASO_CALIDAD
+        else:
+            lado = int(max(reducida.size) * REDUCCION_DE_LADO)
