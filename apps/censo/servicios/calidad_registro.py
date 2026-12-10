@@ -22,6 +22,7 @@ from config.constantes.calidad import (
     ETIQUETAS_CAMPOS_CALIDAD,
     FORMATO_NOTA_MEDIDA_FUERA_DE_RANGO,
     MOTIVO_ARBOL_MUERTO,
+    MOTIVO_DUPLICADO_UBICACION,
     MOTIVO_FALTA_DATO,
     MOTIVO_FUERA_DE_RANGO,
     MOTIVO_FUERA_DEL_SECTOR,
@@ -53,8 +54,7 @@ CAMPOS_DEL_ESTADO = [
     "observaciones",
     *RANGOS_MEDIDAS,
 ]
-"""Lo único que cambia la regla al actualizar un árbol guardado: su estado, si es muerto y las
-medidas fuera de rango, que pasan a una nota en `observaciones`."""
+PREFIJO_DUPLICADO_UBICACION = MOTIVO_DUPLICADO_UBICACION.split("{otro}", 1)[0]
 
 
 @dataclass(frozen=True)
@@ -99,13 +99,7 @@ def aviso_catalogo_sin_cargar(catalogo):
 
 
 def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
-    """Los motivos por los que `arbol` no se puede publicar (lista vacía = publicable).
-
-    `catalogo` es `{campo: {valores normalizados}}`. Un valor fuera del catálogo ya no manda a
-    revisión: solo se informa (`valores_fuera_del_catalogo`).
-    `geom_sector` es el polígono del sector en UTM; sin él no se mira la ubicación contra el
-    sector. `textos_no_numericos` es `{campo: texto}` de lo que llegó donde va un número.
-    """
+    """Motivos por los que `arbol` no se puede publicar (lista vacía = publicable)."""
     catalogo = catalogo or {}
     textos = textos_no_numericos or {}
     motivos = []
@@ -132,24 +126,31 @@ def es_arbol_muerto(arbol):
 
 
 def aplicar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
-    """Pone en el árbol su estado y sus motivos (uno por línea) y devuelve los motivos.
-
-    También normaliza `co2_simulado`: sin ningún CO₂ queda en falso; con CO₂ se respeta lo que ya
-    tiene.
-
-    Sin `catalogo` o sin `geom_sector` los lee de la BD. Es lo que se llama antes de guardar.
-    """
+    """Pone estado y motivos en el árbol, normaliza CO₂ y conserva retención por duplicado."""
     if catalogo is None:
         catalogo = cargar_catalogo()
     if geom_sector is None and arbol.sector_id is not None:
         geom_sector = arbol.sector.geom
     _pasar_a_nota_las_medidas_fuera_de_rango(arbol)
     motivos = evaluar(arbol, catalogo, geom_sector, textos_no_numericos)
+    duplicado = _motivo_duplicado_retenido(arbol)
+    if duplicado is not None:
+        motivos.append(duplicado)
     arbol.es_muerto = es_arbol_muerto(arbol)
     arbol.estado_registro = ESTADO_REGISTRO_EN_REVISION if motivos else ESTADO_REGISTRO_PUBLICADO
     arbol.motivos_revision = SEPARADOR_DE_LINEAS.join(str(motivo) for motivo in motivos)
     _normalizar_co2_simulado(arbol)
     return motivos
+
+
+def _motivo_duplicado_retenido(arbol):
+    """Mantiene la retención por duplicado mientras siga compartiendo ubicación y especie."""
+    if PREFIJO_DUPLICADO_UBICACION not in (arbol.motivos_revision or ""):
+        return None
+    otro = buscar_duplicado_por_ubicacion(
+        arbol.codigo, arbol.ubicacion, texto_de(arbol, "nombre_cientifico")
+    )
+    return Motivo("ubicacion", MOTIVO_DUPLICADO_UBICACION.format(otro=otro)) if otro else None
 
 
 def _pasar_a_nota_las_medidas_fuera_de_rango(arbol):

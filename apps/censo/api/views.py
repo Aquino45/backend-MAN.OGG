@@ -19,10 +19,11 @@ from apps.censo.selectores import (
     arbol_por_codigo,
     arboles_de_sector,
     conteos_por_sector_y_especie,
+    es_foto_publicada,
     fotos_de_arboles,
     sectores_con_total,
 )
-from config.constantes.fotos import CARPETA_FOTOS, EXTENSION_FOTO
+from config.constantes.fotos import CARPETA_FOTOS
 from config.constantes.general import PATRON_CODIGO_ARBOL
 
 
@@ -31,8 +32,8 @@ def _contexto_con_fotos(request):
 
 
 def foto_de_arbol(request, nombre):
-    """Un archivo de foto publicado; nada más de los medios se sirve."""
-    if not nombre.endswith(EXTENSION_FOTO):
+    """Un archivo de foto de un árbol publicado; si el árbol no está publicado, da 404."""
+    if not es_foto_publicada(nombre):
         raise Http404
     return serve(request, nombre, document_root=Path(settings.MEDIA_ROOT) / CARPETA_FOTOS)
 

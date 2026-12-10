@@ -434,3 +434,38 @@ def test_recalcular_calidad_respeta_un_real_con_co2_desmarcado(sectores):
 
     assert Arbol.todos.get(pk=arbol.pk).co2_simulado is False
     assert reporte.cambiaron == 0
+
+
+def test_recalcular_calidad_no_publica_duplicado_retenido(sectores):
+    original = arbol_evaluado("S01-A001")
+    duplicado = arbol_evaluado("S01-A002", ubicacion=original.ubicacion, especie=original.especie)
+    Arbol.todos.filter(pk=duplicado.pk).update(
+        estado_registro=ESTADO_REGISTRO_EN_REVISION,
+        motivos_revision="misma ubicación y misma especie que S01-A001; no se incorporó",
+    )
+
+    recalcular_calidad()
+
+    original.refresh_from_db()
+    duplicado.refresh_from_db()
+    assert original.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert duplicado.estado_registro == ESTADO_REGISTRO_EN_REVISION
+    assert "S01-A001" in duplicado.motivos_revision
+
+
+def test_duplicado_se_libera_cuando_deja_de_compartir_ubicacion(sectores):
+    original = arbol_evaluado("S01-A001")
+    duplicado = arbol_evaluado("S01-A002", ubicacion=original.ubicacion, especie=original.especie)
+    Arbol.todos.filter(pk=duplicado.pk).update(
+        estado_registro=ESTADO_REGISTRO_EN_REVISION,
+        motivos_revision="misma ubicación y misma especie que S01-A001; no se incorporó",
+    )
+    duplicado.refresh_from_db()
+    duplicado.ubicacion = Point(
+        original.ubicacion.x + 1, original.ubicacion.y + 1, srid=SRID_UTM_CENSO
+    )
+
+    motivos = aplicar(duplicado)
+
+    assert motivos == []
+    assert duplicado.estado_registro == ESTADO_REGISTRO_PUBLICADO

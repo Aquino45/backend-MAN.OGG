@@ -180,6 +180,24 @@ def test_las_fotos_se_sirven_y_lo_demas_no(sectores, originales, medios, cliente
         assert cliente_api.get(f"/media/{CARPETA_FOTOS}/{nombre}").status_code == 404
 
 
+def test_foto_de_arbol_no_publicado_o_huerfana_da_404(sectores, originales, medios, cliente_api):
+    arbol = arbol_de_prueba()
+    crear_foto(originales, "a.jpg")
+    importar_fotos(manifiesto(originales, [arbol.codigo, "a.jpg", "si", ""]), originales)
+    (medios / "00000000-0000-0000-0000-000000000000.webp").write_bytes(b"huerfana")
+
+    assert (
+        cliente_api.get(
+            f"/media/{CARPETA_FOTOS}/00000000-0000-0000-0000-000000000000.webp"
+        ).status_code
+        == 404
+    )
+    arbol.estado_registro = "en_revision"
+    arbol.save(update_fields=["estado_registro"])
+    assert cliente_api.get(f"/media/{CARPETA_FOTOS}/{arbol.uid}.webp").status_code == 404
+    assert cliente_api.get(f"/media/{CARPETA_FOTOS}/{arbol.uid}-mini.webp").status_code == 404
+
+
 def test_ninguna_version_pasa_de_su_peso_maximo(sectores, originales, medios):
     """Ruido puro es el peor caso: si bajar la calidad no basta, la foto se reduce."""
     arbol = arbol_de_prueba()

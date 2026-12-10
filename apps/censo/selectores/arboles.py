@@ -8,6 +8,7 @@ entregan en WGS 84 (`SRID_MAPA`), transformadas por PostGIS; el redondeo lo hace
 """
 
 from pathlib import Path
+from uuid import UUID
 
 from django.conf import settings
 from django.contrib.gis.db.models.functions import Transform
@@ -158,3 +159,15 @@ def fotos_de_arboles():
         if miniatura in nombres:
             fotos[uid] = {"foto": base + nombre, "miniatura": base + miniatura}
     return fotos
+
+
+def es_foto_publicada(nombre):
+    """True si `nombre` pertenece a la foto o miniatura de un árbol publicado."""
+    if not nombre.endswith(EXTENSION_FOTO):
+        return False
+    uid = nombre.removesuffix(EXTENSION_FOTO).removesuffix(SUFIJO_MINIATURA)
+    try:
+        UUID(uid)
+    except ValueError:
+        return False
+    return publicados().filter(uid=uid).exists()
