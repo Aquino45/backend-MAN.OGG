@@ -8,11 +8,13 @@ import pytest
 
 from apps.censo.management.commands.importar_planilla import lineas_del_reporte
 from apps.censo.models import Arbol, Brigada, Especie, GrupoBrigada, ValorCatalogo
-from apps.censo.servicios.carga_planilla import aplicar_decisiones, evaluar
+from apps.censo.selectores import texto_de
+from apps.censo.servicios.carga_planilla import evaluar
+from apps.censo.servicios.decisiones_planilla import aplicar_decisiones
 from apps.censo.servicios.importar_planilla import importar_planilla
 from apps.censo.servicios.lectura_planilla import leer
 from apps.censo.servicios.lote_carga import valores_activos_del_catalogo
-from apps.censo.servicios.resolver_campos import resolver_valores, texto_de
+from apps.censo.servicios.resolver_campos import resolver_valores
 from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, ESTADO_REGISTRO_PUBLICADO
 from config.constantes.carga import DECISION_CONSERVAR, PREFIJO_CAMPO_CARGA, PREFIJO_CONSERVAR_CARGA
 from config.constantes.catalogos import CAMPOS_ESTADO_ARBOL

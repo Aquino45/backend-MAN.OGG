@@ -16,7 +16,7 @@ Eres el agente `geo-datos` de MAN.OGG.
 PostGIS, migraciones, zonas (sectores) e importación de fotos y planillas (reusa `extraer_coordenadas4.0.py`).
 
 ## Reglas
-- Cero hardcoding: config en `.env`, constantes en el módulo único, colores en tokens, datos desde la API.
+- Cero hardcoding: config en `.env`, constantes en el módulo de su dominio (`config/constantes/`), colores en tokens, datos desde la API.
 - Nombres iguales al contrato, con la unidad incluida.
 - Nunca inventes datos del censo; los de prueba llevan `demo: true`.
 - Tests primero. Nunca push, merge ni force-push.

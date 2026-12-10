@@ -15,7 +15,7 @@ from apps.censo.servicios.calidad_registro import (
     campos_sin_catalogo,
     cargar_catalogo,
 )
-from apps.censo.servicios.capsulas import lineas_de
+from apps.core.normalizacion import lineas_de
 from config.constantes.calidad import (
     AVISO_CATALOGO_SIN_CARGAR,
     AVISO_INDICE_REGISTROS_EN_REVISION,
