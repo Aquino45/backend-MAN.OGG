@@ -1,7 +1,7 @@
-"""Panel de administración temporal (la v1 usa el admin de Django).
+"""Panel de los árboles: se ven y se editan con el mapa, y «Eliminar» manda a la papelera.
 
-Aquí se ven y se editan árboles y sectores con el mapa, se manda a la papelera en vez de borrar y
-cada cambio queda en el historial. Los permisos de cada rol vienen de la migración de grupos.
+Cada cambio queda en el historial y la acción de borrado pide el motivo. Los permisos de cada rol
+vienen de la migración de grupos.
 """
 
 from django import forms
@@ -13,19 +13,15 @@ from django.urls import reverse
 from simple_history.admin import SimpleHistoryAdmin
 from unfold.admin import ModelAdmin
 
-from apps.censo import (
-    admin_capsulas,  # noqa: F401  (registra las cápsulas en el panel)
-    admin_carga,  # noqa: F401  (registra «Cargar planilla» en el panel)
-)
-from apps.censo.admin_calidad import (
+from apps.censo.admin.calidad import (
     FIELDSET_ESTADO_REGISTRO,
     CalidadDelRegistroAdmin,
     FiltroEstadoRegistro,
 )
-from apps.censo.admin_catalogos import ColumnasDeEspecie
-from apps.censo.admin_geometrias import FIELDSET_UBICACION, UbicacionDelArbolAdmin
-from apps.censo.admin_listas import ChipsDeEstado, filtro_relacionado
-from apps.censo.models import Arbol, ArbolEnPapelera
+from apps.censo.admin.catalogos import ColumnasDeEspecie
+from apps.censo.admin.listas import ChipsDeEstado, filtro_relacionado
+from apps.censo.admin.ubicacion import FIELDSET_UBICACION, UbicacionDelArbolAdmin
+from apps.censo.models import Arbol
 from apps.censo.servicios import papelera
 from config.constantes.general import TOPE_DESTACADOS_POR_SECTOR
 from config.constantes.panel import (
@@ -34,14 +30,8 @@ from config.constantes.panel import (
     CAMPOS_FUERA_DE_LA_REVERSION,
     DESCRIPCION_DESTACADO_ADMIN,
     MENSAJE_MOTIVO_OBLIGATORIO,
-    MENSAJE_RESTAURADO_SIN_DESTACADO,
     PAGINA_ADMIN,
-    TITULO_ADMIN,
 )
-
-admin.site.site_header = TITULO_ADMIN
-admin.site.site_title = TITULO_ADMIN
-admin.site.index_title = TITULO_ADMIN
 
 FormularioDeAcciones = type(
     "FormularioDeAcciones",
@@ -240,70 +230,3 @@ class ArbolAdmin(
     @staticmethod
     def _motivo(request):
         return request.POST.get(CAMPO_MOTIVO_ELIMINACION, "").strip()
-
-
-@admin.register(ArbolEnPapelera)
-class PapeleraAdmin(ChipsDeEstado, ColumnasDeEspecie, ModelAdmin):
-    """Los árboles eliminados: quién, cuándo y por qué. Se restauran o se eliminan en definitiva."""
-
-    list_display = (
-        "codigo",
-        "miniatura",
-        "sector",
-        "nombre_comun",
-        "eliminado_por",
-        "eliminado_en",
-        "motivo_eliminacion",
-    )
-    list_filter = (filtro_relacionado("sector", "sector"),)
-    list_per_page = PAGINA_ADMIN
-    search_fields = (
-        "codigo",
-        "especie__nombre_comun",
-        "especie__nombre_cientifico",
-        "especie__alias",
-        "motivo_eliminacion",
-    )
-    list_select_related = ("sector", "especie", "eliminado_por")
-    ordering = ("-eliminado_en",)
-    actions = ["restaurar"]
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        """La papelera solo se mira: no se edita (restaurar es una acción aparte)."""
-        return False
-
-    def has_restaurar_permission(self, request):
-        return request.user.has_perm(f"{self.opts.app_label}.change_arbolenpapelera")
-
-    def get_actions(self, request):
-        acciones = super().get_actions(request)
-        if "delete_selected" in acciones:
-            funcion, nombre, _ = acciones["delete_selected"]
-            acciones["delete_selected"] = (funcion, nombre, "Eliminar definitivamente")
-        return acciones
-
-    @admin.action(description="Restaurar los árboles elegidos", permissions=["restaurar"])
-    def restaurar(self, request, queryset):
-        claves = list(queryset.values_list("pk", flat=True))
-        for arbol in Arbol.todos.filter(pk__in=claves):
-            resultado = papelera.restaurar(arbol, request.user)
-            if resultado.perdio_destacado:
-                aviso = MENSAJE_RESTAURADO_SIN_DESTACADO.format(
-                    codigo=arbol.codigo, tope=TOPE_DESTACADOS_POR_SECTOR
-                )
-                self.message_user(request, aviso, messages.WARNING)
-        self.message_user(request, f"{len(claves)} árbol(es) restaurado(s).", messages.SUCCESS)
-
-    def delete_model(self, request, obj):
-        self.delete_queryset(request, [obj])
-
-    def delete_queryset(self, request, queryset):
-        """Eliminar en definitiva: se pasa por el servicio para dejar el rastro en el historial."""
-        for proxy in list(queryset):
-            try:
-                papelera.eliminar_definitivamente(Arbol.todos.get(pk=proxy.pk), request.user)
-            except ValueError as error:
-                self.message_user(request, str(error), messages.ERROR)

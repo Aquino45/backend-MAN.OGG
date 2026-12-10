@@ -8,6 +8,7 @@ from django.conf import settings as ajustes
 from django.core.cache import cache
 from django.test import Client
 from django.urls import clear_url_caches
+from rest_framework.exceptions import MethodNotAllowed
 
 from apps.core.seguridad import LimiteAnonimo, SoloLectura
 
@@ -34,7 +35,7 @@ def test_get_a_salud_pasa(cliente_api, url_salud):
 def test_escritura_a_salud_se_rechaza_con_detail(cliente_api, url_salud, metodo):
     respuesta = getattr(cliente_api, metodo)(url_salud, {}, format="json")
 
-    assert respuesta.status_code in (403, 405)
+    assert respuesta.status_code == 405
     assert list(respuesta.json()) == ["detail"]
 
 
@@ -42,7 +43,7 @@ def test_escritura_a_salud_se_rechaza_con_detail(cliente_api, url_salud, metodo)
 def test_escritura_explica_que_la_api_es_de_solo_lectura(cliente_api, url_salud):
     respuesta = cliente_api.post(url_salud, {}, format="json")
 
-    assert respuesta.status_code == 403
+    assert respuesta.status_code == 405
     assert respuesta.json() == {"detail": SoloLectura.message}
 
 
@@ -66,7 +67,8 @@ def test_solo_lectura_deja_pasar_los_metodos_seguros(rf, metodo):
 def test_solo_lectura_rechaza_los_metodos_de_escritura(rf, metodo):
     peticion = getattr(rf, metodo)("/")
 
-    assert SoloLectura().has_permission(peticion, None) is False
+    with pytest.raises(MethodNotAllowed):
+        SoloLectura().has_permission(peticion, None)
 
 
 def test_la_tasa_de_anonimos_sale_de_api_limite_anonimo():
