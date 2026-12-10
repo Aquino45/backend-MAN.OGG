@@ -13,8 +13,8 @@ from django.core.management.base import CommandError
 from openpyxl import Workbook
 
 from apps.censo.models import Arbol, ValorCatalogo
+from apps.censo.selectores import texto_de
 from apps.censo.servicios.importar_planilla import importar_planilla
-from apps.censo.servicios.resolver_campos import texto_de
 from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, ESTADO_REGISTRO_PUBLICADO
 from config.constantes.general import SRID_UTM_CENSO
 from config.constantes.planilla import HOJA_PLANILLA

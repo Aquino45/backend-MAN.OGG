@@ -9,14 +9,10 @@ import hashlib
 from django.db import transaction
 
 from apps.censo.models import Arbol, Especie, FilaCarga, LoteCarga, ValorCatalogo
-from apps.censo.servicios.carga_planilla import aplicar_decisiones, evaluar
-from apps.censo.servicios.lectura_planilla import (
-    ENCABEZADO_POR_CAMPO,
-    PlanillaLeida,
-    a_json,
-    numero_de,
-    texto_de,
-)
+from apps.censo.servicios.carga_planilla import evaluar
+from apps.censo.servicios.conversiones_planilla import a_json, numero_de, texto_de
+from apps.censo.servicios.decisiones_planilla import aplicar_decisiones
+from apps.censo.servicios.lectura_planilla import ENCABEZADO_POR_CAMPO, PlanillaLeida
 from config.constantes.carga import (
     CLASIFICACION_CAMPOS_VACIOS,
     CLASIFICACION_DUPLICADO,
