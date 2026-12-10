@@ -12,9 +12,11 @@ from django.core.management import call_command
 from django.urls import reverse
 
 from apps.censo.models import Arbol, GrupoBrigada, LoteCarga
-from apps.censo.servicios.carga_planilla import aplicar_decisiones, evaluar
+from apps.censo.servicios.carga_planilla import evaluar
+from apps.censo.servicios.conversiones_planilla import entero_sector
+from apps.censo.servicios.decisiones_planilla import aplicar_decisiones
 from apps.censo.servicios.importar_planilla import importar_planilla
-from apps.censo.servicios.lectura_planilla import entero_sector, leer
+from apps.censo.servicios.lectura_planilla import leer
 from config.constantes.carga import (
     CLASIFICACION_INCONSISTENTE,
     CLASIFICACION_LISTO,

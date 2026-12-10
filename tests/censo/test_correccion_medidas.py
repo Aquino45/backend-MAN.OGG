@@ -8,7 +8,7 @@ from django.core.management import call_command
 from openpyxl import Workbook
 
 from apps.censo.models import Arbol
-from apps.censo.servicios.lectura_planilla import numero_de
+from apps.censo.servicios.conversiones_planilla import numero_de
 
 pytestmark = pytest.mark.django_db
 

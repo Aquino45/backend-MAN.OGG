@@ -1,7 +1,7 @@
-"""Cápsulas de ayuda de la cartilla: armado por árbol y carga inicial del contenido.
+"""Carga inicial de las cápsulas de ayuda de la cartilla.
 
-Armar es puro: recibe el árbol y el contenido ya leído, y no consulta la BD. Cargar valida el
-archivo entero antes de escribir nada, crea lo que falta y se puede repetir sin duplicar.
+Valida el archivo entero antes de escribir nada, crea lo que falta y se puede repetir sin
+duplicar. El armado de las cápsulas por árbol vive en `apps.censo.selectores.capsulas`.
 """
 
 import json
@@ -11,9 +11,8 @@ from pathlib import Path
 from django.db import transaction
 
 from apps.censo.models import AyudaCampo, Especie, ValorCatalogo
-from apps.censo.servicios.normalizacion import lineas_de, normalizar
-from apps.censo.servicios.resolver_campos import texto_de
 from apps.censo.servicios.validar_especie import validar_nombres_de_ficha
+from apps.core.normalizacion import normalizar
 from config.constantes.catalogos import (
     CAMPOS_CATALOGADOS,
     CAMPOS_CON_AYUDA,
@@ -28,57 +27,6 @@ CAMPOS_DE_FICHA_EN_ESPECIE = ("beneficios", "dato_curioso", "cuidados", "fuente_
 
 SECCIONES = ("ayuda_campos", "valores", "fichas_especie")
 """Listas que debe traer el archivo de cápsulas."""
-
-
-def armar_capsulas(arbol, ayudas, valores):
-    """Una cápsula por cada ayuda activa, en su orden (y después por campo).
-
-    `en_este_arbol` es la explicación del valor activo del catálogo que coincide, normalizado,
-    con el valor que tiene el árbol en ese campo; `None` si el campo no es del árbol, está
-    vacío o su valor no está en el catálogo.
-    """
-    explicaciones = {
-        (valor.campo, normalizar(valor.valor)): valor.explicacion
-        for valor in valores
-        if valor.activo
-    }
-    activas = sorted((a for a in ayudas if a.activo), key=lambda a: (a.orden, a.campo))
-    return [
-        {
-            "campo": ayuda.campo,
-            "titulo": ayuda.titulo,
-            "que_es": ayuda.que_es,
-            "en_este_arbol": _explicacion_del_valor(arbol, ayuda.campo, explicaciones),
-        }
-        for ayuda in activas
-    ]
-
-
-def _explicacion_del_valor(arbol, campo, explicaciones):
-    if campo not in CAMPOS_CATALOGADOS:
-        return None
-    valor = texto_de(arbol, campo)
-    return explicaciones.get((campo, normalizar(valor))) if isinstance(valor, str) else None
-
-
-def buscar_ficha(arbol):
-    """La ficha de la especie del árbol, con la forma del contrato, o `None`.
-
-    Sale de la especie del árbol y solo si su ficha está publicada.
-    """
-    especie = arbol.especie
-    if especie is None or not especie.ficha_publicada:
-        return None
-    return {
-        "nombre_cientifico": especie.nombre_cientifico,
-        "nombre_comun": especie.nombre_comun,
-        "beneficios": lineas_de(especie.beneficios),
-        "dato_curioso": especie.dato_curioso,
-        "cuidados": especie.cuidados,
-        "fuente": especie.fuente_ficha,
-        "historia": especie.historia,
-        "datos_curiosos": lineas_de(especie.datos_curiosos),
-    }
 
 
 # --- carga inicial ----------------------------------------------------------------------------

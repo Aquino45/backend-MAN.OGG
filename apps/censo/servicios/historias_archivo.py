@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 
-from apps.censo.servicios.normalizacion import normalizar
+from apps.core.normalizacion import normalizar
 from config.constantes.catalogos import CONFIANZA_BAJA, CONFIANZAS_FICHA
 
 CLAVES_FICHA = frozenset(
