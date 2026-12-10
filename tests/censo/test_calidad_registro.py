@@ -9,6 +9,7 @@ from django.contrib.gis.geos import Point, Polygon
 from django.core.management import call_command
 
 from apps.censo.models import Arbol, ValorCatalogo
+from apps.censo.selectores import texto_de
 from apps.censo.servicios.calidad_registro import (
     CAMPOS_DEL_ESTADO,
     aplicar,
@@ -19,8 +20,7 @@ from apps.censo.servicios.calidad_registro import (
     recalcular_calidad,
     valores_fuera_del_catalogo,
 )
-from apps.censo.servicios.capsulas import normalizar
-from apps.censo.servicios.resolver_campos import texto_de
+from apps.core.normalizacion import normalizar
 from config.constantes.calidad import (
     CAMPOS_OBLIGATORIOS_CALIDAD,
     CAMPOS_OPCIONALES_CALIDAD,

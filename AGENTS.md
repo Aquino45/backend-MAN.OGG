@@ -22,7 +22,7 @@ Dónde va cada archivo (capas, árbol y reglas): [`docs/ARQUITECTURA.md`](docs/A
 
 ## 3. Cero hardcoding
 - Configuración y secretos: `.env` + `.env.example`.
-- Constantes de negocio en `config/constantes.py`. Configuración y secretos en `.env` (documentado en `.env.example`), leídos en `settings.py`.
+- Constantes de negocio en `config/constantes/`, un módulo por dominio (`config/constantes/<dominio>.py`). Configuración y secretos en `.env` (documentado en `.env.example`), leídos en `settings.py`.
 - Colores, tipografía y espacios: tokens en `src/styles/tokens.css` (front). Ningún hex suelto en los componentes.
 - Datos (sectores, árboles, catálogos): salen de la BD por la API, nunca de listas escritas en el código.
 - URLs y puertos salen del entorno, nunca `localhost` escrito a mano.
