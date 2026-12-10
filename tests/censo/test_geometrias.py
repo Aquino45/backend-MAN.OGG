@@ -4,7 +4,7 @@ import pytest
 from django.contrib.gis.geos import Point
 
 from apps.censo.models import Sector
-from apps.censo.servicios import geometrias
+from apps.censo.servicios import geometrias, mapa_del_panel
 from apps.censo.servicios.papelera import mover_a_papelera
 from config.constantes.general import SRID_MAPA, SRID_UTM_CENSO
 from config.constantes.geometrias import MARGEN_CAMPUS_M
@@ -121,7 +121,7 @@ def test_el_contexto_trae_los_cinco_sectores_y_los_arboles_en_grados(sectores):
     arbol_evaluado("S01-A001")
     arbol_evaluado("S02-A001", sector_id=2)
 
-    por_tipo = clasificar(geometrias.contexto_del_mapa())
+    por_tipo = clasificar(mapa_del_panel.contexto_del_mapa())
 
     assert len(por_tipo["sector"]) == 5
     assert {e["properties"]["nombre"] for e in por_tipo["sector"]} == set(
@@ -136,7 +136,7 @@ def test_el_contexto_del_arbol_deja_fuera_al_arbol_que_se_edita(sectores):
     editado = arbol_evaluado("S01-A001")
     arbol_evaluado("S01-A002")
 
-    por_tipo = clasificar(geometrias.contexto_del_mapa(arbol_id=editado.pk))
+    por_tipo = clasificar(mapa_del_panel.contexto_del_mapa(arbol_id=editado.pk))
 
     assert len(por_tipo["sector"]) == 5
     assert [e["properties"]["codigo"] for e in por_tipo["arbol"]] == ["S01-A002"]
@@ -146,7 +146,7 @@ def test_el_contexto_del_sector_trae_los_vecinos_y_solo_los_arboles_de_ese_secto
     arbol_evaluado("S01-A001")
     arbol_evaluado("S02-A001", sector_id=2)
 
-    por_tipo = clasificar(geometrias.contexto_del_mapa(sector_id=1))
+    por_tipo = clasificar(mapa_del_panel.contexto_del_mapa(sector_id=1))
 
     assert sorted(e["properties"]["id"] for e in por_tipo["sector"]) == [2, 3, 4, 5]
     assert [e["properties"]["codigo"] for e in por_tipo["arbol"]] == ["S01-A001"]
@@ -157,6 +157,6 @@ def test_el_contexto_no_trae_arboles_de_la_papelera_ni_sin_ubicacion(sectores, u
     arbol_evaluado("S01-A002", ubicacion=None)
     mover_a_papelera(en_papelera, usuario_editor, "Prueba")
 
-    por_tipo = clasificar(geometrias.contexto_del_mapa())
+    por_tipo = clasificar(mapa_del_panel.contexto_del_mapa())
 
     assert "arbol" not in por_tipo

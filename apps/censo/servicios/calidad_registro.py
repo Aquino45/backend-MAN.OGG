@@ -7,20 +7,23 @@ mano.
 """
 
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
 
 from apps.censo.models import Arbol, ValorCatalogo
-from apps.censo.servicios.normalizacion import normalizar
-from apps.censo.servicios.resolver_campos import RELACIONES_DEL_ARBOL, texto_de
+from apps.censo.selectores.textos import RELACIONES_DEL_ARBOL, texto_de
+from apps.censo.servicios.medidas_en_rango import (
+    a_numero,
+    pasar_a_nota_las_medidas_fuera_de_rango,
+    rango_incumplido,
+)
+from apps.core.normalizacion import esta_vacio, normalizar
 from config.constantes.calidad import (
     AVISO_CATALOGO_SIN_CARGAR,
     CAMPOS_OBLIGATORIOS_CALIDAD,
     ESTADO_REGISTRO_EN_REVISION,
     ESTADO_REGISTRO_PUBLICADO,
     ETIQUETAS_CAMPOS_CALIDAD,
-    FORMATO_NOTA_MEDIDA_FUERA_DE_RANGO,
     MOTIVO_ARBOL_MUERTO,
     MOTIVO_FALTA_DATO,
     MOTIVO_FUERA_DE_RANGO,
@@ -29,15 +32,11 @@ from config.constantes.calidad import (
     MOTIVO_NO_ES_NUMERO,
     NOMBRE_HOJA_MUERTOS,
     RANGOS_MEDIDAS,
-    TEXTO_RANGO_DESDE,
-    TEXTO_RANGO_HASTA,
-    TEXTO_RANGO_MAS_DE,
     TIPO_INDIVIDUO_MUERTO,
 )
 from config.constantes.catalogos import CAMPOS_CATALOGADOS, CAMPOS_TEXTO_RESUELTOS
 from config.constantes.general import SEPARADOR_DE_LINEAS
 from config.constantes.geometrias import TOLERANCIA_FUERA_DE_SECTOR_M
-from config.constantes.planilla import SEPARADOR_NOTAS
 
 CAMPOS_EVALUADOS = (
     *CAMPOS_OBLIGATORIOS_CALIDAD,
@@ -112,7 +111,7 @@ def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
     for campo in CAMPOS_EVALUADOS:
         if campo in textos:
             motivos.append(_motivo(campo, MOTIVO_NO_ES_NUMERO, texto=textos[campo]))
-        elif _vacio(_valor_de(arbol, campo)):
+        elif esta_vacio(_valor_de(arbol, campo)):
             if campo in CAMPOS_OBLIGATORIOS_CALIDAD:
                 motivos.append(_motivo(campo, MOTIVO_FALTA_DATO))
         elif campo in RANGOS_MEDIDAS:
@@ -143,37 +142,13 @@ def aplicar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
         catalogo = cargar_catalogo()
     if geom_sector is None and arbol.sector_id is not None:
         geom_sector = arbol.sector.geom
-    _pasar_a_nota_las_medidas_fuera_de_rango(arbol)
+    pasar_a_nota_las_medidas_fuera_de_rango(arbol)
     motivos = evaluar(arbol, catalogo, geom_sector, textos_no_numericos)
     arbol.es_muerto = es_arbol_muerto(arbol)
     arbol.estado_registro = ESTADO_REGISTRO_EN_REVISION if motivos else ESTADO_REGISTRO_PUBLICADO
     arbol.motivos_revision = SEPARADOR_DE_LINEAS.join(str(motivo) for motivo in motivos)
     _normalizar_co2_simulado(arbol)
     return motivos
-
-
-def _pasar_a_nota_las_medidas_fuera_de_rango(arbol):
-    """Una medida opcional fuera de su rango no se guarda: queda como nota en `observaciones`.
-
-    No bloquea el registro (decisión del stakeholder, 09/12/2026). Repetirlo no cambia nada.
-    """
-    notas = []
-    for campo in RANGOS_MEDIDAS:
-        numero = _a_numero(getattr(arbol, campo))
-        rango = None if numero is None else rango_incumplido(campo, numero)
-        if rango is not None:
-            valor = f"{numero:f}"
-            valor = valor.rstrip("0").rstrip(".") if "." in valor else valor
-            etiqueta = ETIQUETAS_CAMPOS_CALIDAD[campo]
-            notas.append(
-                FORMATO_NOTA_MEDIDA_FUERA_DE_RANGO.format(
-                    etiqueta=etiqueta, valor=valor, rango=rango
-                )
-            )
-            setattr(arbol, campo, None)
-    if notas:
-        partes = [arbol.observaciones, *notas]
-        arbol.observaciones = SEPARADOR_NOTAS.join(p for p in partes if p)
 
 
 def _normalizar_co2_simulado(arbol):
@@ -223,10 +198,6 @@ def _estado_de(arbol):
     return tuple(getattr(arbol, campo) for campo in CAMPOS_DEL_ESTADO)
 
 
-def _vacio(valor):
-    return valor is None or (isinstance(valor, str) and not valor.strip())
-
-
 def _valor_de(arbol, campo):
     """El dato del árbol; los nombres, estados y la brigada se leen como texto desde sus tablas."""
     return texto_de(arbol, campo) if campo in CAMPOS_TEXTO_RESUELTOS else getattr(arbol, campo)
@@ -237,38 +208,15 @@ def _motivo(campo, plantilla, **datos):
     return Motivo(campo, plantilla.format(etiqueta=etiqueta, **datos))
 
 
-def rango_incumplido(campo, numero):
-    """El rango permitido de la medida, en texto, si `numero` cae fuera de él; si no, None."""
-    minimo, minimo_incluido, maximo = RANGOS_MEDIDAS[campo]
-    debajo = numero < minimo or (numero == minimo and not minimo_incluido)
-    if not (debajo or (maximo is not None and numero > maximo)):
-        return None
-    piezas = [(TEXTO_RANGO_DESDE if minimo_incluido else TEXTO_RANGO_MAS_DE).format(minimo=minimo)]
-    if maximo is not None:
-        piezas.append(TEXTO_RANGO_HASTA.format(maximo=maximo))
-    return " ".join(piezas)
-
-
 def _motivos_de_medida(campo, valor):
     """Motivo si la medida no es un número o cae fuera de su rango."""
-    numero = _a_numero(valor)
+    numero = a_numero(valor)
     if numero is None:
         return [_motivo(campo, MOTIVO_NO_ES_NUMERO, texto=valor)]
     rango = rango_incumplido(campo, numero)
     if rango is not None:
         return [_motivo(campo, MOTIVO_FUERA_DE_RANGO, valor=format(numero, "f"), rango=rango)]
     return []
-
-
-def _a_numero(valor):
-    """El valor como Decimal, o None si no es un número finito."""
-    if isinstance(valor, bool):
-        return None
-    try:
-        numero = Decimal(str(valor).strip().replace(",", "."))
-    except InvalidOperation:
-        return None
-    return numero if numero.is_finite() else None
 
 
 def valores_fuera_del_catalogo(arbol, catalogo):
@@ -282,7 +230,7 @@ def valores_fuera_del_catalogo(arbol, catalogo):
     for campo in CAMPOS_CATALOGADOS:
         valor = texto_de(arbol, campo)
         permitidos = catalogo.get(campo)
-        if permitidos and not _vacio(valor) and normalizar(valor) not in permitidos:
+        if permitidos and not esta_vacio(valor) and normalizar(valor) not in permitidos:
             fuera.append((campo, valor))
     return fuera
 

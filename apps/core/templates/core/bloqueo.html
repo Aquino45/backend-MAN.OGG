@@ -1,0 +1,14 @@
+{% load textos_core %}{% textos_bloqueo as textos %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ textos.titulo }}</title>
+</head>
+<body>
+  <main>
+    <h1>{{ textos.titulo }}</h1>
+    <p>{{ textos.mensaje }} {{ textos.antes }} {% widthratio cooloff_timedelta.total_seconds textos.segundos_por_minuto 1 %} {{ textos.despues }}</p>
+  </main>
+</body>
+</html>

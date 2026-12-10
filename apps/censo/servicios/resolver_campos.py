@@ -4,30 +4,23 @@ La planilla trae nombres, estados y brigada como texto. Aquí cada texto se busc
 mayúsculas, tildes ni espacios de más), en la especie, el catálogo o el grupo que corresponde.
 Lo que no coincide con una sola fila no se inventa: queda en `valores_originales` del árbol.
 
-`texto_de` hace el camino contrario: el texto de un dato del árbol, que es el que usan la regla de
-calidad, las cápsulas y la API. Una sola implementación para todos.
+El camino contrario, el texto de un dato del árbol (`texto_de`), es una lectura y vive en
+`apps.censo.selectores.textos`.
 """
 
 from apps.censo.models import Arbol, Brigada, Especie, GrupoBrigada, ValorCatalogo
-from apps.censo.servicios.normalizacion import lineas_de, normalizar
+from apps.censo.selectores.textos import texto_de_especie
+from apps.core.normalizacion import esta_vacio, lineas_de, normalizar
 from config.constantes.catalogos import (
     CAMPO_BRIGADA,
     CAMPO_GRUPO,
-    CAMPO_ORIGEN,
     CAMPOS_DE_ESPECIE,
     CAMPOS_ESTADO_ARBOL,
     CAMPOS_TEXTO_RESUELTOS,
 )
 
-RELACIONES_DEL_ARBOL = ("especie__origen", "grupo__brigada", *CAMPOS_ESTADO_ARBOL)
-"""Lo que se trae junto con el árbol (`select_related`) para leer sus textos sin más consultas."""
-
 CAMPOS_DE_NOMBRE = ("nombre_cientifico", "nombre_comun")
 """Nombres con los que se busca la especie, en orden: primero el científico."""
-
-
-def _vacio(valor):
-    return valor is None or (isinstance(valor, str) and not valor.strip())
 
 
 class Resolutor:
@@ -45,7 +38,7 @@ class Resolutor:
                 *lineas_de(especie.alias),
             ]
             for nombre in nombres:
-                if not _vacio(nombre):
+                if not esta_vacio(nombre):
                     self.especies_por_nombre.setdefault(normalizar(nombre), {})[especie.pk] = (
                         especie
                     )
@@ -138,13 +131,13 @@ class Resolutor:
         """
         brigada = self.brigadas.get(normalizar(texto_brigada)) if texto_brigada else None
         grupo = self.grupo(texto_grupo, brigada)
-        if grupo is None and _vacio(texto_grupo):
+        if grupo is None and esta_vacio(texto_grupo):
             grupo = self.grupo(texto_brigada)
         sin_resolver = []
-        if not _vacio(texto_grupo) and grupo is None:
+        if not esta_vacio(texto_grupo) and grupo is None:
             sin_resolver.append(CAMPO_GRUPO)
         brigada_conocida = brigada is not None or self.grupo(texto_brigada) is not None
-        if not _vacio(texto_brigada) and not brigada_conocida:
+        if not esta_vacio(texto_brigada) and not brigada_conocida:
             sin_resolver.append(CAMPO_BRIGADA)
         return grupo, sin_resolver
 
@@ -156,13 +149,15 @@ class Resolutor:
             (CAMPO_GRUPO, None if grupo is None else grupo.nombre),
         ):
             texto = valores.get(campo)
-            if not _vacio(texto) and (grupo is None or normalizar(texto) != normalizar(canonico)):
+            if not esta_vacio(texto) and (
+                grupo is None or normalizar(texto) != normalizar(canonico)
+            ):
                 originales[campo] = texto
 
     @staticmethod
     def _campo_de_nombre(valores):
         """El campo con el que se busca la especie: el científico y, sin él, el común."""
-        return next((c for c in CAMPOS_DE_NOMBRE if not _vacio(valores.get(c))), None)
+        return next((c for c in CAMPOS_DE_NOMBRE if not esta_vacio(valores.get(c))), None)
 
     def _especie_de(self, valores):
         """La especie del nombre científico; sin nombre científico, la del nombre común."""
@@ -179,15 +174,6 @@ class Resolutor:
             canonico = texto_de_especie(especie, campo)
             if especie is None or normalizar(texto) != normalizar(canonico):
                 originales[campo] = texto
-
-
-def texto_de_especie(especie, campo):
-    """El texto de un dato que viene de la especie (nombre o origen), o None."""
-    if especie is None:
-        return None
-    if campo == CAMPO_ORIGEN:
-        return None if especie.origen is None else especie.origen.valor
-    return getattr(especie, campo)
 
 
 def resolver_especie(texto, resolutor=None):
@@ -208,31 +194,6 @@ def resolver_grupo(texto, resolutor=None):
 def resolver_valores(valores, resolutor=None):
     """Resuelve los textos de `valores` (ver `Resolutor.resolver`)."""
     return (resolutor or Resolutor.desde_bd()).resolver(valores)
-
-
-def texto_de(arbol, campo):
-    """El texto de un dato del árbol: lo que dicen sus tablas y, si falta, lo que trajo la planilla.
-
-    Nombres y origen salen de la especie; los estados, de su valor del catálogo; la brigada y el
-    grupo, del grupo. Para cualquier otro campo devuelve el atributo del árbol.
-    """
-    if campo not in (*CAMPOS_TEXTO_RESUELTOS, CAMPO_GRUPO):
-        return getattr(arbol, campo)
-    valor = _de_las_tablas(arbol, campo)
-    if _vacio(valor):
-        return (arbol.valores_originales or {}).get(campo)
-    return valor
-
-
-def _de_las_tablas(arbol, campo):
-    if campo in CAMPOS_DE_ESPECIE:
-        return texto_de_especie(arbol.especie, campo)
-    if campo == CAMPO_BRIGADA:
-        return None if arbol.grupo is None else arbol.grupo.brigada.nombre
-    if campo == CAMPO_GRUPO:
-        return None if arbol.grupo is None else arbol.grupo.nombre
-    catalogado = getattr(arbol, campo)
-    return None if catalogado is None else catalogado.valor
 
 
 def nombre_cientifico_de(valores):
@@ -297,7 +258,7 @@ def _referencias_con_texto_sin_resolver(valores):
         referencia
         for referencia, campos in textos_de_referencia.items()
         if valores.get(referencia) is None
-        and any(not _vacio(originales.get(campo)) for campo in campos)
+        and any(not esta_vacio(originales.get(campo)) for campo in campos)
     ]
 
 

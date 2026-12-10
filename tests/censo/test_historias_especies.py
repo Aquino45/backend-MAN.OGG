@@ -12,8 +12,7 @@ from django.db import IntegrityError, transaction
 from django.urls import reverse
 
 from apps.censo.models import Arbol, Especie
-from apps.censo.selectores import arbol_por_codigo
-from apps.censo.servicios.capsulas import buscar_ficha
+from apps.censo.selectores import arbol_por_codigo, buscar_ficha
 from tests.censo.conftest import arbol_de_prueba
 
 RUTA_HISTORIAS = Path(__file__).resolve().parents[2] / "datos" / "especies" / "historias-v0.json"
