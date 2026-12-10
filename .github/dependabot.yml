@@ -1,0 +1,19 @@
+# Dependabot: una vez por semana propone subir las dependencias que quedaron atrás.
+# Cada propuesta es un PR normal: pasa por el CI y la aprueba el Code Owner.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "[DEP]"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "[DEP]"

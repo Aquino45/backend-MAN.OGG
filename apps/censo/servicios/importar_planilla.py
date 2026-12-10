@@ -9,7 +9,8 @@ from dataclasses import dataclass, field
 
 from django.db import transaction
 
-from apps.censo.servicios.carga_planilla import aplicar_decisiones, evaluar
+from apps.censo.servicios.carga_planilla import evaluar
+from apps.censo.servicios.decisiones_planilla import aplicar_decisiones
 from apps.censo.servicios.lectura_planilla import leer
 from apps.censo.servicios.resultados_carga import (
     ArbolFueraDeSector,
