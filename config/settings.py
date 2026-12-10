@@ -4,6 +4,7 @@ from pathlib import Path
 
 import environ
 
+from config.constantes.fotos import CARPETA_MEDIOS, URL_MEDIOS
 from config.unfold import UNFOLD  # noqa: F401  (Unfold lee `settings.UNFOLD`)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -127,5 +128,7 @@ SIMPLE_HISTORY_HISTORY_CHANGE_REASON_USE_TEXT_FIELD = True
 """La razón de cada versión del historial lleva el motivo completo (texto largo)."""
 
 STATIC_URL = "static/"
+MEDIA_URL = URL_MEDIOS
+MEDIA_ROOT = BASE_DIR / CARPETA_MEDIOS
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

@@ -7,6 +7,9 @@ Aquí no se sabe de HTTP ni se escribe en la BD. Las coordenadas se guardan en U
 entregan en WGS 84 (`SRID_MAPA`), transformadas por PostGIS; el redondeo lo hace el serializer.
 """
 
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib.gis.db.models.functions import Transform
 from django.db.models import Count, F, Q, TextField
 from django.db.models.fields.json import KeyTextTransform
@@ -17,6 +20,7 @@ from apps.censo.servicios.capsulas import armar_capsulas, buscar_ficha
 from apps.censo.servicios.resolver_campos import RELACIONES_DEL_ARBOL
 from config.constantes.calidad import ESTADO_REGISTRO_PUBLICADO
 from config.constantes.catalogos import CAMPO_ORIGEN, CAMPOS_CATALOGADOS, CAMPOS_ESTADO_ARBOL
+from config.constantes.fotos import CARPETA_FOTOS, EXTENSION_FOTO, SUFIJO_MINIATURA
 from config.constantes.general import SRID_MAPA
 
 
@@ -186,3 +190,20 @@ def valores_fuera_del_catalogo():
 def _con_ubicacion_mapa():
     """Anotación común: la ubicación del árbol transformada a WGS 84."""
     return {"ubicacion_mapa": Transform("ubicacion", SRID_MAPA)}
+
+
+def fotos_de_arboles():
+    """Las fotos publicadas, por `uid`: `{uid: {"foto": ruta, "miniatura": ruta}}`.
+
+    Un árbol entra solo si tiene los dos archivos en los medios (los deja `importar_fotos`).
+    """
+    carpeta = Path(settings.MEDIA_ROOT) / CARPETA_FOTOS
+    nombres = {ruta.name for ruta in carpeta.glob(f"*{EXTENSION_FOTO}")}
+    base = f"{settings.MEDIA_URL}{CARPETA_FOTOS}/"
+    fotos = {}
+    for nombre in nombres:
+        uid = nombre.removesuffix(EXTENSION_FOTO)
+        miniatura = f"{uid}{SUFIJO_MINIATURA}{EXTENSION_FOTO}"
+        if miniatura in nombres:
+            fotos[uid] = {"foto": base + nombre, "miniatura": base + miniatura}
+    return fotos

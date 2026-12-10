@@ -1,7 +1,11 @@
 """Controladores del censo. Delgados: validan la ruta, piden al selector y devuelven el DTO."""
 
 import re
+from pathlib import Path
 
+from django.conf import settings
+from django.http import Http404
+from django.views.static import serve
 from rest_framework.decorators import api_view
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
@@ -15,9 +19,22 @@ from apps.censo.selectores import (
     arbol_por_codigo,
     arboles_de_sector,
     conteos_por_sector_y_especie,
+    fotos_de_arboles,
     sectores_con_total,
 )
+from config.constantes.fotos import CARPETA_FOTOS, EXTENSION_FOTO
 from config.constantes.general import PATRON_CODIGO_ARBOL
+
+
+def _contexto_con_fotos(request):
+    return {"request": request, "fotos": fotos_de_arboles()}
+
+
+def foto_de_arbol(request, nombre):
+    """Un archivo de foto publicado; nada más de los medios se sirve."""
+    if not nombre.endswith(EXTENSION_FOTO):
+        raise Http404
+    return serve(request, nombre, document_root=Path(settings.MEDIA_ROOT) / CARPETA_FOTOS)
 
 
 @api_view(["GET"])
@@ -32,7 +49,8 @@ def arboles_de_un_sector(request, sector_id):
     arboles = arboles_de_sector(sector_id)
     if arboles is None:
         raise NotFound()
-    return Response(ArbolResumenColeccionSerializer(arboles).data)
+    contexto = _contexto_con_fotos(request)
+    return Response(ArbolResumenColeccionSerializer(arboles, context=contexto).data)
 
 
 @api_view(["GET"])
@@ -49,4 +67,4 @@ def arbol(request, codigo):
     arbol_encontrado = arbol_por_codigo(codigo)
     if arbol_encontrado is None:
         raise NotFound()
-    return Response(ArbolSerializer(arbol_encontrado).data)
+    return Response(ArbolSerializer(arbol_encontrado, context=_contexto_con_fotos(request)).data)
