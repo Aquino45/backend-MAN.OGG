@@ -2,7 +2,7 @@
 
 En especies y brigadas el Administrador hace todo; el Editor agrega, edita y ve (los permisos
 vienen de la migración de roles). Cada guardado pasa por `full_clean()` y queda en el historial.
-Los sectores suman el mapa editable de sus fronteras (`admin_geometrias`); aquí también están las
+Los sectores suman el mapa editable de sus fronteras (`admin/fronteras`); aquí también están las
 columnas que el árbol toma de su especie.
 """
 
@@ -11,10 +11,10 @@ from django.contrib import admin
 from simple_history.admin import SimpleHistoryAdmin
 from unfold.admin import ModelAdmin, TabularInline
 
-from apps.censo.admin_geometrias import FronterasDelSectorAdmin
-from apps.censo.admin_listas import chip_activo, chip_de_ficha, chip_de_revision
+from apps.censo.admin.fronteras import FronterasDelSectorAdmin
+from apps.censo.admin.listas import chip_activo, chip_de_ficha, chip_de_revision
 from apps.censo.models import Brigada, Especie, GrupoBrigada, Sector
-from apps.censo.servicios.resolver_campos import texto_de_especie
+from apps.censo.selectores import texto_de_especie
 from apps.censo.servicios.validar_especie import validar_nombres_de_especie
 from config.constantes.catalogos import CAMPO_ORIGEN, TEXTO_ORIGEN_SIN_DATO
 from config.constantes.panel import ETIQUETAS_COLUMNAS_ADMIN, PAGINA_ADMIN

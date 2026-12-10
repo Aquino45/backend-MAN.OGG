@@ -10,7 +10,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.urls import reverse
 
-from apps.censo.admin_catalogos import EspecieForm
+from apps.censo.admin.catalogos import EspecieForm
 from apps.censo.models import Brigada, Especie, GrupoBrigada, ValorCatalogo
 from apps.censo.servicios.validar_especie import validar_nombres_de_especie
 from config.constantes.catalogos import FORMA_PALMA

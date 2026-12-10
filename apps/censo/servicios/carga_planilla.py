@@ -1,14 +1,14 @@
-"""Carga de la planilla de la brigada en tres pasos que comparten la consola y el panel.
+"""Evaluación de la planilla de la brigada: el paso 2 de los tres de la carga.
 
 `lectura_planilla.leer` abre el .xlsx en memoria. `evaluar` les aplica la regla
-de calidad (`calidad_registro`) y busca duplicados, sin escribir nada. `aplicar_decisiones` guarda
-las filas que entran. El panel guarda el lote entre un paso y otro (`lote_carga`).
+de calidad (`calidad_registro`) y busca duplicados, sin escribir nada. `aplicar_decisiones`
+(en `decisiones_planilla`) guarda las filas que entran. El panel guarda el lote entre un paso y
+otro (`lote_carga`).
 """
 
 import re
 
 from django.contrib.gis.geos import Point
-from django.db import transaction
 
 from apps.censo.models import Arbol, Sector
 from apps.censo.servicios.calidad_registro import (
@@ -18,29 +18,25 @@ from apps.censo.servicios.calidad_registro import (
     buscar_duplicado_por_ubicacion,
     cargar_catalogo,
 )
-from apps.censo.servicios.lectura_planilla import (
-    ENCABEZADO_POR_CAMPO,
+from apps.censo.servicios.conversiones_planilla import (
     entero_sector,
     fecha_de,
     numero_de,
     texto_de,
 )
+from apps.censo.servicios.lectura_planilla import ENCABEZADO_POR_CAMPO
 from apps.censo.servicios.resolver_campos import (
     Resolutor,
     nombre_cientifico_de,
-    valores_sobre_existente,
 )
 from apps.censo.servicios.resultados_carga import (
     ArbolFueraDeSector,
     Evaluacion,
     FilaEvaluada,
-    RegistroEnRevision,
-    ResultadoCarga,
     ValorNoValido,
 )
 from config.constantes.calidad import (
     CO2_PLANILLA_ES_SIMULADO,
-    ESTADO_REGISTRO_EN_REVISION,
     ETIQUETAS_CAMPOS_CALIDAD,
     MOTIVO_DUPLICADO_CODIGO,
     MOTIVO_DUPLICADO_UBICACION,
@@ -51,12 +47,9 @@ from config.constantes.carga import (
     CLASIFICACION_DUPLICADO,
     CLASIFICACION_INCONSISTENTE,
     CLASIFICACION_LISTO,
-    CLASIFICACIONES_CON_PROBLEMA,
-    DECISION_CONSERVAR,
 )
 from config.constantes.catalogos import CAMPO_GRUPO
-from config.constantes.general import PATRON_CODIGO_ARBOL, SEPARADOR_DE_LINEAS, SRID_UTM_CENSO
-from config.constantes.geometrias import TOLERANCIA_MISMA_UBICACION_M
+from config.constantes.general import PATRON_CODIGO_ARBOL, SRID_UTM_CENSO
 from config.constantes.panel import MENSAJE_CODIGO_EN_PAPELERA
 from config.constantes.planilla import (
     CAMPO_COORDENADAS_NO_RECONOCIDAS,
@@ -245,78 +238,3 @@ def _marcar_duplicados(fila, por_codigo, por_ubicacion):
         fila.duplicado = Motivo("ubicacion", MOTIVO_DUPLICADO_UBICACION.format(otro=otro))
     elif clave:
         por_ubicacion[clave] = fila.codigo
-
-
-# --- paso 3: aplicar las decisiones ------------------------------------------------------------
-
-
-def aplicar_decisiones(evaluacion, decisiones, conservar_existentes=False):
-    """Guarda las filas que entran y devuelve qué pasó con cada una.
-
-    `decisiones` es `{número de fila: conservar | descartar}`. Una fila lista entra sin decisión;
-    una con campos vacíos, inconsistente o duplicada solo si se conserva. Todo lo que se guarda
-    pasa por la regla de calidad, así que entra publicado o en revisión. Con `conservar_existentes`
-    (el panel), una celda vacía no borra el dato de un árbol que ya existe.
-    """
-    resultado = ResultadoCarga()
-    with transaction.atomic():
-        for fila in evaluacion.filas:
-            decision = decisiones.get(fila.numero_fila)
-            sin_problema = fila.clasificacion not in CLASIFICACIONES_CON_PROBLEMA
-            if decision == DECISION_CONSERVAR or (decision is None and sin_problema):
-                _guardar_fila(fila, evaluacion.catalogo_calidad, resultado, conservar_existentes)
-            else:
-                resultado.no_incorporados.append(fila.codigo)
-    return resultado
-
-
-def _gana_el_panel(existente):
-    """True si el árbol ya existe y su ubicación se corrigió a mano en el panel."""
-    return (
-        existente is not None
-        and existente.ubicacion_editada_en_panel
-        and existente.ubicacion is not None
-    )
-
-
-def _es_otra_ubicacion(de_la_planilla, del_panel):
-    """True si la planilla trae una ubicación y no es la del panel (a menos de 1 cm)."""
-    if de_la_planilla is None:
-        return False
-    return not de_la_planilla.equals_exact(del_panel, TOLERANCIA_MISMA_UBICACION_M)
-
-
-def _guardar_fila(fila, catalogo, resultado, conservar_existentes=False):
-    """Guarda la fila con su estado.
-
-    Un duplicado de ubicación que se conserva entra siempre en revisión, con ese motivo.
-    """
-    codigo = fila.codigo
-    existente = Arbol.todos.filter(codigo=codigo).first()
-    valores = fila.valores
-    if conservar_existentes and existente is not None:
-        valores = valores_sobre_existente(existente, fila.valores)
-    if _gana_el_panel(existente):
-        valores = {**valores, "ubicacion": existente.ubicacion}
-        if _es_otra_ubicacion(fila.valores["ubicacion"], existente.ubicacion):
-            resultado.ubicaciones_del_panel.append(codigo)
-    candidato = Arbol(codigo=codigo, **valores)
-    motivos = aplicar(candidato, catalogo, fila.valores["sector"].geom, fila.textos_no_numericos)
-    if fila.duplicado_por_ubicacion:
-        motivos = [*motivos, fila.duplicado]
-        candidato.estado_registro = ESTADO_REGISTRO_EN_REVISION
-        candidato.motivos_revision = SEPARADOR_DE_LINEAS.join(str(m) for m in motivos)
-    estado = {
-        "estado_registro": candidato.estado_registro,
-        "motivos_revision": candidato.motivos_revision,
-        "co2_simulado": candidato.co2_simulado,
-    }
-    _, creado = Arbol.todos.update_or_create(codigo=codigo, defaults={**valores, **estado})
-    if creado:
-        resultado.creados += 1
-    else:
-        resultado.actualizados += 1
-    if motivos:
-        resultado.en_revision.append(RegistroEnRevision(codigo, [str(m) for m in motivos]))
-    else:
-        resultado.publicados.append(codigo)
