@@ -79,3 +79,21 @@ AMBITO_LIMITE_DETALLE = "detalle"
 
 TERMINO_RUTA_DETALLE = ">"
 """Una ruta que termina en un parámetro (`<codigo>`) es de detalle; el resto, de lista."""
+
+MINUTOS_DE_SESION_DE_ADMIN_API = 60
+"""Minutos que vale el token de administración de la API, desde que se entra."""
+
+ESQUEMA_DEL_TOKEN = "Bearer"
+"""Esquema del encabezado `Authorization` que trae el token."""
+
+SAL_DEL_TOKEN_DE_ADMIN = "censo.sesion-admin"
+"""Separa la firma de estos tokens de cualquier otra firma hecha con `SECRET_KEY`."""
+
+LARGO_MAXIMO_DE_CLAVE = 128
+"""Lo más largo que se acepta como contraseña al entrar: evita gastar cómputo en textos enormes."""
+
+MENSAJE_CREDENCIALES_INCORRECTAS = "Usuario o clave incorrectos."
+MENSAJE_SIN_SESION_DE_ADMIN = "Falta iniciar sesión o la sesión venció."
+MENSAJE_SIN_ACCESO_DE_ADMIN = "Esta cuenta no tiene acceso de administración."
+MENSAJE_DEMASIADOS_INTENTOS = "Demasiados intentos. Espera unos minutos y vuelve a probar."
+"""Textos de error del acceso de administración."""

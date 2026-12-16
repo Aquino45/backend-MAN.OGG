@@ -20,6 +20,8 @@ from tests.censo.conftest import FUENTE_PANEL, arbol_evaluado
 RUTA_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "validar_contrato.py"
 METODOS_HTTP = frozenset({"get", "put", "post", "delete", "options", "head", "patch", "trace"})
 METODOS_DE_LECTURA = frozenset({"get"})
+ESCRITURAS_PERMITIDAS = {"/admin/sesion": frozenset({"post"})}
+"""El único `POST`: entrar como admin. No escribe datos del censo."""
 MOTIVO = "Prueba de campos internos"
 INTERNOS_QUE_TIENEN_QUE_ESTAR = frozenset(
     {"eliminado_por", "motivo_eliminacion", "history_user", "history_id", "sector_id"}
@@ -167,6 +169,7 @@ def test_las_rutas_de_la_api_son_exactamente_las_del_contrato(contrato):
     assert rutas_de_la_api() == set(contrato["paths"])
 
 
-def test_el_contrato_solo_describe_lecturas(contrato):
+def test_el_contrato_solo_describe_lecturas_salvo_el_inicio_de_sesion(contrato):
     for ruta, operaciones in contrato["paths"].items():
-        assert METODOS_HTTP & set(operaciones) == METODOS_DE_LECTURA, ruta
+        esperados = METODOS_DE_LECTURA | ESCRITURAS_PERMITIDAS.get(ruta, frozenset())
+        assert METODOS_HTTP & set(operaciones) == esperados, ruta

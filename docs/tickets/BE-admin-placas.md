@@ -1,6 +1,6 @@
 # BE-admin-placas — Acceso de administración y listado de árboles para las placas QR
 
-**Estado:** EN CURSO
+**Estado:** EN REVISIÓN
 **Presupuesto:** M
 **Pasadas máx.:** 2
 **Herramienta:** Claude Code (Risc117)
@@ -36,4 +36,9 @@ Apoyar el generador de placas QR del front (PR #54 de frontend-MAN.OGG, ticket F
 5. `ruff check .`, `ruff format --check .`, `lint-imports`, `pytest --cov` y `scripts/validar_contrato.py` en verde.
 
 ## Resumen
-(lo escribe el agente al terminar)
+- Contrato 0.11.0 y las dos rutas de admin (`apps/core/sesion_admin.py`, `apps/core/api/views.py`, `apps/censo/selectores/placas.py`). Sin migraciones, dependencias ni variables nuevas.
+- `pytest --cov`: 1209 pasan, 7 saltados, 3 xfail, 97 %; después se sumaron 2 tests (51 pasan en los dos archivos nuevos). `ruff`, `lint-imports`, `validar_contrato.py`, P-01 y P-02 en verde.
+- `pip-audit` falla por CVE de Django 5.2.18, que ya está en `main`: pide su propio ticket.
+- Falta en el front: la pantalla de login y usar el listado en `/administracion/placas`.
+- Hice fuera de lo pedido: el test de «solo lecturas» ahora admite el `POST` del login.
+- Zapatito roto · BE-admin-placas · jaspilita
