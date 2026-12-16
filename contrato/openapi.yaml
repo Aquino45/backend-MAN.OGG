@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Censo arbóreo UPeU Lima — API
-  version: 0.10.0
+  version: 0.11.0
   description: |
-    Contrato entre el back y el front (solo lectura, v1 del lunes 12/10/2026).
+    Contrato entre el back y el front (v1 del lunes 12/10/2026). Los datos del censo son de solo lectura; el único `POST` es el inicio de sesión de administración.
 
     Reglas:
     - Este archivo manda. Un campo nuevo exige primero un ticket que cambie el contrato; después el back y al final el front, que genera sus tipos con `openapi-typescript`.
@@ -22,6 +22,8 @@ tags:
   - name: sistema
   - name: sectores
   - name: arboles
+  - name: administracion
+    description: Solo para las cuentas del panel. El token va en `Authorization Bearer`.
 paths:
   /salud:
     get:
@@ -116,7 +118,91 @@ paths:
                   externalValue: ./ejemplos/arbol-real.json
         '404':
           $ref: '#/components/responses/NoEncontrado'
+  /admin/sesion:
+    get:
+      tags: [administracion]
+      operationId: obtenerSesionDeAdmin
+      summary: Si la sesión es de admin
+      description: Nunca falla por el token; sin token, con uno vencido o que no vale, responde `es_admin` en falso.
+      security:
+        - {}
+        - tokenDeAdmin: []
+      responses:
+        '200':
+          description: El estado de la sesión.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SesionDeAdmin' }
+              example: { es_admin: false, usuario: null }
+    post:
+      tags: [administracion]
+      operationId: iniciarSesionDeAdmin
+      summary: Entrar con una cuenta del panel y recibir un token que vence
+      description: |
+        Son las mismas cuentas del panel (Administrador, Editor o superusuario) y el mismo bloqueo por intentos fallidos. El token deja de valer al vencer, al cambiar la clave o al desactivar la cuenta. Cerrar sesión es descartarlo en el front.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credenciales' }
+      responses:
+        '200':
+          description: Credenciales correctas.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenDeAdmin' }
+        '400':
+          $ref: '#/components/responses/PedidoInvalido'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '429':
+          $ref: '#/components/responses/DemasiadosPedidos'
+  /admin/sectores/{sector_id}/arboles:
+    get:
+      tags: [administracion]
+      operationId: listarArbolesParaPlacas
+      summary: Los árboles de un sector para imprimir sus placas, también los no publicados
+      description: |
+        Trae los árboles del sector cuyo código empieza por `S<sector>-`, ordenados por `codigo`, publicados o en revisión, con o sin ubicación. No salen los muertos ni los de la papelera. Con `desde` y `hasta` (van juntos y con la misma letra, o sin letra) solo salen los códigos de ese rango; los códigos del rango que no existen no vienen. Un árbol que no está publicado todavía no tiene cartilla pública: `/arboles/{codigo}` responde 404.
+      security:
+        - tokenDeAdmin: []
+      parameters:
+        - $ref: '#/components/parameters/SectorId'
+        - name: desde
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/ExtremoDeRango' }
+        - name: hasta
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/ExtremoDeRango' }
+      responses:
+        '200':
+          description: Los árboles (puede ser una lista vacía).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ArbolesParaPlacas' }
+              example:
+                sector: 1
+                arboles:
+                  - { codigo: S01-A001, nombre_comun: Molle, estado: publicado, sin_ubicacion: false }
+                  - { codigo: S01-A002, nombre_comun: null, estado: en_revision, sin_ubicacion: true }
+        '400':
+          $ref: '#/components/responses/PedidoInvalido'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
 components:
+  securitySchemes:
+    tokenDeAdmin:
+      type: http
+      scheme: bearer
+      description: El token que entrega `POST /admin/sesion`.
   parameters:
     SectorId:
       name: sector_id
@@ -125,6 +211,26 @@ components:
       schema: { type: integer, minimum: 1 }
       description: El `id` del sector (1, 2, 3…). No hay un máximo fijo; agregar sectores no cambia el contrato.
   responses:
+    PedidoInvalido:
+      description: Faltan datos o están mal escritos.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    SinSesion:
+      description: Credenciales incorrectas, o falta el token, venció o no vale.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    SinPermiso:
+      description: La cuenta existe pero no tiene acceso de administración.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    DemasiadosPedidos:
+      description: Demasiados intentos; hay que esperar.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     NoEncontrado:
       description: No existe un recurso con ese identificador.
       content:
@@ -132,6 +238,45 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
           example: { detail: No encontrado. }
   schemas:
+    Credenciales:
+      type: object
+      required: [usuario, clave]
+      properties:
+        usuario: { type: string, minLength: 1, maxLength: 150 }
+        clave: { type: string, minLength: 1, maxLength: 128, format: password }
+    TokenDeAdmin:
+      type: object
+      required: [token, expira_en, usuario]
+      properties:
+        token: { type: string, minLength: 1, description: Texto opaco; el front no lo interpreta. }
+        expira_en: { type: string, format: date-time }
+        usuario: { type: string }
+    SesionDeAdmin:
+      type: object
+      required: [es_admin, usuario]
+      properties:
+        es_admin: { type: boolean }
+        usuario: { type: [string, 'null'], description: '`null` si `es_admin` es falso.' }
+    ExtremoDeRango:
+      type: string
+      pattern: '^[A-Za-z]?\d{1,3}$'
+      description: 'Un extremo del rango de códigos sin el sector: letra opcional y hasta 3 dígitos (`A034`, `262`).'
+    ArbolParaPlaca:
+      type: object
+      required: [codigo, nombre_comun, estado, sin_ubicacion]
+      properties:
+        codigo: { $ref: '#/components/schemas/CodigoArbol' }
+        nombre_comun: { type: [string, 'null'], description: El de la especie vinculada o, si no hay, el que trae la planilla. }
+        estado: { type: string, enum: [publicado, en_revision], description: Estado del registro. }
+        sin_ubicacion: { type: boolean, description: '`true` si no tiene coordenadas y no sale en el mapa.' }
+    ArbolesParaPlacas:
+      type: object
+      required: [sector, arboles]
+      properties:
+        sector: { type: integer, minimum: 1 }
+        arboles:
+          type: array
+          items: { $ref: '#/components/schemas/ArbolParaPlaca' }
     Salud:
       type: object
       required: [estado, base_de_datos]
