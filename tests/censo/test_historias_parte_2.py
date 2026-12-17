@@ -279,3 +279,73 @@ def test_cargar_la_parte_2_despues_de_la_1_crea_21_especies_y_deja_18_pendientes
     assert "Neltuma pallida" in Especie.objects.get(nombre_cientifico="Prosopis pallida").alias
     assert not Especie.objects.filter(nombre_comun__in=["Meijo", "Yeli", "Mango botón"]).exists()
     assert Especie.objects.filter(confianza_ficha="baja", ficha_publicada=False).count() == 0
+
+
+# --- Palo verde: texto de género, cargado bajo el científico de la planilla -----------------------
+
+HISTORIA_PALO_VERDE = (
+    "Es un árbol espinoso de América, de zonas secas, cuyo nombre viene del color verde de su "
+    "corteza, que hace fotosíntesis. El género honra al botánico inglés John Parkinson. Se planta "
+    "como ornamental en zonas áridas."
+)
+DATO_PALO_VERDE = "Pierde sus hojas pequeñas en sequía, pero el tronco verde sigue trabajando."
+
+
+def _ficha_palo_verde(parte_2):
+    return next(f for f in parte_2["fichas"] if f["nombre_comun"] == "Palo verde")
+
+
+def test_la_ficha_del_palo_verde_no_trae_el_dato_de_otra_especie(parte_2):
+    ficha = _ficha_palo_verde(parte_2)
+
+    assert ficha["historia"] == HISTORIA_PALO_VERDE
+    assert ficha["datos_curiosos"] == [DATO_PALO_VERDE]
+    assert "Arizona" not in " ".join([ficha["historia"], *ficha["datos_curiosos"]])
+    notas = " ".join(ficha["notas_revision"])
+    assert "Parkinsonia florida" in notas and "texto es de género" in notas
+    assert ficha["confianza"] == "baja" and ficha["provisional"] is True
+
+
+def test_el_palo_verde_se_carga_bajo_el_cientifico_de_la_planilla(sectores):
+    cargar(str(PARTE_1))
+    Especie.objects.create(nombre_cientifico="Prosopis pallida", nombre_comun="Huarango")
+    pk = arbol_sin_especie("S02-A010", "Parkinsonia praecox", "Palo verde")
+
+    cargar(str(PARTE_2))
+
+    especie = Especie.objects.get(nombre_comun="Palo verde")
+    assert especie.nombre_cientifico == "Parkinsonia praecox"
+    assert especie.historia == HISTORIA_PALO_VERDE
+    assert especie.datos_curiosos == DATO_PALO_VERDE
+    assert (especie.ficha_publicada, especie.publicacion_provisional) == (True, True)
+    assert especie.confianza_ficha == "baja"
+    assert "Parkinsonia florida" in especie.notas_revision
+    assert Arbol.objects.get(pk=pk).especie == especie
+    assert not Especie.objects.filter(nombre_cientifico="Parkinsonia aculeata").exists()
+
+
+def test_cargar_el_palo_verde_no_pisa_otras_fichas(sectores):
+    cargar(str(PARTE_1))
+    Especie.objects.create(nombre_cientifico="Prosopis pallida", nombre_comun="Huarango")
+    arbol_sin_especie("S02-A010", "Parkinsonia praecox", "Palo verde")
+    propia = Especie.objects.create(
+        nombre_cientifico="Parkinsonia aculeata",
+        nombre_comun="Palo verde",
+        historia="Texto escrito en el panel.",
+    )
+    antes = {e.pk: _instantanea(e) for e in Especie.objects.all()}
+
+    cargar(str(PARTE_2))
+
+    propia.refresh_from_db()
+    assert propia.historia == "Texto escrito en el panel."
+    assert Especie.objects.filter(nombre_cientifico="Parkinsonia praecox").count() == 1
+    for pk, (textos, alias_antes) in antes.items():
+        despues = Especie.objects.get(pk=pk)
+        assert _instantanea(despues)[0] == textos
+        assert set(alias_antes.splitlines()) <= set(despues.alias.splitlines())
+
+
+def _instantanea(especie):
+    campos = ("nombre_cientifico", "nombre_comun", "historia", "datos_curiosos", "fuente_ficha")
+    return tuple(getattr(especie, campo) for campo in campos), especie.alias

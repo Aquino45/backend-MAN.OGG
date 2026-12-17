@@ -86,7 +86,8 @@ def test_no_cambia_el_estado_ni_publica_un_duplicado(molle, sin_enlazar):
 
 
 @pytest.mark.parametrize(
-    "cientifico", ["Schinus cf. terebinthifolia", "Searsia lancea", "Acacia nilotica"]
+    "cientifico",
+    ["Schinus cf. terebinthifolia", "Searsia lancea", "Acacia dealbata", "Ceiba sp.", "Inga sp."],
 )
 def test_lo_dudoso_no_se_une(molle, sin_enlazar, cientifico):
     sin_enlazar("S01-A001", cientifico)
@@ -99,5 +100,51 @@ def test_lo_dudoso_no_se_une(molle, sin_enlazar, cientifico):
 def test_la_lista_no_incluye_lo_que_decide_el_especialista():
     texto = " ".join(d["variante"] for d in json.loads(ARCHIVO_REAL.read_text("utf-8"))["alias"])
 
-    for dudoso in ("cf.", "Searsia", "Nicotiana", "Acacia", "Neltuma"):
+    dudosos = ("cf.", "Searsia", "Nicotiana", "Acacia dealbata", "Neltuma", "Ceiba", "Inga sp.")
+    for dudoso in dudosos:
         assert dudoso not in texto
+
+
+@pytest.mark.parametrize(
+    ("variante", "cientifico_de_la_ficha", "comun_de_la_ficha"),
+    [
+        ("Eucalyptus globulus", "Eucalyptus sp.", "Eucalipto"),
+        ("Pinus radiata", "Pinus sp.", "Pino"),
+        ("Heptapleurum sp.", "Schefflera sp.", "Cheflera"),
+        ("Heptapleurum arboricola", "Schefflera sp.", "Cheflera"),
+        ("Acacia nilotica", "Acacia sp.", "Acacia"),
+    ],
+)
+def test_las_variantes_de_la_planilla_v5_van_a_su_ficha_de_genero(
+    sin_enlazar, variante, cientifico_de_la_ficha, comun_de_la_ficha
+):
+    ficha = Especie.objects.create(
+        nombre_cientifico=cientifico_de_la_ficha, nombre_comun=comun_de_la_ficha
+    )
+    arbol = sin_enlazar("S01-A001", variante, comun=comun_de_la_ficha)
+
+    _correr()
+
+    assert Arbol.objects.get(pk=arbol.pk).especie == ficha
+    assert variante in Especie.objects.get(pk=ficha.pk).alias
+
+
+def test_la_variante_no_une_un_texto_bajo_otro_cientifico(sin_enlazar):
+    """Cada variante apunta a una ficha del mismo género: nunca a otra especie ni otro género."""
+    for dato in json.loads(ARCHIVO_REAL.read_text("utf-8"))["alias"]:
+        genero_de_la_variante = dato["variante"].split()[0]
+        genero_de_la_ficha = dato["nombre_cientifico"].split()[0]
+        asimilados = {"Caesalpinia": "Tara", "Heptapleurum": "Schefflera"}
+        assert asimilados.get(genero_de_la_variante, genero_de_la_variante) == genero_de_la_ficha
+
+
+def test_ceiba_sp_e_inga_sp_siguen_sin_especie(sin_enlazar):
+    Especie.objects.create(nombre_cientifico="Ceiba speciosa", nombre_comun="Palo borracho")
+    Especie.objects.create(nombre_cientifico="Inga feuillei", nombre_comun="Pacay")
+    ceiba = sin_enlazar("S01-A001", "Ceiba sp.", comun="Palo borracho")
+    inga = sin_enlazar("S01-A002", "Inga sp.", comun="Pacay")
+
+    _correr()
+
+    assert Arbol.objects.get(pk=ceiba.pk).especie is None
+    assert Arbol.objects.get(pk=inga.pk).especie is None
