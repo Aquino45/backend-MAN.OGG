@@ -1,0 +1,950 @@
+{
+  "version": "0.1.0",
+  "estado": "borrador de contenido, parte 2: lo revisa y edita el stakeholder en el panel",
+  "fuente": "documento de contenido «Historia y datos curiosos por especie, parte 2 (campus UPeU, Ñaña)»",
+  "fichas": [
+    {
+      "nombre_cientifico": "Annona muricata",
+      "nombre_comun": "Guanábana",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es un árbol de las Américas tropicales (Caribe, Centroamérica y norte de Sudamérica) cuyo fruto verde y espinoso es muy apreciado en jugos y helados. Su nombre viene de la lengua taína, guanábana. Pertenece a la misma familia que la chirimoya.",
+      "datos_curiosos": [
+        "Su pulpa blanca y fibrosa es dulce y algo ácida.",
+        "Se cultiva hoy en muchas regiones tropicales de Asia y África."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Annona_muricata"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza media: Omití los supuestos usos medicinales: no hay base para afirmarlos en la cartilla",
+        "Nombre científico del documento: Annona muricata",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR.",
+        "No se publicaron usos medicinales por falta de base verificable."
+      ]
+    },
+    {
+      "nombre_cientifico": "Delonix regia",
+      "nombre_comun": "Flamboyán",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es un árbol de Madagascar, donde está en peligro en estado silvestre pese a ser muy plantado en el mundo por sus flores rojo anaranjado. Se difundió por los trópicos como árbol ornamental y de sombra. En inglés se llama «royal poinciana», nombre que se atribuye al gobernador francés de las Antillas Philippe de Longvilliers de Poincy.",
+      "datos_curiosos": [
+        "Florece en masa y pierde las hojas en la estación seca.",
+        "Sus vainas largas y leñosas pueden medir más de medio metro."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Delonix_regia"
+      ],
+      "confianza": "alta",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Delonix regia",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Ceiba speciosa",
+      "nombre_comun": "Palo borracho",
+      "alias": [
+        "Chorisia speciosa"
+      ],
+      "esperar_planilla": false,
+      "historia": "Es nativo de Sudamérica (Brasil, Paraguay, Bolivia y norte de Argentina) y se planta mucho como árbol ornamental por sus flores rosadas en otoño. Su tronco se hincha en forma de botella, de ahí «palo borracho». Sus frutos liberan una fibra sedosa parecida al algodón, que se ha usado para rellenar almohadas.",
+      "datos_curiosos": [
+        "El tronco está cubierto de espinas cónicas.",
+        "La fibra de sus frutos se compara con la del kapok, pariente suyo."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Ceiba_speciosa"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza media: No verifiqué su historia en el Perú",
+        "Nombre científico del documento: Ceiba speciosa (antes Chorisia speciosa)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Spathodea campanulata",
+      "nombre_comun": "Tulipán africano",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es un árbol de África occidental tropical que se plantó como ornamental por sus grandes flores rojo anaranjado. En varios países tropicales se volvió invasor.",
+      "datos_curiosos": [
+        "Sus botones florales acumulan líquido; los niños los usan como pistolas de agua.",
+        "Sus flores atraen a aves nectarívoras donde crece."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Spathodea_campanulata"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Spathodea campanulata",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Fraxinus sp.",
+      "nombre_comun": "Fresno",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Fraxinus agrupa decenas de especies de árboles del hemisferio norte, conocidos como fresnos. Su madera flexible y resistente se ha usado para mangos de herramientas y bates de béisbol.",
+      "datos_curiosos": [
+        "En Norteamérica un escarabajo plaga, el barrenador esmeralda del fresno, ha matado millones de fresnos.",
+        "Sus frutos tienen forma de ala y se dispersan con el viento."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Fraxinus"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Aviso del documento: (No sé cuál especie hay en el campus, ni cómo llegó.)",
+        "Confianza baja: (a nivel de género)",
+        "Nombre científico del documento: Fraxinus sp. (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Taxodium mucronatum",
+      "nombre_comun": "Sabino",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "En México, «sabino» o «ahuehuete» es el ciprés de Moctezuma, árbol nacional de ese país; el famoso Árbol del Tule, en Oaxaca, es de esta especie. Es un árbol de ribera que puede vivir muchos siglos. «Ahuehuete» viene del náhuatl y se traduce como «viejo del agua».",
+      "datos_curiosos": [
+        "El Árbol del Tule tiene uno de los troncos más gruesos del mundo.",
+        "Es pariente de los cipreses de pantano de Estados Unidos."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Taxodium_mucronatum"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Aviso del documento: (No verifiqué su uso en el Perú.)",
+        "Confianza media: «Sabino» también se usa para Juniperus sabina: confirmar",
+        "Nombre científico del documento: Taxodium mucronatum (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Acacia sp.",
+      "nombre_comun": "Acacia",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Acacia incluye cerca de mil especies, la mayoría de Australia. En 2005 se decidió que el nombre Acacia lo conservaran las australianas, y las africanas pasaron a Vachellia y Senegalia. No se puede saber qué especie es la del campus.",
+      "datos_curiosos": [
+        "«Acacia» se usa en el habla común para plantas de varios géneros.",
+        "La acacia dorada es la flor nacional de Australia."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Acacia"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: (a nivel de género)",
+        "Nombre científico del documento: Acacia sp. (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Acacia dealbata",
+      "nombre_comun": "Acacia plateada",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es nativa del sureste de Australia y Tasmania, y sus ramilletes amarillos se venden como «mimosa» en floristerías. Se ha plantado fuera de Australia y en algunos lugares es invasora. dealbata significa «blanqueada», por el tono plateado de su follaje.",
+      "datos_curiosos": [
+        "Su follaje es plateado azulado.",
+        "Florece en pleno invierno en el hemisferio norte."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Acacia_dealbata"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Acacia dealbata",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Inga feuillei",
+      "nombre_comun": "Pacay",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es un árbol de los Andes (Perú, Ecuador, Bolivia, Colombia) cuyo fruto es una vaina larga con pulpa blanca, dulce y algodonosa alrededor de las semillas. Se cultiva desde hace mucho en los valles andinos, a veces como sombra de cafetales. Fija nitrógeno, como casi todas las leguminosas.",
+      "datos_curiosos": [
+        "La pulpa blanca es lo que se come; la vaina no.",
+        "Se le llama también «guaba» o «pacae» según el país."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Inga_feuillei"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Inga feuillei",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Juglans hindsii",
+      "nombre_comun": "Nogal del Norte de California",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Es nativo del norte de California y su nombre en inglés es «Northern California black walnut». Como las plantas de nogal de la región, se usó mucho como patrón para injertar nogales de nuez comestible. El epíteto honra a Richard Brinsley Hinds, botánico británico.",
+      "datos_curiosos": [
+        "Su madera oscura es apreciada en carpintería.",
+        "Se usa en huertos como pie de injerto para nogales de nuez inglesa."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Juglans_hindsii"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Aviso del documento: (No encontré datos de su presencia en Perú.)",
+        "Confianza media: Por confirmar con el censo que sea esta especie",
+        "Nombre científico del documento: Juglans hindsii (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Mangifera indica",
+      "nombre_comun": "Mango",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es originario del sur de Asia (India y Myanmar) y se cultiva desde hace miles de años. Es el fruto nacional de la India. Hoy el Perú, sobre todo desde Piura, es un gran exportador de mango, con variedades como Kent y Edward.",
+      "datos_curiosos": [
+        "La familia del mango es la misma que la del molle (Anacardiaceae).",
+        "Hay cientos de variedades en el mundo."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Mango"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza media: El puesto del Perú como exportador no lo contrasté con una fuente oficial (Midagri, PromPerú)",
+        "Nombre científico del documento: Mangifera indica",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR.",
+        "Verificar la producción peruana de mango antes de ampliar la ficha."
+      ]
+    },
+    {
+      "nombre_cientifico": "Punica granatum",
+      "nombre_comun": "Granado",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es originario de la región de Irán y el norte de la India y se cultiva desde la Antigüedad en el Mediterráneo y Asia. Llegó a América con los españoles. El nombre «granada» viene del latín granatum, «con granos». La ciudad española de Granada lleva una granada en su escudo.",
+      "datos_curiosos": [
+        "El fruto contiene cientos de semillas rodeadas de pulpa roja.",
+        "Es un símbolo de fertilidad en varias culturas."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Pomegranate"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Punica granatum",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Jacaranda mimosifolia",
+      "nombre_comun": "Jacaranda",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es nativa del noroeste de Argentina y Bolivia y se planta en ciudades de todo el mundo por sus flores lilas. Su nombre viene del guaraní. Pretoria, en Sudáfrica, es famosa como la «ciudad de las jacarandas».",
+      "datos_curiosos": [
+        "Sus flores caen y cubren el suelo de lila.",
+        "Sus hojas parecen las de una mimosa, de ahí mimosifolia."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Jacaranda_mimosifolia"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Jacaranda mimosifolia",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Inga sp.",
+      "nombre_comun": "Guama",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Las Inga son árboles leguminosos americanos de unas 300 especies que dan vainas con pulpa dulce. Inga edulis es común en la Amazonía y se llama «guaba» o «guama» según el país. En inglés se conoce como «ice-cream bean».",
+      "datos_curiosos": [
+        "Su pulpa es blanca y algodonosa.",
+        "Se plantan por su sombra en cafetales."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Inga_edulis"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: (especie por confirmar)",
+        "Nombre científico del documento: Inga sp. (probable Inga edulis; por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Psidium guajava",
+      "nombre_comun": "Guayabo",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es nativo de zonas tropicales de América y hoy se cultiva en todos los trópicos. El nombre «guayaba» viene de una lengua arahuaca del Caribe. Su fruto es muy rico en vitamina C.",
+      "datos_curiosos": [
+        "Tiene corteza que se desprende en láminas y deja el tronco liso.",
+        "Se difundió por Asia con los navegantes europeos."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Guava"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Psidium guajava",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Olea europaea",
+      "nombre_comun": "Olivo",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es originario del Mediterráneo y se cultiva desde hace miles de años por su fruto y su aceite. Según la tradición, los primeros olivos de Lima los plantó Antonio de Ribera hacia 1560, con plantones traídos de España. El olivar de Tacna es hoy uno de los más importantes del Perú.",
+      "datos_curiosos": [
+        "Un olivo puede vivir varios siglos, incluso más de mil años.",
+        "La aceituna sale del árbol amarga y se cura antes de comerse."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Olive"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza media: La historia de Antonio de Ribera se cuenta mucho, pero no la verifiqué con fuente primaria",
+        "Nombre científico del documento: Olea europaea",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR.",
+        "Verificar el dato del olivo de Lima (Antonio de Ribera, 1560)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Vachellia caven",
+      "nombre_comun": "Espinillo",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "En el Cono Sur, «espinillo» o «espino» es Vachellia caven (antes Acacia caven), un árbol espinoso de flores amarillas muy aromáticas, nativo de Argentina, Bolivia, Chile, Paraguay y Uruguay. En el Perú, «espino» se usa también para otras leguminosas espinosas.",
+      "datos_curiosos": [
+        "Sus flores amarillas son muy aromáticas.",
+        "Es un árbol pionero en terrenos degradados."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Vachellia_caven"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Aviso del documento: (No sé cuál es la del campus.)",
+        "Confianza baja: Nombre ambiguo",
+        "Nombre científico del documento: Vachellia caven (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Salix sp.",
+      "nombre_comun": "Sauce",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Salix es el género de los sauces. El sauce llorón (Salix babylonica) es originario de China; Linneo lo llamó «de Babilonia» creyendo que era el árbol del Salmo 137.",
+      "datos_curiosos": [
+        "Sus ramas colgantes lo hacen reconocible.",
+        "Los sauces crecen cerca del agua."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Salix_babylonica"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza media: Especie exacta por confirmar",
+        "Nombre científico del documento: Salix sp. (probable Salix babylonica; por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Arecaceae",
+      "nombre_comun": "Palmera",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "«Palmera» solo indica la familia (Arecaceae), de unas 2 600 especies, casi todas tropicales y subtropicales. No se puede asignar una historia sin saber la especie.",
+      "datos_curiosos": [
+        "Las palmeras no son árboles verdaderos porque su tronco no se engrosa por anillos."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Arecaceae"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: (a nivel de familia)",
+        "Nombre científico del documento: Arecaceae (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Hesperocyparis macrocarpa",
+      "nombre_comun": "Ciprés de Monterrey",
+      "alias": [
+        "Cupressus macrocarpa"
+      ],
+      "esperar_planilla": false,
+      "historia": "En estado silvestre solo crece en dos pequeños sectores de la costa de Monterrey, en California. Pese a eso se plantó en muchas partes del mundo como cortavientos y ornamental. El «Lone Cypress» de Pebble Beach es uno de los árboles más fotografiados de California.",
+      "datos_curiosos": [
+        "En su lugar de origen está limitado a una franja muy pequeña de costa.",
+        "Crece rápido y resiste el viento marino."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Monterey_cypress"
+      ],
+      "confianza": "alta",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Hesperocyparis macrocarpa (antes Cupressus macrocarpa)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Washingtonia robusta",
+      "nombre_comun": "Palmera de abanico mexicana",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es nativa del noroeste de México (Baja California y Sonora). Su nombre honra a George Washington. Se planta mucho como palmera de calles y parques, por ejemplo en Los Ángeles.",
+      "datos_curiosos": [
+        "Sus hojas tienen forma de abanico.",
+        "Las hojas secas forman una «falda» alrededor del tronco."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Washingtonia_robusta"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Washingtonia robusta",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Ficus lyrata",
+      "nombre_comun": "Higuera de hoja de violín",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es un árbol de África occidental tropical. Su nombre viene de la forma de sus hojas grandes, parecidas a un violín. Hoy es una planta de interior muy popular en el mundo.",
+      "datos_curiosos": [
+        "Sus hojas son grandes y coriáceas.",
+        "En su hábitat natural crece como árbol grande."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Ficus_lyrata"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Ficus lyrata",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "No determinado: Espino",
+      "nombre_comun": "Espino",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "«Espino» es un nombre general para árboles y arbustos con espinas. En el Perú suele referirse a leguminosas espinosas como Vachellia macracantha; en Europa, a Crataegus. Sin saber la especie no hay historia verificable.",
+      "datos_curiosos": [
+        "El nombre solo describe sus espinas."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Vachellia_macracantha"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: Nombre ambiguo",
+        "Nombre científico del documento: No determinado (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Nicotiana glauca",
+      "nombre_comun": "Palán palán",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es nativo de Argentina y Bolivia y se naturalizó en California, Sudáfrica, Australia y otros lugares. Es un arbusto o árbol pequeño con flores amarillas tubulares. Es tóxico: contiene anabasina, un alcaloide parecido a la nicotina.",
+      "datos_curiosos": [
+        "Es pariente del tabaco.",
+        "En varios países se considera maleza invasora."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Nicotiana_glauca"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Aviso del documento: (No verifiqué su uso tradicional en el Perú.)",
+        "Nombre científico del documento: Nicotiana glauca",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Parkinsonia aculeata",
+      "nombre_comun": "Palo verde",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Es un árbol espinoso de América, de zonas secas, cuyo nombre viene del color verde de su corteza, que hace fotosíntesis. El género honra al botánico inglés John Parkinson. Se planta como ornamental en zonas áridas.",
+      "datos_curiosos": [
+        "Pierde sus hojas pequeñas en sequía, pero el tronco verde sigue trabajando.",
+        "El palo verde azul es el árbol del estado de Arizona."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Parkinsonia_aculeata"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: «Palo verde» designa varias especies",
+        "Nombre científico del documento: Parkinsonia aculeata (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Araucaria heterophylla",
+      "nombre_comun": "Pino de Norfolk",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es nativo de la isla Norfolk, en el Pacífico, que James Cook visitó en 1774. No es un pino verdadero, sino una araucaria. Se planta en costas y jardines de climas templados y subtropicales.",
+      "datos_curiosos": [
+        "Sus ramas forman pisos regulares, como un árbol de Navidad natural.",
+        "Su madera se consideró para mástiles de barcos."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Araucaria_heterophylla"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza media: Lo de los mástiles no lo verifiqué",
+        "Nombre científico del documento: Araucaria heterophylla",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR.",
+        "Verificar lo de los mástiles de los barcos antes de ampliar la ficha."
+      ]
+    },
+    {
+      "nombre_cientifico": "Tara spinosa",
+      "nombre_comun": "Tara",
+      "alias": [
+        "Caesalpinia spinosa"
+      ],
+      "esperar_planilla": false,
+      "historia": "Es un árbol nativo del Perú y otras zonas de los Andes. De sus vainas se obtienen taninos y goma (E417) usados en la curtiembre y en la industria alimentaria. El Perú es hoy el principal productor mundial de tara.",
+      "datos_curiosos": [
+        "Sus vainas son rojizas y ricas en taninos.",
+        "Su goma se usa como espesante en alimentos."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Caesalpinia_spinosa"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza media: Conviene contrastar la cifra de producción con SERFOR o Midagri",
+        "Nombre científico del documento: Tara spinosa (antes Caesalpinia spinosa)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR.",
+        "Verificar la producción peruana de tara antes de ampliar la ficha."
+      ]
+    },
+    {
+      "nombre_cientifico": "Cupressus sp.",
+      "nombre_comun": "Ciprés",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Cupressus sempervirens es el ciprés mediterráneo, de forma columnar, muy asociado al paisaje de Italia. Se planta como cortina y ornamental en cementerios y parques.",
+      "datos_curiosos": [
+        "Es uno de los árboles clásicos del paisaje toscano.",
+        "Su forma columnar puede superar los 30 metros."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Cupressus_sempervirens"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: Especie por confirmar",
+        "Nombre científico del documento: Cupressus sp. (probable Cupressus sempervirens; por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Prunus domestica o Spondias purpurea",
+      "nombre_comun": "Ciruela",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Es un nombre ambiguo. Prunus domestica es el ciruelo europeo. En el Perú «ciruela» suele ser Spondias purpurea, un árbol tropical de Mesoamérica.",
+      "datos_curiosos": [
+        "Spondias purpurea es de la familia del mango.",
+        "Prunus domestica es un híbrido antiguo de otras dos especies."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Plum",
+        "Wikipedia — https://en.wikipedia.org/wiki/Spondias_purpurea"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Aviso del documento: (Hasta no saber cuál es, no conviene dar historia.)",
+        "Confianza baja: Nombre ambiguo",
+        "Nombre científico del documento: Prunus domestica o Spondias purpurea (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Cydonia oblonga",
+      "nombre_comun": "Membrillo",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es originario del Cáucaso y Asia occidental. El fruto, duro y aromático, se come cocido o en dulce. La palabra inglesa «marmalade» viene del portugués marmelada, dulce de marmelo, es decir, de membrillo.",
+      "datos_curiosos": [
+        "Su fruto no se come crudo por lo duro y astringente.",
+        "Es de la familia del manzano y del peral."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Quince"
+      ],
+      "confianza": "alta",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Cydonia oblonga",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Dracaena sp.",
+      "nombre_comun": "Dracaena",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Dracaena es un género de unas 120 especies de África, Asia y América. Su nombre viene del griego drakaina, «dragona». El drago (Dracaena draco) de las islas Canarias produce una resina roja llamada «sangre de drago».",
+      "datos_curiosos": [
+        "Varias especies se usan como plantas de interior."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Dracaena_(plant"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Aviso del documento: (No sé qué especie es la del campus.)",
+        "Confianza baja: (a nivel de género)",
+        "Nombre científico del documento: Dracaena sp. (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Morinda citrifolia",
+      "nombre_comun": "Noni",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es nativa del sureste de Asia y Australasia, y los navegantes polinesios la llevaron por las islas del Pacífico. «Noni» es su nombre en Hawái. Su fruto tiene un olor fuerte que llevó a llamarlo «fruta del queso».",
+      "datos_curiosos": [
+        "Su fruto huele fuerte al madurar.",
+        "Se difundió entre islas gracias a los navegantes polinesios."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Morinda_citrifolia"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Aviso del documento: (Omití sus usos medicinales: no hay base para afirmarlos aquí.)",
+        "Nombre científico del documento: Morinda citrifolia",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR.",
+        "No se publicaron usos medicinales por falta de base verificable."
+      ]
+    },
+    {
+      "nombre_cientifico": "Beaucarnea recurvata",
+      "nombre_comun": "Pata de Elefante",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Es nativa de México y se llama así por su base del tronco hinchada, parecida a la pata de un elefante. No es una palma sino de la familia de los espárragos (Asparagaceae). Es popular como planta ornamental.",
+      "datos_curiosos": [
+        "Su base almacena agua.",
+        "Crece lentamente."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Beaucarnea_recurvata"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: «Pata de elefante» también es Yucca gigantea: confirmar",
+        "Nombre científico del documento: Beaucarnea recurvata (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Schefflera sp.",
+      "nombre_comun": "Cheflera",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Schefflera es un género de árboles y arbustos tropicales; su nombre honra a Jacob Christoph Scheffler, botánico de Danzig. Se plantan por sus hojas palmeadas, parecidas a un paraguas. Varias especies se usan como ornamentales y de interior.",
+      "datos_curiosos": [
+        "A algunas se les llama «árbol paraguas»."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Schefflera"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: (a nivel de género)",
+        "Nombre científico del documento: Schefflera sp. (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Salix humboldtiana",
+      "nombre_comun": "Sauce criollo",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es un sauce nativo de América, desde México hasta Chile. Crece cerca de ríos y su nombre honra a Alexander von Humboldt. En el Perú es el sauce nativo, distinto del sauce llorón (de China).",
+      "datos_curiosos": [
+        "Es el sauce que crece de forma natural en Sudamérica.",
+        "Es un árbol de ribera."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Salix_humboldtiana"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Salix humboldtiana",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Populus sp.",
+      "nombre_comun": "Álamo",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Populus incluye álamos y chopos, árboles de crecimiento rápido del hemisferio norte. En los Andes se plantan como cortinas y para madera.",
+      "datos_curiosos": [
+        "Sus hojas tiemblan con poco viento.",
+        "El álamo de Lombardía (Populus nigra «Italica») es de forma columnar."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Populus"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Aviso del documento: (No sé cuál especie hay en el campus.)",
+        "Confianza baja: (a nivel de género)",
+        "Nombre científico del documento: Populus sp. (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Tecoma stans",
+      "nombre_comun": "Huaranhuay",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "En los Andes se llama «huaranhuay» a Tecoma stans, un arbusto o árbol pequeño de flores amarillas en racimos. Es nativo de América, desde el sur de Estados Unidos hasta el norte de Argentina. Es la flor nacional de las Bahamas.",
+      "datos_curiosos": [
+        "Sus flores amarillas atraen a colibríes."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Tecoma_stans"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza media: También se llama huaranhuay a Tecoma sambucifolia",
+        "Nombre científico del documento: Tecoma stans (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR.",
+        "No se publicaron usos medicinales por falta de base verificable."
+      ]
+    },
+    {
+      "nombre_cientifico": "Ficus elastica",
+      "nombre_comun": "Árbol del caucho",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Ficus elastica es una higuera del sur y sureste de Asia que da látex y se llama «árbol del caucho», aunque el caucho comercial viene sobre todo de otra planta, Hevea brasiliensis. En la Amazonía peruana «caucho» se usa también para Castilla spp., por eso el nombre es ambiguo.",
+      "datos_curiosos": [
+        "Sus hojas son grandes y brillantes.",
+        "Es una planta de interior muy popular."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Ficus_elastica"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: Nombre ambiguo",
+        "Nombre científico del documento: Ficus elastica (por confirmar)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    },
+    {
+      "nombre_cientifico": "Searsia lancea",
+      "nombre_comun": "Zumaque africano",
+      "alias": [
+        "Rhus lancea"
+      ],
+      "esperar_planilla": false,
+      "historia": "Es nativo del sur de África (Sudáfrica, Namibia, Botsuana) y se llama «karee» en afrikáans. Se planta como árbol de sombra en zonas secas y en algunos lugares se volvió invasor. Es de la misma familia que el molle (Anacardiaceae).",
+      "datos_curiosos": [
+        "Soporta bien la sequía.",
+        "Su madera se usó para postes."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Searsia_lancea"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Searsia lancea (antes Rhus lancea)",
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+      ]
+    }
+  ],
+  "sinonimos": [
+    {
+      "de": "Schinus terebinthifolia",
+      "alias": [
+        "Pimienta de Brasil"
+      ],
+      "nota": "Alias de la parte 2 (ficha 22: Pimienta de Brasil); el texto de esa ficha no se carga."
+    },
+    {
+      "de": "Schinus molle",
+      "alias": [
+        "Molle serrano"
+      ],
+      "nota": "Alias de la parte 2 (ficha 23: Molle serrano); el texto de esa ficha no se carga."
+    },
+    {
+      "de": "Melia azedarach",
+      "alias": [
+        "Paraíso"
+      ],
+      "nota": "Alias de la parte 2 (ficha 28: Paraíso); el texto de esa ficha no se carga."
+    },
+    {
+      "de": "Delonix regia",
+      "alias": [
+        "Ponciana"
+      ],
+      "nota": "Alias de la parte 2 (ficha 30: Ponciana); el texto de esa ficha no se carga."
+    },
+    {
+      "de": "Prosopis pallida",
+      "alias": [
+        "Algarrobo",
+        "Neltuma pallida"
+      ],
+      "nota": "Alias de la parte 2 (ficha 36: Algarrobo); el texto de esa ficha no se carga."
+    },
+    {
+      "de": "Tipuana tipu",
+      "alias": [
+        "Tipuana"
+      ],
+      "nota": "Alias de la parte 2 (ficha 46: Tipuana); el texto de esa ficha no se carga."
+    },
+    {
+      "de": "Persea americana",
+      "alias": [
+        "Palta"
+      ],
+      "nota": "Alias de la parte 2 (ficha 47: Palta); el texto de esa ficha no se carga."
+    },
+    {
+      "de": "Eriobotrya japonica",
+      "alias": [
+        "Níspero"
+      ],
+      "nota": "Alias de la parte 2 (ficha 51: Níspero); el texto de esa ficha no se carga."
+    },
+    {
+      "de": "Ficus carica",
+      "alias": [
+        "Higuera"
+      ],
+      "nota": "Alias de la parte 2 (ficha 55: Higuera); el texto de esa ficha no se carga."
+    }
+  ]
+}

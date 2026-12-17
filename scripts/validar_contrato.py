@@ -24,7 +24,7 @@ EJEMPLOS = {
     "sectores.json": "SectorColeccion",
     "sector-1-arboles.json": "ArbolResumenColeccion",
     "arbol-real.json": "Arbol",
-    "arbol-demo.json": "Arbol",
+    "conteos.json": "Conteos",
 }
 
 

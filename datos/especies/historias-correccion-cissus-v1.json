@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0",
+  "estado": "corrección: se quita la frase sobre medicina popular (no se publican usos medicinales)",
+  "fuente": "ficha de historias-v0.json",
+  "fichas": [
+    {
+      "nombre_cientifico": "Cissus verticillata",
+      "nombre_comun": "Cissus",
+      "historia": "Es una liana de zonas tropicales y caribeñas; su primer registro europeo fue en México hacia 1571 y la describió Nicolás Monardes en 1574.",
+      "datos_curiosos": [
+        "Es una enredadera leñosa que trepa sobre otras plantas.",
+        "Tiene nectarios fuera de las flores."
+      ],
+      "fuentes": [
+        "Wikipedia: Cissus verticillata — https://en.wikipedia.org/wiki/Cissus_verticillata",
+        "POWO Kew — https://powo.science.kew.org/taxon/980361-1"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Dato interno que no se publica: «Sus usos medicinales son de tradición popular y no los recomiendo en la cartilla como curativos.»",
+        "Nombre científico del documento: Cissus verticillata"
+      ]
+    }
+  ]
+}

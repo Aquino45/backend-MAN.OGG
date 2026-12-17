@@ -16,7 +16,7 @@ Dónde va cada archivo (capas, árbol y reglas): [`docs/ARQUITECTURA.md`](docs/A
 - **Solo se tocan los «Archivos permitidos»** del ticket. La config de agentes (`.claude/`) también cambia solo por ticket.
 - **Arquitectura:** antes de crear un archivo, ubícalo en `docs/ARQUITECTURA.md`. Si no encaja, detente y pregunta.
 - El contrato `contrato/openapi.yaml` (en este repo) manda. Un campo nuevo exige primero un ticket de contrato, después el back y al final el front.
-- **Nunca se inventan datos del censo.** Todo árbol lleva `fuente`; los datos de prueba van solo en fixtures, con `demo: true`.
+- **Nunca se inventan datos del censo.** Todo árbol lleva `fuente`; solo hay datos de campo y los datos de prueba van solo en los fixtures de los tests, nunca en la BD real ni en `datos/`.
 - **Tests obligatorios** en cada pieza nueva. Nunca push con tests en rojo.
 - **Nunca** push a `main`, merge, force-push ni `.env` en git. Los repos son públicos: tampoco claves ni datos personales.
 

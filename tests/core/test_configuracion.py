@@ -136,6 +136,7 @@ def test_drf_usa_permiso_throttle_y_manejador_del_proyecto():
 @pytest.mark.parametrize(
     "middleware",
     [
+        "whitenoise.middleware.WhiteNoiseMiddleware",
         "django.contrib.sessions.middleware.SessionMiddleware",
         "django.middleware.csrf.CsrfViewMiddleware",
         "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -143,3 +144,52 @@ def test_drf_usa_permiso_throttle_y_manejador_del_proyecto():
 )
 def test_middlewares_de_sesion_csrf_y_clickjacking_siguen_activos(middleware):
     assert middleware in settings.MIDDLEWARE
+
+
+def test_database_url_configura_postgis_esquema_y_ssl(monkeypatch):
+    monkeypatch.setenv(
+        "DATABASE_URL", "postgres://usr:pwd@db.ejemplo.test:5432/censo_nube?sslmode=require"
+    )
+    monkeypatch.setenv("DB_ESQUEMA", "esquema_nube")
+    for variable in ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD", "DB_HOST", "DB_PUERTO"):
+        monkeypatch.delenv(variable, raising=False)
+
+    modulo = _cargar_settings_nuevo()
+    bd = modulo.DATABASES["default"]
+
+    assert bd["ENGINE"] == "django.contrib.gis.db.backends.postgis"
+    assert bd["NAME"] == "censo_nube"
+    assert bd["HOST"] == "db.ejemplo.test"
+    assert bd["OPTIONS"]["sslmode"] == "require"
+    assert bd["OPTIONS"]["options"] == "-c search_path=esquema_nube,public"
+    assert bd["CONN_HEALTH_CHECKS"] is True
+
+
+def test_database_url_conserva_opciones_existentes(monkeypatch):
+    monkeypatch.setenv(
+        "DATABASE_URL",
+        "postgres://usr:pwd@db.ejemplo.test:5432/censo_nube?options=-c%20statement_timeout%3D5000",
+    )
+    monkeypatch.setenv("DB_ESQUEMA", "censo")
+
+    modulo = _cargar_settings_nuevo()
+
+    opciones = modulo.DATABASES["default"]["OPTIONS"]["options"]
+    assert "-c statement_timeout=5000" in opciones
+    assert "-c search_path=censo,public" in opciones
+
+
+def test_proxy_https_activa_cabecera_de_protocolo(monkeypatch):
+    monkeypatch.setenv("DJANGO_TRAS_PROXY_HTTPS", "true")
+
+    modulo = _cargar_settings_nuevo()
+
+    assert modulo.SECURE_PROXY_SSL_HEADER == ("HTTP_X_FORWARDED_PROTO", "https")
+
+
+def test_sin_proxy_https_no_activa_cabecera_de_protocolo(monkeypatch):
+    monkeypatch.delenv("DJANGO_TRAS_PROXY_HTTPS", raising=False)
+
+    modulo = _cargar_settings_nuevo()
+
+    assert not hasattr(modulo, "SECURE_PROXY_SSL_HEADER")

@@ -1,13 +1,10 @@
 """Roles del panel y permisos de cada rol."""
 
 NOMBRE_ROL_ADMINISTRADOR = "Administrador"
-"""Grupo del panel con todo sobre árboles y sectores, la papelera completa y la marca demo."""
+"""Grupo del panel con todo sobre árboles y sectores, y la papelera completa."""
 
 NOMBRE_ROL_EDITOR = "Editor"
 """Grupo del panel que crea y edita árboles, los manda a la papelera y los restaura."""
-
-PERMISO_CAMBIAR_DEMO = "cambiar_demo"
-"""Permiso propio de Arbol: solo quien lo tiene cambia la marca `demo`."""
 
 PERMISOS_POR_ROL = {
     NOMBRE_ROL_ADMINISTRADOR: (
@@ -15,7 +12,6 @@ PERMISOS_POR_ROL = {
         "change_arbol",
         "delete_arbol",
         "view_arbol",
-        PERMISO_CAMBIAR_DEMO,
         "add_sector",
         "change_sector",
         "view_sector",

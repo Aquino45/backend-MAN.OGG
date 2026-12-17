@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "fuente": "variantes de escritura halladas en las planillas v4 (autor, género gramatical y erratas); lista aprobada por Risc117 el 10/12/2026",
+  "alias": [
+    { "nombre_cientifico": "Schinus molle", "variante": "Schinus molle L" },
+    { "nombre_cientifico": "Schinus terebinthifolia", "variante": "Schinus terebinthifolius" },
+    { "nombre_cientifico": "Annona muricata", "variante": "Annona muricata L" },
+    { "nombre_cientifico": "Annona cherimola", "variante": "Annona cherimola Mill" },
+    { "nombre_cientifico": "Psidium guajava", "variante": "Psidium guajava L" },
+    { "nombre_cientifico": "Ficus carica", "variante": "Ficus carica L." },
+    { "nombre_cientifico": "Cydonia oblonga", "variante": "Cydonia oblonga Mill." },
+    { "nombre_cientifico": "Melia azedarach", "variante": "Melia azadarach" },
+    { "nombre_cientifico": "Tara spinosa", "variante": "Caesalpinia apinosa" },
+    { "nombre_cientifico": "Inga feuillei", "variante": "Inga feuilleei" }
+  ]
+}

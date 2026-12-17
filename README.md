@@ -41,11 +41,12 @@ Con los contenedores arriba, en Git Bash:
 
 ```bash
 docker compose run --rm api python manage.py migrate
-docker compose run --rm api python manage.py importar_sectores datos/sectores/sectores-utm18s-v0.geojson
+docker compose run --rm api python manage.py importar_sectores datos/sectores/sectores-utm18s-v1.geojson   # 5 sectores definitivos, 47,84 ha
+docker compose run --rm api python manage.py cargar_demo datos/demo/arboles-demo-v1.json   # 73 árboles simulados (S2 a S5)
 MSYS_NO_PATHCONV=1 docker compose run --rm -v /ruta/local/arb2-corregido.xlsx:/tmp/arb2-corregido.xlsx:ro   api python manage.py importar_planilla /tmp/arb2-corregido.xlsx --seco   # quita --seco para escribir
 ```
 
-Cada árbol entra «publicado» o «en revisión» según la regla de calidad (ver abajo); el importador lista publicados, en revisión con sus motivos, duplicados no incorporados, ejemplos sin cambios y los textos de la planilla que no coinciden con una especie, un valor del catálogo, una brigada o un grupo. Los dos importadores se pueden repetir sin duplicar. La planilla de la brigada **no entra al repo**: se monta desde fuera, de solo lectura. Detalle y licencias en [datos/README.md](datos/README.md). Contorno del campus © colaboradores de OpenStreetMap, ODbL.
+Cada árbol entra «publicado» o «en revisión» según la regla de calidad (ver abajo); el importador lista publicados, en revisión con sus motivos, duplicados no incorporados, ejemplos sin cambios y los textos de la planilla que no coinciden con una especie, un valor del catálogo, una brigada o un grupo. Los dos importadores se pueden repetir sin duplicar. La planilla de la brigada **no entra al repo**: se monta desde fuera, de solo lectura. Detalle y licencias en [datos/README.md](datos/README.md).
 
 ## Panel de administración
 Mientras llega el panel propio (M2), el censo se administra en `/<ADMIN_RUTA>`. El panel usa [Unfold](https://github.com/unfoldadmin/django-unfold) con la paleta y la tipografía del sitio público: la configuración está en `config/unfold.py`, la hoja en `apps/censo/static/admin/censo/identidad.css` (un solo bloque `:root` con la paleta; el resto son variables) y el logo y el favicon en `static/admin/censo/marca/`. Las listas traen chips de color (estado del registro, de ejemplo, destacado), filtros, búsqueda y `PAGINA_ADMIN` filas por página. Un superusuario crea a cada persona desde «Usuarios», marca «Es staff» y la pone en un grupo:
@@ -56,7 +57,6 @@ Nada se borra por error: «Eliminar» pide el motivo y manda el árbol a la **Pa
 
 **Calidad del registro:** un árbol vacío o inconsistente queda «en revisión»: no sale en la web, pero sí en el panel con sus motivos. El filtro «Estado del registro» de la lista de árboles los separa, la columna «Motivos de revisión» y el bloque de solo lectura del formulario dicen qué falta, y el índice avisa «N registros en revisión» con un enlace al filtro. El estado no se edita: lo recalcula la regla al guardar. Comandos (en Git Bash, con los contenedores arriba):
 - `docker compose run --rm api python manage.py recalcular_calidad`: aplica la regla a todos los árboles (se corre tras `migrate` y cuando cambia el catálogo; se puede repetir).
-- `docker compose run --rm api python manage.py completar_ejemplo datos/demo/completar-ejemplo-v1.json`: llena el `tipo_individuo` de los 73 árboles simulados sin pisar nada (se puede repetir).
 
 **Cargar planilla:** Administrador y Editor (permiso `cargar_planilla`) suben el `.xlsx` de la brigada desde «Cargar planilla», en el índice del panel. Primero se valida sin guardar nada y se ve el resumen («N listos · N con campos vacíos · N inconsistentes · N duplicados»). Si hay registros inconsistentes o duplicados, una alerta pregunta si se quieren revisar: **Sí** abre una fila por registro, con el campo con problema resaltado y editable (listas con los valores activos del catálogo, números en campo numérico) y la casilla «Conservar» (desmarcada; de un código repetido se conserva solo uno); **No** avisa qué pasa con cada código y, al confirmar, incorpora solo los registros buenos. Lo conservado y completo se publica, lo conservado con problemas queda en revisión y el resultado lista los códigos de cada grupo. Solo `.xlsx` de hasta `TAMANO_MAXIMO_PLANILLA_BYTES` y `FILAS_MAXIMAS_PLANILLA` filas; el archivo no se guarda en el servidor y un lote sin decidir se descarta a las `HORAS_VIDA_LOTE_CARGA` horas. Solo quien subió el archivo puede confirmarlo. La consola (`importar_planilla`) usa los mismos pasos y no cambia.
 

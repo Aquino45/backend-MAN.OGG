@@ -57,7 +57,6 @@ def test_los_campos_geograficos_usan_el_srid_utm():
 def test_valores_por_defecto(sector):
     arbol = _arbol(sector)
 
-    assert arbol.demo is False
     assert arbol.ubicacion is None
     assert arbol.fecha_registro is None
     assert arbol.dap_cm is None
@@ -296,32 +295,28 @@ def test_co2_simulado_nace_en_falso(sector):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("campo", ["co2_almacenado_kg", "co2_captura_anual_kg"])
-def test_un_ejemplo_con_algun_co2_sin_marca_se_rechaza_en_la_bd(sector, campo):
-    with pytest.raises(IntegrityError), transaction.atomic():
-        _arbol(sector, demo=True, co2_simulado=False, **{campo: Decimal("10")}).save()
-
-
-@pytest.mark.django_db
 @pytest.mark.parametrize(
     "extra",
     [
-        {"demo": True, "co2_simulado": True, "co2_almacenado_kg": Decimal("10")},
-        {"demo": True, "co2_simulado": False},
-        {"demo": True, "co2_simulado": True},
-        {"demo": False, "co2_simulado": False, "co2_almacenado_kg": Decimal("10")},
-        {"demo": False, "co2_simulado": True, "co2_captura_anual_kg": Decimal("2")},
+        {"co2_simulado": False},
+        {"co2_simulado": True},
+        {"co2_simulado": False, "co2_almacenado_kg": Decimal("10")},
+        {"co2_simulado": True, "co2_captura_anual_kg": Decimal("2")},
     ],
-    ids=[
-        "ejemplo-con-co2-marcado",
-        "ejemplo-sin-co2",
-        "ejemplo-sin-co2-marcado",
-        "real-con-co2-sin-marca",
-        "real-marcado",
-    ],
+    ids=["sin-co2", "sin-co2-marcado", "con-co2-sin-marca", "con-co2-marcado"],
 )
-def test_la_restriccion_del_co2_simulado_deja_pasar_lo_valido(sector, extra):
+def test_el_co2_simulado_se_guarda_con_o_sin_co2(sector, extra):
     arbol = _arbol(sector, **extra)
     arbol.save()
 
     assert Arbol.todos.filter(pk=arbol.pk).exists()
+
+
+def test_el_arbol_no_tiene_marca_de_ejemplo_ni_su_permiso_ni_su_restriccion():
+    campos = {campo.name for campo in Arbol._meta.get_fields()}
+    permisos = {codigo for codigo, _ in Arbol._meta.permissions}
+    restricciones = {restriccion.name for restriccion in Arbol._meta.constraints}
+
+    assert "demo" not in campos
+    assert "cambiar_demo" not in permisos
+    assert restricciones == {"arbol_fuente_no_vacia"}

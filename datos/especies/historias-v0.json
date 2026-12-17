@@ -1,0 +1,433 @@
+{
+  "version": "0.1.0",
+  "estado": "borrador de contenido para la cartilla: lo revisa y edita el stakeholder en el panel",
+  "fuente": "docs de contenido «Historia y datos curiosos por especie (campus UPeU, Ñaña)»",
+  "fichas": [
+    {
+      "nombre_cientifico": "Schinus molle",
+      "nombre_comun": "Molle",
+      "historia": "Es un árbol nativo de los Andes del Perú que se extiende hasta el sur de Brasil, Argentina y Chile. Su nombre viene del quechua mulli. Los incas hacían una bebida con la pulpa dulce de sus frutos y usaban aceite de sus hojas en la momificación temprana. Hace unos mil años, el imperio Wari elaboraba chicha de molle en una cervecería de Cerro Baúl, en el sur del Perú.",
+      "datos_curiosos": [
+        "Se cree que el molle fue un insumo clave para la chicha Wari porque necesita mucha menos agua que el maíz, lo que ayudaba a mantener la producción en sequías.",
+        "Sus frutos rosados se venden como «pimienta rosada», aunque el árbol no es pariente de la pimienta verdadera (Piper).",
+        "A fines del siglo XIX se plantó mucho en California, donde se le conoce como «California pepper tree»."
+      ],
+      "fuentes": [
+        "Wikipedia: Schinus molle — https://en.wikipedia.org/wiki/Schinus_molle",
+        "AIP Inside Science: cervecería Wari (estudio de Williams y Nash, Sustainability, 2019) — https://www.aip.org/inside-science/how-the-first-empire-of-the-andes-ensured-a-steady-beer-supply"
+      ],
+      "confianza": "alta",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Schinus molle"
+      ]
+    },
+    {
+      "nombre_cientifico": "Hibiscus elatus",
+      "nombre_comun": "Majagua",
+      "historia": "Es un árbol de las Antillas, nativo de Jamaica y Cuba, y es el árbol nacional de Jamaica. Su nombre «mahoe» viene de una palabra de los indígenas caribes. Es una especie ornamental y de madera apreciada, que se cultiva en otros países tropicales.",
+      "datos_curiosos": [
+        "Su madera pulida muestra vetas azul verdosas, por eso en inglés se llama «blue mahoe».",
+        "Su corteza interna, llamada «Cuba bark», se usaba antes para atar los paquetes de tabacos habanos."
+      ],
+      "fuentes": [
+        "Jamaica Information Service: The Blue Mahoe — https://jis.gov.jm/information/symbols/jamaican-national-tree-the-blue-mahoe/",
+        "Wikipedia: Hibiscus elatus — https://en.wikipedia.org/wiki/Hibiscus_elatus",
+        "POWO Kew — https://powo.science.kew.org/taxon/121930-2"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Aviso del documento: (La llegada o uso en Perú no pude verificarla: no la afirmo.)",
+        "Confianza media: El Excel marca «majagua ambiguo»: por confirmar que sea esta especie y no otra «majagua»",
+        "Nombre científico del documento: Hibiscus elatus (hoy también Talipariti elatum)"
+      ]
+    },
+    {
+      "nombre_cientifico": "Neltuma sp. (Prosopis sp.)",
+      "nombre_comun": "Huarango",
+      "historia": "El huarango es el árbol emblema del desierto costero del sur del Perú, sobre todo en Ica y Nasca. Sus raíces llegan al agua subterránea y sus hojas captan neblina y rocío, así que sostiene suelo y fauna en zonas áridas. Estudios de la Universidad de Cambridge sostienen que la tala del bosque de huarango para sembrar algodón y maíz agravó el colapso de la cultura Nasca hacia el año 500 d. C. Hoy sigue amenazado por la producción ilegal de carbón.",
+      "datos_curiosos": [
+        "Sus raíces pueden medir más de 70 metros de largo.",
+        "En 2023 la Municipalidad de Nasca, con apoyo de SERFOR, declaró 15 huarangos como árboles patrimoniales.",
+        "Desde 2022 el género Prosopis se dividió y varias especies sudamericanas pasaron a Neltuma, por eso el nombre doble."
+      ],
+      "fuentes": [
+        "Cambridge: Nasca y el huarango — https://www.cam.ac.uk/node/24427",
+        "Actualidad Ambiental: Huarango — https://www.actualidadambiental.pe/huarango-el-arbol-milenario-de-grandes-raices-nativo-del-desierto-costero/",
+        "Hughes et al. 2022, desintegración de Prosopis — https://pmc.ncbi.nlm.nih.gov/articles/PMC9849005"
+      ],
+      "confianza": "alta",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza alta: para la historia. Por confirmar la especie exacta (N. limensis o N. pallida, ambas en la literatura)",
+        "Nombre científico del documento: Neltuma sp. (antes Prosopis sp.)"
+      ]
+    },
+    {
+      "nombre_cientifico": "Eucalyptus sp.",
+      "nombre_comun": "Eucalipto",
+      "historia": "Es un género de origen australiano que los colonizadores europeos difundieron por el mundo. Eucalyptus globulus llegó a la región del Cusco hacia 1880 y en unos 20 años ya estaba en partes del valle del Vilcanota. Las comunidades andinas lo usan como leña, madera de construcción y herramientas, y su venta financió proyectos comunales como la electrificación.",
+      "datos_curiosos": [
+        "Con sus hojas se prepara un té que se usa en la sierra contra la tos.",
+        "Las primeras plantaciones grandes con apoyo del Estado en los Andes del sur datan de 1963."
+      ],
+      "fuentes": [
+        "Luzar 2007, Ethnobotany Research & Applications — https://ethnobotanyjournal.org/index.php/era/article/download/121/107/438",
+        "Mongabay: eucalipto en el Perú — http://es.mongabay.com/2022/02/eucalipto-una-especie-exotica-que-causa-controversia-en-peru/"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Fuente «Mongabay: eucalipto en el Perú»: solo como lectura general, no la pude abrir",
+        "Confianza media: Especie exacta no confirmada",
+        "Nombre científico del documento: Eucalyptus sp. (por confirmar; E. globulus es la especie más extendida en los Andes)"
+      ]
+    },
+    {
+      "nombre_cientifico": "Schinus cf. terebinthifolia",
+      "nombre_comun": "Molle chileno",
+      "historia": "Los molles (Schinus) son un género de árboles y arbustos nativos de Sudamérica, desde Perú y el noreste de Brasil hasta el sur del continente; según el autor se cuentan entre 28 y 34 especies, y casi todas viven en la parte central de Sudamérica. Pertenecen a la familia del anacardo y del mango (Anacardiaceae). Su nombre científico viene del griego schinos, el nombre de otro árbol, el lentisco, al que se parecen. Algunas especies se plantaron como ornamentales en muchos países y en ciertos lugares se volvieron invasoras.",
+      "datos_curiosos": [
+        "La «pimienta rosada» que se vende en tiendas sale de los frutos de algunos molles, aunque no es una pimienta verdadera.",
+        "La resina de tallos y hojas puede causar alergia en personas sensibles.",
+        "El género es casi exclusivo de Sudamérica, con su mayor variedad en el norte de Argentina."
+      ],
+      "fuentes": [
+        "Wikipedia: Schinus — https://en.wikipedia.org/wiki/Schinus",
+        "Trees and Shrubs Online: Schinus — https://www.treesandshrubsonline.org/articles/schinus/",
+        "POWO Kew: Schinus — https://powo.science.kew.org/taxon/1905-1"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional redactada a nivel de género (no afirma nada de la especie del campus).",
+        "Confianza baja: (provisional, a nivel de género)",
+        "Confianza baja: Identidad por confirmar con quien hizo el censo",
+        "Nombre científico del documento: Schinus cf. terebinthifolia según el Excel (por confirmar)",
+        "Molle chileno: el Excel lo une a Schinus cf. terebinthifolia, pero en Chile «molle» es Schinus latifolius. Ambas son Schinus, por eso el género es seguro. Falta confirmar la especie con quien hizo el censo. No usé datos que solo valgan para S. molle (chicha, momificación) ni para S. terebinthifolia (invasora en Florida).",
+        "Género de la ficha: Schinus (los molles)",
+        "Conteo de especies de Schinus: 34 (Wikipedia) vs. 28 (Trees and Shrubs Online); por eso escribí «entre 28 y 34». No pude abrir la ficha de POWO para fijar la cifra."
+      ]
+    },
+    {
+      "nombre_cientifico": "Tipuana tipu",
+      "nombre_comun": "Tipa",
+      "historia": "Es nativa de las yungas del noroeste de Argentina (Tucumán, Salta, Jujuy) y también de Bolivia, Brasil y Uruguay. Desde comienzos del siglo XX se planta mucho en parques y calles de ciudades sudamericanas; el paisajista Carlos Thays la promovía ya en 1892. En Lima aparece entre las especies plantadas en campañas de arborización.",
+      "datos_curiosos": [
+        "En diciembre sus flores amarillas tapizan el suelo.",
+        "En Buenos Aires se habla del «llanto de las tipas»: un insecto (Cephisus siccifolius) produce un líquido azucarado que gotea de la copa.",
+        "Su madera se usó para cabezas de tacos de polo."
+      ],
+      "fuentes": [
+        "Ciudad de Buenos Aires: Tipuana tipu — https://buenosaires.gob.ar/gcaba_historico/noticias/tipuana-tipu",
+        "Rivera et al. 2024, Revista Forestal del Perú — https://revistas.lamolina.edu.pe/index.php/rfp/article/download/1646/3017/7013"
+      ],
+      "confianza": "alta",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Tipuana tipu"
+      ]
+    },
+    {
+      "nombre_cientifico": "Pouteria lucuma",
+      "nombre_comun": "Lúcumo",
+      "historia": "Su fruto, la lúcuma, fue importante en la costa peruana mucho antes de los incas. Las culturas Nasca y Moche la representaron en su cerámica y hay indicios de que los Moche regaban árboles de lúcuma para cosechar el fruto hacia el año 200 d. C. Las vasijas con cuatro lúcumas unidas se asocian a la fertilidad.",
+      "datos_curiosos": [
+        "En la cerámica Nasca y Moche hay botellas de doble pico hechas con cuatro frutos de lúcuma unidos.",
+        "Se creía que comerla favorecía la lactancia, aunque ningún estudio lo ha confirmado."
+      ],
+      "fuentes": [
+        "USC Scalar: Pouteria lucuma, cerámica Nasca — https://scalar.usc.edu/works/plants-and-people/lucuma-nasca-pottery"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Fuente «USC Scalar: Pouteria lucuma, cerámica Nasca»: la propia página tiene fechas inconsistentes y cita a Pozorski 1979 y Elder 2015",
+        "Confianza media: Falta contrastar fechas con la fuente primaria",
+        "Nombre científico del documento: Pouteria lucuma"
+      ]
+    },
+    {
+      "nombre_cientifico": "Schinus terebinthifolia",
+      "nombre_comun": "Molle costeño",
+      "historia": "Es nativo de Argentina, Brasil y Paraguay, y llegó a Lima como árbol ornamental: figura entre las especies plantadas en una campaña de arborización de Lima Sur con el nombre «molle costeño». Sus frutos secos se venden como «pimienta rosada». En Florida, Hawái y Sudáfrica se volvió invasor.",
+      "datos_curiosos": [
+        "La pimienta rosada no es una pimienta verdadera (Piper).",
+        "Su savia puede causar en personas sensibles una reacción parecida a la hiedra venenosa.",
+        "En Brasil se le llama «aroeira»."
+      ],
+      "fuentes": [
+        "Wikipedia: Schinus terebinthifolia — https://en.wikipedia.org/wiki/Schinus_terebinthifolia",
+        "Rivera et al. 2024 — https://revistas.lamolina.edu.pe/index.php/rfp/article/download/1646/3017/7013"
+      ],
+      "confianza": "alta",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza alta: El Excel trae notas sobre la nomenclatura del molle costeño",
+        "Nombre científico del documento: Schinus terebinthifolia"
+      ]
+    },
+    {
+      "nombre_cientifico": "Pinus sp.",
+      "nombre_comun": "Pino",
+      "historia": "Los pinos (Pinus) son el género de coníferas más importante para la economía mundial: dan madera, pulpa de papel, resina y trementina. Casi todos son del hemisferio norte; solo una especie, de Sumatra, cruza el ecuador, y la mayor variedad está en Estados Unidos y México. Su registro fósil llega al Cretácico temprano. En el Perú los pinos son sobre todo árboles introducidos, plantados en proyectos de forestación.",
+      "datos_curiosos": [
+        "El árbol más viejo del mundo que se conoce con certeza es un pino (Pinus longaeva) de más de 5 000 años.",
+        "Se aceptan unas 125 especies, y se siguen descubriendo nuevas.",
+        "Sus conos se usan como adorno navideño, y varios pinos son populares en bonsái."
+      ],
+      "fuentes": [
+        "Trees and Shrubs Online: Pinus — https://www.treesandshrubsonline.org/articles/pinus/",
+        "Gobierno Regional de Cajamarca: Granja Porcón (pinos plantados en Perú) — https://destino.regioncajamarca.gob.pe/atractivo/64"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional redactada a nivel de género (no afirma nada de la especie del campus).",
+        "Confianza baja: (provisional, a nivel de género)",
+        "Confianza baja: Falta la especie",
+        "Nombre científico del documento: Pinus sp. (por confirmar)",
+        "Pino: falta la especie. No afirmé nada sobre pinos del campus ni de Lima; solo el género y que en Perú son mayormente introducidos (Porcón es un ejemplo de plantación, no del campus).",
+        "Género de la ficha: Pinus (los pinos)"
+      ]
+    },
+    {
+      "nombre_cientifico": "Cupania sp.",
+      "nombre_comun": "Cupania",
+      "historia": "Cupania es un género de unas 58 especies de árboles de la América tropical, desde México y el sur de Florida, pasando por Centroamérica y el Caribe, hasta el norte de Argentina. Pertenece a la familia Sapindaceae, la misma del choloque (Sapindus saponaria). Su nombre honra al monje y botánico italiano Francesco Cupani (1657-1710), autor de un libro sobre plantas de Sicilia.",
+      "datos_curiosos": [
+        "Aunque es un género americano, su nombre recuerda a un botánico siciliano.",
+        "Es la base del nombre de otro género, Cupaniopsis, que significa «parecido a Cupania»."
+      ],
+      "fuentes": [
+        "Wikipedia: Cupania — https://en.wikipedia.org/wiki/Cupania",
+        "POWO Kew: Cupania — https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:36347-1",
+        "Royal Botanic Gardens Victoria: Cupaniopsis (origen del nombre) — https://hortflora.rbg.vic.gov.au/taxon/ad9c2fe6-5340-11e7-b82b-005056b0018f"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional redactada a nivel de género (no afirma nada de la especie del campus).",
+        "Confianza baja: (provisional, a nivel de género)",
+        "Nombre científico del documento: Cupania sp. (por confirmar)",
+        "Cupania: el Excel solo da el género. Pendiente confirmar la especie. No encontré en fuentes abiertas datos fiables sobre usos, frutos o historia en Perú, así que la ficha es corta a propósito. La etimología (Francesco Cupani) la tomé de la página de Cupaniopsis del Royal Botanic Gardens Victoria; conviene verificarla en IPNI/POWO.",
+        "Género de la ficha: Cupania"
+      ]
+    },
+    {
+      "nombre_cientifico": "Enterolobium cf. contortisiliquum",
+      "nombre_comun": "Timbó",
+      "historia": "Es un árbol grande del sur de Brasil, Bolivia, Paraguay, Uruguay y el norte de Argentina, conocido también como pacará u «oreja de negro». Su corteza y fruto contienen saponina, que hace espuma en el agua; el pueblo Pilagá del norte argentino lo usaba como jabón. Su madera liviana y resistente al agua se usa para muebles, canoas y colmenas.",
+      "datos_curiosos": [
+        "Sus frutos son tóxicos para el ganado bovino que está gestando.",
+        "Puede superar los 20 metros y un metro de diámetro de tronco."
+      ],
+      "fuentes": [
+        "Ciudad de Buenos Aires: Enterolobium contortisiliquum — https://www.buenosaires.gob.ar/noticias/enterolobium-contortisiliquum"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Aviso del documento: (No encontré historia propia en el Perú.)",
+        "Confianza media: Especie con «cf.» en el Excel",
+        "Nombre científico del documento: Enterolobium cf. contortisiliquum"
+      ]
+    },
+    {
+      "nombre_cientifico": "Ficus carica",
+      "nombre_comun": "Higo",
+      "historia": "La higuera es una de las primeras plantas cultivadas por la humanidad: hallazgos del valle del Jordán sugieren higos domesticados hace unos 11 000 años (Kislev et al., Science, 2006). Llegó a América con los españoles.",
+      "datos_curiosos": [
+        "El estudio de Kislev sugiere que la higuera pudo cultivarse antes que los cereales."
+      ],
+      "fuentes": [
+        "Harvard Gazette sobre Kislev et al. 2006 — https://news.harvard.edu/gazette/story/2006/06/figs-likely-first-domesticated-crop",
+        "Bar-Ilan: Early domesticated fig in the Jordan Valley — https://cris.biu.ac.il/en/publications/early-domesticated-fig-in-the-jordan-valley/"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza media: No abrí el artículo original, solo resúmenes y titulares. La llegada a América no la verifiqué",
+        "Nombre científico del documento: Ficus carica"
+      ]
+    },
+    {
+      "nombre_cientifico": "Melia azedarach",
+      "nombre_comun": "Melia",
+      "historia": "También llamada paraíso, es originaria de Indomalasia y Australasia, y está plantada en Europa desde hace siglos: un agrónomo andalusí del siglo XIII ya la menciona. Es muy resistente y de crecimiento rápido.",
+      "datos_curiosos": [
+        "Sus frutos son tóxicos para las personas, pero muchas aves los comen y quedan «ebrias».",
+        "Sus semillas, duras y con un agujero natural, se usaron para hacer cuentas de rosario.",
+        "Sus flores lilas huelen parecido a las del lilo."
+      ],
+      "fuentes": [
+        "Wikipedia: Chinaberry — https://en.wikipedia.org/wiki/Chinaberry",
+        "Diputación de Cádiz: Melia azedarach — https://www.dipucadiz.es/export/sites/default/transicion-ecologica-y-desarrollo-urbano-sostenible/.galeria_de_ficheros/Guia_Virtual_de_Especies_Vegetales_Diputacion_Cadiz/09_Melia-azedarach-L._Paraiso.pdf"
+      ],
+      "confianza": "alta",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Melia azedarach"
+      ]
+    },
+    {
+      "nombre_cientifico": "Persea americana",
+      "nombre_comun": "Palto",
+      "historia": "En el Perú y el sur de Sudamérica el fruto se llama «palta»; en México, Centroamérica y España, «aguacate». El Inca Garcilaso explica que el nombre se extendió porque el fruto venía de una provincia con ese nombre. Hoy el Perú es uno de los principales exportadores mundiales de palta Hass.",
+      "datos_curiosos": [
+        "«Aguacate» viene de un pueblo que pagaba tributo a los aztecas.",
+        "Medios peruanos ubican al Perú en el segundo lugar mundial de exportación de palta Hass."
+      ],
+      "fuentes": [
+        "UDEP: la palta — https://www.udep.edu.pe/hoy/2021/08/palta/",
+        "Infomercado: Perú segundo exportador — https://infomercado.pe/palta-hass-en-peru-alto-impacto-social-y-segundo-lugar-en-exportacion-global/"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza media: Falta confirmar el ranking con SENASA/Midagri y el origen del árbol",
+        "Nombre científico del documento: Persea americana"
+      ]
+    },
+    {
+      "nombre_cientifico": "Cedrela sp.",
+      "nombre_comun": "Cedro americano",
+      "historia": "Cedrela odorata crece de forma natural desde Centroamérica y las Antillas hasta Brasil y Bolivia. Su madera aromática se valora en carpintería y se usó para cajas de tabacos. Hoy está en el Apéndice II de CITES, que regula su comercio internacional.",
+      "datos_curiosos": [
+        "Se usa en chapas decorativas, muebles y contrachapado."
+      ],
+      "fuentes": [
+        "MITECO España: cedro americano — https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/internacional-especies-madera/10_cedro-americano_tcm30-544075.pdf"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Dato omitido a pedido del documento: «No es un cedro verdadero: se llama así por su aroma.» ((No pude confirmar la razón del nombre en una fuente, así que mejor omitir esta frase en la cartilla.))",
+        "Confianza media: Excel solo da Cedrela sp",
+        "Nombre científico del documento: Cedrela sp. (probable Cedrela odorata; por confirmar)"
+      ]
+    },
+    {
+      "nombre_cientifico": "Annona cherimola",
+      "nombre_comun": "Chirimoya",
+      "historia": "El nombre viene del quechua chirimuya, «semillas frías». Se pensaba nativa de los Andes de Ecuador y Perú, pero estudios genéticos apuntan a Honduras y Guatemala; llegó a Sudamérica hace unos 4 000 años. Hay chirimoyas en cerámica Moche y una botella en forma de chirimoya de la cultura Cupisnique (hacia 1000-700 a. C.). La chirimoya de Cumbe (Huarochirí, Lima) tiene marca colectiva registrada por Indecopi desde 1997.",
+      "datos_curiosos": [
+        "Mark Twain la llamó «la fruta más deliciosa conocida por el hombre».",
+        "Sus flores necesitan polinizador y en huertos se polinizan a mano con un pincel.",
+        "Sus semillas son venenosas si se aplastan."
+      ],
+      "fuentes": [
+        "Wikipedia: Annona cherimola — https://en.wikipedia.org/wiki/Annona_cherimola",
+        "OMPI: Chirimoya Cumbe — https://www.wipo.int/ipadvantage/en/details.jsp?id=2561"
+      ],
+      "confianza": "alta",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Annona cherimola"
+      ]
+    },
+    {
+      "nombre_cientifico": "Cissus verticillata",
+      "nombre_comun": "Cissus",
+      "historia": "Es una liana de zonas tropicales y caribeñas; su primer registro europeo fue en México hacia 1571 y la describió Nicolás Monardes en 1574.",
+      "datos_curiosos": [
+        "Es una enredadera leñosa que trepa sobre otras plantas.",
+        "Tiene nectarios fuera de las flores."
+      ],
+      "fuentes": [
+        "Wikipedia: Cissus verticillata — https://en.wikipedia.org/wiki/Cissus_verticillata",
+        "POWO Kew — https://powo.science.kew.org/taxon/980361-1"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Dato interno que no se publica: «Sus usos medicinales son de tradición popular y no los recomiendo en la cartilla como curativos.»",
+        "Nombre científico del documento: Cissus verticillata"
+      ]
+    },
+    {
+      "nombre_cientifico": "Citrus × limon",
+      "nombre_comun": "Limón",
+      "historia": "Los cítricos surgieron en el sur de China hace unos ocho millones de años, según un estudio de Nature (2018). El limón es un híbrido natural entre naranja amarga y cidra.",
+      "datos_curiosos": [
+        "Es un híbrido, no una especie «pura».",
+        "El estudio de 2018 reconstruyó el origen de los cítricos con genomas completos."
+      ],
+      "fuentes": [
+        "INRAE: nueva mirada a la evolución de los cítricos — https://www.inrae.fr/en/news/new-look-evolution-citrus",
+        "Scientific American — https://www.scientificamerican.com/article/we-finally-know-where-oranges-and-lemons-come-from/"
+      ],
+      "confianza": "alta",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Aviso del documento: (No verifiqué cómo ni cuándo llegó al Perú.)",
+        "Confianza alta: para origen. Sin historia peruana",
+        "Nombre científico del documento: Citrus × limon"
+      ]
+    },
+    {
+      "nombre_cientifico": "Mimosa sp.",
+      "nombre_comun": "Mimosa",
+      "historia": "Las acacias (Acacia) incluyen cerca de mil especies en Australia, donde se les llama «wattles». Australia eligió una acacia, la acacia dorada, como su flor nacional. Hace unos años el nombre Acacia estuvo en disputa: en 2005, en un congreso de botánica en Viena, se decidió que lo conservaran las especies australianas, y las africanas pasaron al género Vachellia. En Lima, el nombre «mimosa» se usa en campañas de arborización para una acacia australiana.",
+      "datos_curiosos": [
+        "Muchas acacias australianas fueron llevadas a otros continentes y en algunos lugares se volvieron invasoras.",
+        "El nombre «mimosa» es confuso: se usa para plantas de varios géneros, entre ellos Mimosa, Acacia y Albizia."
+      ],
+      "fuentes": [
+        "Australian Geographic: The wattle war — https://www.australiangeographic.com.au/?p=22946",
+        "Rivera et al. 2024, Revista Forestal del Perú — https://revistas.lamolina.edu.pe/index.php/rfp/article/download/1646/3017/7013",
+        "Wikipedia: Mimosa — https://en.wikipedia.org/wiki/Mimosa"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional redactada a nivel de género (no afirma nada de la especie del campus).",
+        "Confianza baja: (provisional, género dudoso)",
+        "Confianza baja: Identidad dudosa",
+        "Nombre científico del documento: Mimosa sp. según el Excel (por confirmar)",
+        "Mimosa: decisión. Elegí Acacia como género más probable porque (a) en Lima «mimosa» se usa para Acacia longifolia, según Rivera et al. 2024, y (b) el censo es de árboles y la mayoría de Mimosa son hierbas, arbustos o lianas. DUDA A CONFIRMAR: el Excel dice «Mimosa sp.»; si fuera realmente Mimosa, esta ficha debe reemplazarse por: «Mimosa es un género de unas 600 especies de las Américas, Asia y África oriental; Mimosa pudica, la dormilona, pliega sus hojas al tocarla.» También puede ser Albizia o Acacia dealbata (otros «mimosa»). Confirmar con el equipo del censo antes de publicar.",
+        "Género de la ficha: Acacia (las acacias), género elegido como más probable",
+        "Acacia: la cifra de «cerca de mil» especies de Australia sale de Australian Geographic; no la contrasté con Kew ni con el Australian Plant Census."
+      ]
+    },
+    {
+      "nombre_cientifico": "Eriobotrya japonica",
+      "nombre_comun": "Níspero japonés",
+      "historia": "Se cree originario del sureste de China, y se cultiva en Japón desde hace siglos (hay descripciones de 1180). El nombre japonica se debe a que Thunberg pensó que venía de Japón. Llegó a Europa en el siglo XVIII y a América en el siglo XIX.",
+      "datos_curiosos": [
+        "Florece en otoño e invierno y sus flores son muy buenas para la miel.",
+        "El nombre «biwa» japonés viene del chino del sur biba.",
+        "La fruta no cae al madurar: se va encogiendo en el árbol."
+      ],
+      "fuentes": [
+        "Purdue: Loquat — https://www.hort.purdue.edu/NEWCROP/pdfs/Loquat-HR23.pdf"
+      ],
+      "confianza": "alta",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Nombre científico del documento: Eriobotrya japonica"
+      ]
+    }
+  ]
+}

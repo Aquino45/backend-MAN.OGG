@@ -63,7 +63,7 @@ def test_sin_sesion_no_se_entra_al_panel(instalacion_con_origen):
 def test_el_editor_no_elimina_en_definitiva_y_el_administrador_si(
     instalacion_con_origen, cliente_administrador, cliente_editor, usuario_administrador
 ):
-    alta_en_el_panel(cliente_administrador, CODIGO, demo="", co2_simulado="")
+    alta_en_el_panel(cliente_administrador, CODIGO, co2_simulado="")
     arbol = Arbol.objects.get(codigo=CODIGO)
     cliente_editor.post(
         reverse("admin:censo_arbol_delete", args=[arbol.pk]),

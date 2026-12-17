@@ -18,8 +18,8 @@ DECIMALES_UTM = 2
 M2_POR_HECTAREA = 10_000
 """Metros cuadrados en una hectárea."""
 
-PATRON_CODIGO_ARBOL = r"^S\d{2}-[A-Z]\d{3}$"
-"""Forma del código de un árbol, por ejemplo S01-A001. Es el mismo patrón del contrato."""
+PATRON_CODIGO_ARBOL = r"^S\d{2}-[A-Z]?\d{3}$"
+"""Forma del código de un árbol: S01-A001 o el código por ubicación S03-262 (mismo del contrato)."""
 
 TOPE_DESTACADOS_POR_SECTOR = 5
 """Árboles destacados por sector que la administración del censo puede marcar."""

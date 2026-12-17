@@ -9,7 +9,7 @@ Registro de canarios de este repo. La política completa vive en el contexto del
 - Informe sin canario o con otra palabra: se rechaza y se relanza con contexto fresco.
 
 ## Familia de este repo
-rocas sedimentarias. Libres: caliza, arenisca, lutita, travertino, conglomerado, brecha, dolomita, marga, sílex.
+rocas sedimentarias. Libres: caliza, arenisca, lutita, travertino, conglomerado, brecha, dolomita, marga.
 
 ## Registro
 | Fecha | Ticket | Palabra | Rol | Sesión |
@@ -43,3 +43,28 @@ rocas sedimentarias. Libres: caliza, arenisca, lutita, travertino, conglomerado,
 | 28/11/2026 | BE-028 | arcilla | ORQ-CA | monzonita |
 | 28/11/2026 | BE-029 | turba | ORQ-CA | monzonita |
 | 28/11/2026 | BE-030 | fosforita | ORQ-CA | monzonita |
+| 08/12/2026 | BE-027 | sílex | ORQ-CA | troctolita |
+| 09/12/2026 | BE-031 | creta | ORQ-CA | — |
+| 09/12/2026 | BE-033 | sílex | ORQ-CA | — |
+| 09/12/2026 | BE-034 | turba | ORQ-CA | — |
+| 09/12/2026 | BE-035 | tillita | ORQ-CA | — |
+| 09/12/2026 | BE-032a | caliche | ORQ-CA | — |
+| 09/12/2026 | BE-032b | arcosa | ORQ-CA | — |
+| 09/12/2026 | BE-032c | oolita | ORQ-CA | — |
+| 09/12/2026 | BE-032d | turbidita | ORQ-CA | — |
+| 09/12/2026 | BE-036 | fosforita | ORQ-CA | — |
+| 09/12/2026 | BE-037 | silcreta | ORQ-CA | — |
+| 09/12/2026 | BE-038 | pedernal | ORQ-CA | — |
+| 09/12/2026 | BE-039 | rudita | ORQ-CA | — |
+| 09/12/2026 | BE-040 | calcarenita | ORQ-CA | — |
+| 09/12/2026 | BE-041 | arcilita | ORQ-CA | — |
+| 09/12/2026 | BE-042 | lumaquela | ORQ-CA | — |
+| 10/12/2026 | BE-043 | radiolarita | ORQ-CA | — |
+| 10/12/2026 | BE-044 | pelita | ORQ-CA | — |
+| 10/12/2026 | BE-045 | ritmita | ORQ-CA | — |
+| 10/12/2026 | BE-046 | sapropelita | ORQ-CA | — |
+| 10/12/2026 | BE-047 | tilita | ORQ-RISC | — |
+| 10/12/2026 | BE-048 | novaculita | ORQ-CA | — |
+| 10/12/2026 | BE-049 | fanglomerado | ORQ-CA | — |
+| 16/12/2026 | BE-050 | ftanita | ORQ-RISC | — |
+| 10/12/2026 | BE-010 | baritina | ORQ-CA | — |

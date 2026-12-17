@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: censo-arboreo-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/salud
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: CORS_ORIGENES_PERMITIDOS
+        sync: false
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: ADMIN_RUTA
+        sync: false
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "true"
+      - key: DJANGO_SECURE_HSTS_SECONDS
+        value: "31536000"
+      - key: DJANGO_SESSION_COOKIE_SECURE
+        value: "true"
+      - key: DJANGO_CSRF_COOKIE_SECURE
+        value: "true"
+      - key: DJANGO_TRAS_PROXY_HTTPS
+        value: "true"
+      - key: PANEL_PROXIES_DELANTE
+        value: "1"
+      - key: DB_ESQUEMA
+        value: censo
+      - key: API_LIMITE_ANONIMO
+        value: 120/min
+      - key: TZ
+        value: America/Lima

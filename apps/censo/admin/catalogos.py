@@ -67,8 +67,13 @@ class EspecieForm(forms.ModelForm):
             "beneficios",
             "dato_curioso",
             "cuidados",
+            "historia",
+            "datos_curiosos",
             "fuente_ficha",
+            "confianza_ficha",
+            "notas_revision",
             "ficha_publicada",
+            "publicacion_provisional",
             "revisada",
         )
 
@@ -83,8 +88,15 @@ class EspecieForm(forms.ModelForm):
 @admin.register(Especie)
 class EspecieAdmin(_ValidaAlGuardar):
     form = EspecieForm
-    list_display = ("nombre_cientifico", "nombre_comun", "origen", "chip_ficha", "chip_revisada")
-    list_filter = ("revisada", "ficha_publicada", "forma")
+    list_display = (
+        "nombre_cientifico",
+        "nombre_comun",
+        "origen",
+        "chip_ficha",
+        "confianza_ficha",
+        "chip_revisada",
+    )
+    list_filter = ("revisada", "ficha_publicada", "confianza_ficha", "forma")
     list_per_page = PAGINA_ADMIN
     search_fields = ("nombre_cientifico", "nombre_comun", "alias")
     list_select_related = ("origen",)

@@ -52,16 +52,9 @@ def restaurar(arbol, usuario):
 
 
 def eliminar_definitivamente(arbol, usuario=None):
-    """Borra en definitiva un árbol que ya está en la papelera.
-
-    Los árboles de ejemplo no se borran desde aquí: se quitan solo con `cargar_demo --borrar`.
-    """
+    """Borra en definitiva un árbol que ya está en la papelera."""
     if arbol.eliminado_en is None:
         raise ValueError(f"El árbol {arbol.codigo} no está en la papelera: no se elimina.")
-    if arbol.demo:
-        raise ValueError(
-            f"El árbol {arbol.codigo} es un dato de ejemplo: se quita con cargar_demo --borrar."
-        )
     arbol._history_user = usuario
     arbol._change_reason = "Eliminado en definitiva desde la papelera"
     arbol.delete()

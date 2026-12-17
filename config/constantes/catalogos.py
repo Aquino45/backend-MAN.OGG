@@ -18,7 +18,6 @@ CAMPOS_CON_AYUDA = (
     "co2_almacenado_kg",
     "co2_captura_anual_kg",
     "ubicacion",
-    "demo",
 )
 """Datos de la cartilla que pueden llevar una ayuda «?». No todos son campos de `Arbol` tal cual
 (`ubicacion` agrupa las coordenadas)."""
@@ -54,7 +53,6 @@ ETIQUETAS_DE_CAMPOS_CON_AYUDA = {
     "co2_almacenado_kg": "CO₂ almacenado (kg)",
     "co2_captura_anual_kg": "CO₂ capturado por año (kg)",
     "ubicacion": "Ubicación",
-    "demo": "De ejemplo",
 }
 """Nombre legible de cada dato con ayuda o catálogo, para las listas desplegables del panel."""
 
@@ -123,9 +121,6 @@ DIGITOS_DENSIDAD_MADERA = 6
 DECIMALES_DENSIDAD_MADERA = 3
 """Tamaño del campo `densidad_madera_g_cm3` (g/cm³)."""
 
-MOTIVO_ESPECIE_NO_REGISTRADA = "Especie no registrada: «{texto}»"
-"""Motivo cuando el nombre de la especie no coincide con una sola especie registrada."""
-
 CAMPO_MOTIVO_ESPECIE = "nombre_cientifico"
 """Campo al que apunta el motivo de especie no registrada."""
 
@@ -150,6 +145,21 @@ MENSAJE_NOMBRE_CIENTIFICO_REPETIDO = (
     "El nombre científico «{nombre}» ya es un nombre o un alias de la especie {especie}."
 )
 MENSAJE_FICHA_PUBLICADA_INCOMPLETA = (
-    "Una ficha publicada necesita el nombre común, los beneficios y la fuente de la ficha."
+    "Una ficha publicada necesita el nombre común, la fuente de la ficha y al menos uno de estos "
+    "textos: beneficios, historia o datos curiosos."
+)
+MENSAJE_CONFIANZA_BAJA_SIN_MARCA = (
+    "Una ficha de confianza baja solo se publica a propósito: marca «Publicar aunque la confianza "
+    "sea baja», o sube la confianza cuando confirmes la especie."
 )
 """Errores de validación de una especie."""
+
+CONFIANZA_ALTA = "alta"
+CONFIANZA_MEDIA = "media"
+CONFIANZA_BAJA = "baja"
+CONFIANZAS_FICHA = (
+    (CONFIANZA_ALTA, "Alta"),
+    (CONFIANZA_MEDIA, "Media"),
+    (CONFIANZA_BAJA, "Baja"),
+)
+"""Qué tan firme es el contenido de la ficha de una especie, con su nombre para el panel."""
