@@ -73,6 +73,8 @@ Para el generador de placas del front hay un acceso más simple que el del § 5,
 - **Lo que no hace:** no se puede revocar un token suelto (cerrar sesión es descartarlo) y no hay renovación. Antes de que la API escriba datos, se implementa el § 5.
 - En producción exige HTTPS, como el panel.
 
+**Desde el panel (BE-placas-en-panel):** «Placas QR» emite el mismo token a quien ya tiene sesión en el panel y redirige a `URL_SITIO` con el token en el fragmento de la URL, que el navegador no manda a ningún servidor. El front lo borra de la barra al leerlo y lo guarda en `sessionStorage`. Cerrar la sesión del panel no anula un token ya entregado: deja de valer al vencer, al cambiar la clave o al perder el acceso. `URL_SITIO` debe ser https en producción: es quien recibe el token.
+
 ## 6. Segundo factor para el panel (propuesta, no implementado)
 Un código de un solo uso (TOTP, con una aplicación de autenticación) después de la contraseña, obligatorio para el Administrador y opcional para el Editor, con códigos de respaldo impresos. Queda para M2: necesita decidir cómo se recupera una cuenta que perdió su teléfono, y eso es una decisión de operación, no de código.
 

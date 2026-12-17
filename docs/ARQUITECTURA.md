@@ -43,7 +43,8 @@ backend/
 │       │   ├── sector.py, arbol.py   ← Arbol, sus managers y la papelera
 │       │   ├── catalogo.py    ← AyudaCampo, ValorCatalogo
 │       │   ├── especies.py, brigadas.py
-│       │   └── carga.py       ← LoteCarga, FilaCarga
+│       │   ├── carga.py       ← LoteCarga, FilaCarga
+│       │   └── placas.py      ← PlacasQR, proxy sin tabla para la sección del panel
 │       ├── selectores/        ← lecturas; el __init__ reexporta los nombres públicos
 │       │   ├── arboles.py     ← publicados(), sectores_con_total(), conteos_por_sector_y_especie(), arboles_de_sector(id), arbol_por_codigo(cod), fotos_de_arboles()
 │       │   ├── catalogo.py    ← conteos del catálogo para el panel
@@ -68,6 +69,7 @@ backend/
 │       │   ├── arboles.py, papelera.py, calidad.py, listas.py
 │       │   ├── catalogos.py, capsulas.py                       ← especies, brigadas y sectores; cápsulas
 │       │   ├── carga.py, carga_pantallas.py                    ← «Cargar planilla»
+│       │   ├── placas.py      ← «Placas QR»: abre el generador del sitio con la sesión del panel
 │       │   └── mapa.py, ubicacion.py, fronteras.py             ← mapa editable del árbol y del sector
 │       ├── management/commands/ ← comandos delgados que llaman a un servicio
 │       └── migrations/

@@ -61,6 +61,9 @@ PESOS_ESCALA_COLOR_ADMIN = (50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950
 PAGINA_ADMIN = 50
 """Filas por página en las listas del panel."""
 
+RUTA_DE_PLACAS_EN_EL_SITIO = "/administracion/placas"
+"""Ruta del generador de placas en el sitio (`URL_SITIO`); la misma que declara el front."""
+
 VARIANTE_CHIP_PUBLICADO = "publicado"
 VARIANTE_CHIP_REVISION = "revision"
 VARIANTE_CHIP_DESTACADO = "destacado"

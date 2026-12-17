@@ -19,6 +19,8 @@ services:
         sync: false
       - key: ADMIN_RUTA
         sync: false
+      - key: URL_SITIO
+        sync: false
       - key: DJANGO_SECURE_SSL_REDIRECT
         value: "true"
       - key: DJANGO_SECURE_HSTS_SECONDS

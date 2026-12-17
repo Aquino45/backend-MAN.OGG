@@ -16,6 +16,7 @@ from apps.censo.models import (
     Especie,
     GrupoBrigada,
     LoteCarga,
+    PlacasQR,
     ValorCatalogo,
 )
 from config.constantes.calidad import PARAMETRO_FILTRO_ESTADO_REGISTRO
@@ -215,7 +216,8 @@ def test_el_indice_y_las_listas_no_tienen_faltas(cliente_administrador, sectores
     arbol_de_prueba("S01-A001")
     paginas = [reverse("admin:index")]
     for modelo in admin.site._registry:
-        if modelo._meta.app_label == "censo":
+        # «Placas QR» no tiene lista: redirige al generador del sitio
+        if modelo._meta.app_label == "censo" and modelo is not PlacasQR:
             paginas.append(reverse(f"admin:censo_{modelo._meta.model_name}_changelist"))
     fallas = []
     for ruta in paginas:

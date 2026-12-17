@@ -87,6 +87,12 @@ los informes."""
 
 ADMIN_RUTA = env.str("ADMIN_RUTA")
 
+URL_SITIO = env.str("URL_SITIO", default="").strip().rstrip("/")
+if urlsplit(URL_SITIO).scheme not in ("http", "https"):
+    URL_SITIO = ""
+"""Dirección pública del sitio (el front), para la sección «Placas QR» del panel. Sin ella, o sin
+http o https, la sección no aparece."""
+
 ESRI_CLAVE = env.str("ESRI_CLAVE", default="")
 """Clave de ArcGIS Location Platform para la capa satelital del mapa del panel; sin ella el mapa
 usa OpenStreetMap. Es un secreto: vive solo en el entorno."""

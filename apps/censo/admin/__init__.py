@@ -15,6 +15,7 @@ from apps.censo.admin import carga  # noqa: F401  (registra «Cargar planilla» 
 from apps.censo.admin import calidad  # noqa: F401  (aviso del índice y filtro de calidad)
 from apps.censo.admin import catalogos  # noqa: F401  (especies, brigadas y sectores)
 from apps.censo.admin import arboles  # noqa: F401  (árboles)
+from apps.censo.admin import placas  # noqa: F401  (entrada «Placas QR»)
 from apps.censo.admin import papelera  # noqa: F401  (papelera)
 
 # isort: on

@@ -78,6 +78,8 @@ Nada se borra por error: «Eliminar» pide el motivo y manda el árbol a la **Pa
 - **Valores fuera del catálogo** (botón en el catálogo): los valores que usan los árboles y el catálogo no tiene, con su campo, cuántos árboles los usan y un enlace para agregarlos. Lo que la planilla trae con otras mayúsculas («bueno») ya se resuelve al valor del catálogo («Bueno»); la vista cuenta lo que no se pudo resolver (texto guardado en `valores_originales`), tal cual vino. Solo avisa: nunca cambia ni rechaza árboles.
 - **Carga inicial:** `docker compose run --rm api python manage.py cargar_capsulas datos/capsulas/capsulas-v0.json [--actualizar]`. Sin `--actualizar` solo crea lo que falta y no pisa lo editado en el panel; con él sobrescribe los textos (conserva si una ficha está publicada y si una ayuda está activa). Valida el archivo entero antes de guardar.
 
+**Placas QR:** quien puede ver los árboles tiene «Placas QR» en el índice del panel. Abre el generador de placas del sitio (`URL_SITIO`) con la misma sesión: el panel emite un token de administración y lo manda en el fragmento de la URL. Sin `URL_SITIO` la sección no aparece.
+
 ## Documentación
 - [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): capas del back y quién llama a quién.
 - [docs/requerimientos.md](docs/requerimientos.md): qué pide el stakeholder.
