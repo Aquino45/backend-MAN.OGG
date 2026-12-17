@@ -88,11 +88,11 @@ MOTIVO_FUERA_DEL_SECTOR = (
 """Textos de los motivos por los que un registro queda en revisión."""
 
 TIPO_INDIVIDUO_MUERTO = "Muerto"
-"""Tipo de individuo de un árbol muerto: se registra, pero queda en revisión."""
+"""Tipo de individuo de un árbol muerto: se registra y se cuenta como muerto."""
 NOMBRE_HOJA_MUERTOS = "MUERTOS"
 """Hoja de la planilla donde van los árboles muertos: todos los de esa hoja cuentan como muertos."""
-MOTIVO_ARBOL_MUERTO = "Árbol muerto"
-"""Motivo de revisión de un árbol de tipo «Muerto» (decisión del stakeholder, 09/12/2026)."""
+MOTIVO_HISTORICO_ARBOL_MUERTO = "Árbol muerto"
+"""Motivo que la regla ya no pone: solo lo reconoce `publicar_muertos` en lo que quedó guardado."""
 
 TEXTO_RANGO_DESDE = "desde {minimo}"
 TEXTO_RANGO_MAS_DE = "más de {minimo}"

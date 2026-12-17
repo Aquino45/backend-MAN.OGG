@@ -10,7 +10,6 @@ from apps.censo.servicios.lectura_planilla import ENCABEZADO_POR_CAMPO, leer
 from config.constantes.calidad import (
     ESTADO_REGISTRO_EN_REVISION,
     ESTADO_REGISTRO_PUBLICADO,
-    MOTIVO_ARBOL_MUERTO,
     TIPO_INDIVIDUO_MUERTO,
 )
 from config.constantes.carga import CLASIFICACION_LISTO
@@ -102,25 +101,26 @@ def planilla_de_muerto(ruta, punto, tipo=TIPO_INDIVIDUO_MUERTO, hoja="MUERTOS"):
     return guardar(libro_con({hoja: [encabezados, [*fila_real("S01-262", punto), tipo]]}), ruta)
 
 
-def test_un_arbol_muerto_va_a_revision_con_el_motivo_arbol_muerto_por_consola(
-    ruta_planilla, punto_dentro
-):
+def test_un_arbol_muerto_con_datos_validos_se_publica_por_consola(ruta_planilla, punto_dentro):
     reporte = importar_planilla(planilla_de_muerto(ruta_planilla, punto_dentro))
 
     arbol = Arbol.objects.get(codigo="S01-262")
-    assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert arbol.motivos_revision == MOTIVO_ARBOL_MUERTO == "Árbol muerto"
-    assert reporte.publicados == 0
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert arbol.motivos_revision == ""
+    assert arbol.es_muerto is True
+    assert reporte.publicados == 1
 
 
-def test_un_arbol_muerto_va_a_revision_igual_por_el_panel(ruta_planilla, punto_dentro):
+def test_un_arbol_muerto_con_datos_validos_se_publica_igual_por_el_panel(
+    ruta_planilla, punto_dentro
+):
     evaluacion = evaluar(leer(planilla_de_muerto(ruta_planilla, punto_dentro)))
 
     aplicar_decisiones(evaluacion, {}, conservar_existentes=True)
 
     arbol = Arbol.objects.get(codigo="S01-262")
-    assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert arbol.motivos_revision == MOTIVO_ARBOL_MUERTO
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert arbol.motivos_revision == ""
 
 
 def test_un_muerto_con_coordenadas_no_cuenta_como_problema_de_datos(ruta_planilla, punto_dentro):
@@ -128,13 +128,15 @@ def test_un_muerto_con_coordenadas_no_cuenta_como_problema_de_datos(ruta_planill
 
     fila = evaluacion.filas[0]
     assert fila.clasificacion == CLASIFICACION_LISTO
-    assert [str(m) for m in fila.motivos] == [MOTIVO_ARBOL_MUERTO]
+    assert fila.motivos == []
 
 
 def test_el_tipo_se_compara_sin_importar_mayusculas_ni_tildes(ruta_planilla, punto_dentro):
-    importar_planilla(planilla_de_muerto(ruta_planilla, punto_dentro, tipo="  MUERTO "))
+    importar_planilla(
+        planilla_de_muerto(ruta_planilla, punto_dentro, tipo="  MUERTO ", hoja="Molle")
+    )
 
-    assert Arbol.objects.get(codigo="S01-262").estado_registro == ESTADO_REGISTRO_EN_REVISION
+    assert Arbol.objects.get(codigo="S01-262").es_muerto is True
 
 
 def test_un_adulto_o_un_juvenil_no_es_un_muerto(ruta_planilla, punto_dentro):
@@ -143,11 +145,10 @@ def test_un_adulto_o_un_juvenil_no_es_un_muerto(ruta_planilla, punto_dentro):
     assert Arbol.objects.get(codigo="S01-262").estado_registro == ESTADO_REGISTRO_PUBLICADO
 
 
-def test_un_muerto_sin_coordenadas_trae_los_dos_motivos(ruta_planilla, sectores):
+def test_un_muerto_sin_coordenadas_queda_en_revision_solo_por_la_ubicacion(ruta_planilla, sectores):
     encabezados = [*ENCABEZADOS_REALES, ENCABEZADO_POR_CAMPO["tipo_individuo"]]
     fila = ["S01-262", "S1", "Molle", "Schinus molle", None, None, "Muerto"]
     importar_planilla(guardar(libro_con({"MUERTOS": [encabezados, fila]}), ruta_planilla))
 
     motivos = Arbol.objects.get(codigo="S01-262").motivos_revision.splitlines()
-    assert MOTIVO_ARBOL_MUERTO in motivos
-    assert any("Ubicación" in m for m in motivos)
+    assert len(motivos) == 1 and "Ubicación" in motivos[0]

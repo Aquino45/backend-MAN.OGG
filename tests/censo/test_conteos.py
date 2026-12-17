@@ -10,13 +10,12 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.censo.models import Arbol
-from apps.censo.selectores import conteos_por_sector_y_especie
+from apps.censo.selectores import conteos_por_sector_y_especie, publicados
 from apps.censo.servicios.calidad_registro import aplicar, recalcular_calidad
 from apps.censo.servicios.importar_planilla import importar_planilla
 from config.constantes.calidad import (
     ESTADO_REGISTRO_EN_REVISION,
     ESTADO_REGISTRO_PUBLICADO,
-    MOTIVO_ARBOL_MUERTO,
     NOMBRE_HOJA_MUERTOS,
 )
 from tests.censo.conftest import arbol_de_prueba, crear_planilla, fila
@@ -38,19 +37,19 @@ validar_contrato = _contrato()
 # --- quién es un árbol muerto ---------------------------------------------------------------
 
 
-def test_el_tipo_muerto_marca_el_arbol_y_lo_manda_a_revision(sectores):
+def test_el_tipo_muerto_marca_el_arbol_y_no_lo_manda_a_revision(sectores):
     arbol = arbol_de_prueba(tipo_individuo="Muerto")
 
     assert arbol.es_muerto is True
-    assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
-    assert arbol.motivos_revision == MOTIVO_ARBOL_MUERTO
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert arbol.motivos_revision == ""
 
 
 def test_la_hoja_muertos_tambien_marca_el_arbol_aunque_no_traiga_tipo(sectores):
     arbol = arbol_de_prueba(hoja_origen=NOMBRE_HOJA_MUERTOS)
 
     assert arbol.es_muerto is True
-    assert arbol.motivos_revision == MOTIVO_ARBOL_MUERTO
+    assert arbol.motivos_revision == ""
 
 
 @pytest.mark.parametrize("hoja", ["muertos", " MUERTOS "])
@@ -75,12 +74,13 @@ def test_al_corregir_el_tipo_o_la_hoja_el_arbol_deja_de_ser_muerto(sectores):
     assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
 
 
-def test_un_muerto_sin_coordenadas_trae_los_dos_motivos_pero_es_muerto(sectores):
+def test_un_muerto_sin_coordenadas_queda_en_revision_solo_por_la_ubicacion(sectores):
     arbol = arbol_de_prueba(hoja_origen=NOMBRE_HOJA_MUERTOS, ubicacion=None)
 
+    motivos = arbol.motivos_revision.splitlines()
     assert arbol.es_muerto is True
-    assert MOTIVO_ARBOL_MUERTO in arbol.motivos_revision.splitlines()
-    assert any("Ubicación" in m for m in arbol.motivos_revision.splitlines())
+    assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
+    assert len(motivos) == 1 and "Ubicación" in motivos[0]
 
 
 # --- la planilla guarda su hoja y la regla actúa al importar ---------------------------------
@@ -100,7 +100,7 @@ def test_la_consola_guarda_la_hoja_y_marca_la_hoja_muertos(ruta_planilla, punto_
 
     muerto, vivo = Arbol.objects.get(codigo="S01-262"), Arbol.objects.get(codigo="S01-263")
     assert (muerto.hoja_origen, muerto.es_muerto) == ("MUERTOS", True)
-    assert muerto.estado_registro == ESTADO_REGISTRO_EN_REVISION
+    assert muerto.estado_registro == ESTADO_REGISTRO_PUBLICADO
     assert (vivo.hoja_origen, vivo.es_muerto) == ("Molle", False)
     assert vivo.estado_registro == ESTADO_REGISTRO_PUBLICADO
 
@@ -150,7 +150,8 @@ def test_recalcular_calidad_marca_los_muertos_de_la_hoja_y_los_saca_de_la_lista(
 
     arbol.refresh_from_db()
     assert arbol.es_muerto is True
-    assert arbol.estado_registro == ESTADO_REGISTRO_EN_REVISION
+    assert arbol.estado_registro == ESTADO_REGISTRO_PUBLICADO
+    assert not publicados().filter(pk=arbol.pk).exists()
     assert recalcular_calidad().cambiaron == 0
 
 

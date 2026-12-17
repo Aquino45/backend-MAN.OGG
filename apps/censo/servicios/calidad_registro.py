@@ -21,7 +21,6 @@ from config.constantes.calidad import (
     ESTADO_REGISTRO_PUBLICADO,
     ETIQUETAS_CAMPOS_CALIDAD,
     FORMATO_NOTA_MEDIDA_FUERA_DE_RANGO,
-    MOTIVO_ARBOL_MUERTO,
     MOTIVO_DUPLICADO_UBICACION,
     MOTIVO_FALTA_DATO,
     MOTIVO_FUERA_DE_RANGO,
@@ -99,7 +98,11 @@ def aviso_catalogo_sin_cargar(catalogo):
 
 
 def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
-    """Motivos por los que `arbol` no se puede publicar (lista vacía = publicable)."""
+    """Motivos por los que `arbol` no se puede publicar (lista vacía = publicable).
+
+    Estar muerto no es un motivo: un muerto con datos válidos se publica (la API pública no lo
+    muestra; ver `selectores.publicados`).
+    """
     catalogo = catalogo or {}
     textos = textos_no_numericos or {}
     motivos = []
@@ -112,8 +115,6 @@ def evaluar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
         elif campo in RANGOS_MEDIDAS:
             motivos += _motivos_de_medida(campo, getattr(arbol, campo))
     motivos += _motivos_de_sector(arbol, geom_sector)
-    if es_arbol_muerto(arbol):
-        motivos.append(Motivo("tipo_individuo", MOTIVO_ARBOL_MUERTO))
     return motivos
 
 

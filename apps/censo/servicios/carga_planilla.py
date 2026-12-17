@@ -40,7 +40,6 @@ from apps.censo.servicios.resultados_carga import (
 from config.constantes.calidad import (
     CO2_PLANILLA_ES_SIMULADO,
     ETIQUETAS_CAMPOS_CALIDAD,
-    MOTIVO_ARBOL_MUERTO,
     MOTIVO_DUPLICADO_CODIGO,
     MOTIVO_DUPLICADO_UBICACION,
     MOTIVO_FALTA_DATO,
@@ -239,11 +238,7 @@ def _poner_ubicacion(fila, sector):
 
 
 def _clasificar(motivos):
-    """Sin motivos es listo; si solo faltan datos, campos vacíos; si no, inconsistente.
-
-    «Árbol muerto» no es un problema de datos: el árbol está bien registrado y solo se revisa.
-    """
-    motivos = [motivo for motivo in motivos if str(motivo) != MOTIVO_ARBOL_MUERTO]
+    """Sin motivos es listo; si solo faltan datos, campos vacíos; si no, inconsistente."""
     if not motivos:
         return CLASIFICACION_LISTO
     if all(_es_falta_de_dato(motivo) for motivo in motivos):
