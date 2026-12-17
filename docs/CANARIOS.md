@@ -69,4 +69,5 @@ rocas sedimentarias. Libres: caliza, arenisca, lutita, travertino, conglomerado,
 | 16/12/2026 | BE-050 | ftanita | ORQ-RISC | — |
 | 10/12/2026 | BE-010 | baritina | ORQ-CA | — |
 | 16/12/2026 | BE-admin-placas | jaspilita | ORQ-RISC | — |
+| 17/12/2026 | BE-contenido-especies | diamictita | ORQ-RISC | — |
 | 17/12/2026 | BE-muertos-no-en-revision | argilita | ORQ-RISC | — |
