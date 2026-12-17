@@ -543,8 +543,7 @@
       "esperar_planilla": true,
       "historia": "Es un árbol espinoso de América, de zonas secas, cuyo nombre viene del color verde de su corteza, que hace fotosíntesis. El género honra al botánico inglés John Parkinson. Se planta como ornamental en zonas áridas.",
       "datos_curiosos": [
-        "Pierde sus hojas pequeñas en sequía, pero el tronco verde sigue trabajando.",
-        "El palo verde azul es el árbol del estado de Arizona."
+        "Pierde sus hojas pequeñas en sequía, pero el tronco verde sigue trabajando."
       ],
       "fuentes": [
         "Wikipedia — https://en.wikipedia.org/wiki/Parkinsonia_aculeata"
@@ -556,7 +555,9 @@
         "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
         "Confianza baja: «Palo verde» designa varias especies",
         "Nombre científico del documento: Parkinsonia aculeata (por confirmar)",
-        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR."
+        "Fuentes no abiertas al redactar: verificar con Kew POWO, Missouri Botanical Garden y SERFOR.",
+        "Se quitó el dato curioso «El palo verde azul es el árbol del estado de Arizona» por apuntar a otra especie (Parkinsonia florida, por confirmar).",
+        "El texto es de género (palo verde en general, no rasgos propios de una especie); confianza baja."
       ]
     },
     {
