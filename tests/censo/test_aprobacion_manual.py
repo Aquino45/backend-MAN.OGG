@@ -229,6 +229,44 @@ def test_aprobar_muestra_primero_la_confirmacion_con_los_conteos(sectores, clien
     assert _de_la_bd(sin_ubicacion).estado_registro == ESTADO_REGISTRO_EN_REVISION
 
 
+def test_la_confirmacion_de_aprobar_trae_boton_cancelar_csrf_y_los_ids(sectores, cliente_editor):
+    arbol = _en_revision()
+
+    pantalla = cliente_editor.post(
+        _ruta() + _filtro(),
+        _accion("aprobar_y_sacar_de_revision", [arbol.pk], select_across="0"),
+    )
+
+    html = pantalla.content.decode()
+    assert pantalla.status_code == 200
+    _verificar_formulario_de_confirmacion(html, arbol.pk, "aprobar_y_sacar_de_revision")
+    assert ">\n        Aprobar\n      </button>" in html
+    assert 'type="checkbox" name="asumo_revision_manual"' in html
+    assert 'x-bind:disabled="!asumo"' in html
+
+
+def test_la_confirmacion_de_enviar_trae_boton_cancelar_csrf_y_los_ids(sectores, cliente_editor):
+    arbol = arbol_de_prueba("S01-A001")
+
+    pantalla = cliente_editor.post(_ruta(), _accion("enviar_a_revision", [arbol.pk]))
+
+    html = pantalla.content.decode()
+    _verificar_formulario_de_confirmacion(html, arbol.pk, "enviar_a_revision")
+    assert "Enviar a revisión\n      </button>" in html
+    assert f'name="{CAMPO_MOTIVO_REVISION}"' in html
+
+
+def _verificar_formulario_de_confirmacion(html, pk, accion):
+    """El formulario trae lo que hace falta para confirmar: botón, cancelar, CSRF, acción e ids."""
+    assert '<button type="submit" data-boton="confirmar"' in html
+    assert 'data-boton="cancelar"' in html and ">\n        Cancelar\n      </a>" in html
+    assert 'name="csrfmiddlewaretoken"' in html
+    assert f'name="action" value="{accion}"' in html
+    assert f'name="_selected_action" value="{pk}"' in html
+    assert 'name="select_across"' in html and f'name="{CAMPO_CONFIRMAR_REVISION}"' in html
+    assert reverse("admin:censo_arbol_changelist") in html
+
+
 def test_aprobar_sin_marcar_la_casilla_no_hace_nada(sectores, cliente_editor):
     arbol = _en_revision()
     datos = _accion("aprobar_y_sacar_de_revision", [arbol.pk], **{CAMPO_CONFIRMAR_REVISION: "1"})

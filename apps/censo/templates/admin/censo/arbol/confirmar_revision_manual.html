@@ -34,15 +34,17 @@
     {% endif %}
     {% if error %}<p class="mt-2 font-semibold" role="alert">{{ error }}</p>{% endif %}
   </div>
-  <form method="post" class="border-base-200 border-t px-4 py-3 dark:border-base-800">{% csrf_token %}
+  <form method="post" x-data="{ asumo: false }" class="border-base-200 border-t px-4 py-3 dark:border-base-800">{% csrf_token %}
     <input type="hidden" name="action" value="{{ accion }}">
     <input type="hidden" name="select_across" value="{{ select_across }}">
     <input type="hidden" name="{{ campo_confirmar }}" value="1">
     {% for pk in seleccionados %}<input type="hidden" name="_selected_action" value="{{ pk }}">{% endfor %}
     {% if aprobar %}
       <p class="mb-3">
-        <label><input type="checkbox" name="{{ campo_asumo }}" value="1" required>
-          Asumo la revisión manual de estos árboles.</label>
+        <label class="flex items-center gap-2">
+          <input type="checkbox" name="{{ campo_asumo }}" value="1" x-model="asumo" required>
+          Asumo la revisión manual de estos árboles.
+        </label>
       </p>
     {% else %}
       <p class="mb-3">
@@ -52,8 +54,15 @@
       </p>
     {% endif %}
     <div class="flex items-center gap-3">
-      <button type="submit" class="bg-primary-600 text-white font-medium px-3 py-2 rounded-default">{{ title }}</button>
-      <a href="{% url opts|admin_urlname:'changelist' %}" class="cancel-link">No, volver</a>
+      <button type="submit" data-boton="confirmar"
+              {% if aprobar %}x-bind:disabled="!asumo"{% endif %}
+              class="bg-primary-600 text-white font-medium px-3 py-2 rounded-default disabled:opacity-50 disabled:cursor-not-allowed">
+        {% if aprobar %}Aprobar{% else %}Enviar a revisión{% endif %}
+      </button>
+      <a href="{% url opts|admin_urlname:'changelist' %}{{ consulta }}" data-boton="cancelar"
+         class="border border-base-300 font-medium px-3 py-2 rounded-default text-font-default-light dark:border-base-700 dark:text-font-default-dark">
+        Cancelar
+      </a>
     </div>
   </form>
 </div>

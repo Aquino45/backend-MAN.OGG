@@ -101,6 +101,7 @@ class AccionesDeRevisionAdmin:
             "error": error,
             "motivo": motivo,
             "accion": request.POST.get("action"),
+            "consulta": f"?{request.GET.urlencode()}" if request.GET else "",
             "seleccionados": request.POST.getlist(ACTION_CHECKBOX_NAME),
             "select_across": request.POST.get("select_across", "0"),
             "campo_confirmar": CAMPO_CONFIRMAR_REVISION,
