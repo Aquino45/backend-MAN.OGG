@@ -1,9 +1,8 @@
 """Regla de calidad del registro: un árbol sale en la web («publicado») o queda «en revisión».
 
-`evaluar` es pura: recibe el árbol, el catálogo ya leído y el polígono de su sector, y devuelve
-los motivos por los que no se puede publicar (vacía = publicable). `aplicar` pone el estado y los
-motivos en el árbol; todo camino de escritura la llama antes de guardar. El estado nunca se edita a
-mano.
+`evaluar` es pura: recibe el árbol, el catálogo y el polígono de su sector, y devuelve los motivos
+por los que no se puede publicar. `aplicar` pone el estado y los motivos; todo camino de escritura
+la llama antes de guardar. Solo se salta con la aprobación manual (`huella_registro`).
 """
 
 from dataclasses import dataclass
@@ -13,6 +12,7 @@ from django.db import transaction
 
 from apps.censo.models import Arbol, ValorCatalogo
 from apps.censo.selectores.textos import RELACIONES_DEL_ARBOL, texto_de
+from apps.censo.servicios.huella_registro import CAMPOS_DE_LA_APROBACION, decidir_a_mano
 from apps.core.normalizacion import esta_vacio, normalizar
 from config.constantes.calidad import (
     AVISO_CATALOGO_SIN_CARGAR,
@@ -49,6 +49,8 @@ CAMPOS_EVALUADOS = (
 CAMPOS_DEL_ESTADO = [
     "estado_registro",
     "motivos_revision",
+    *CAMPOS_DE_LA_APROBACION,
+    "motivo_revision_manual",
     "co2_simulado",
     "es_muerto",
     "observaciones",
@@ -125,18 +127,17 @@ def es_arbol_muerto(arbol):
     return es_del_tipo or hoja == normalizar(NOMBRE_HOJA_MUERTOS)
 
 
-def aplicar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None):
-    """Pone estado y motivos en el árbol, normaliza CO₂ y conserva retención por duplicado."""
+def aplicar(arbol, catalogo=None, geom_sector=None, textos_no_numericos=None, previo=None):
+    """Pone estado y motivos en el árbol; `previo` es el ya guardado, con su aprobación a mano."""
     if catalogo is None:
         catalogo = cargar_catalogo()
     if geom_sector is None and arbol.sector_id is not None:
         geom_sector = arbol.sector.geom
     _pasar_a_nota_las_medidas_fuera_de_rango(arbol)
     motivos = evaluar(arbol, catalogo, geom_sector, textos_no_numericos)
-    duplicado = _motivo_duplicado_retenido(arbol)
-    if duplicado is not None:
-        motivos.append(duplicado)
+    motivos += filter(None, [_motivo_duplicado_retenido(arbol)])
     arbol.es_muerto = es_arbol_muerto(arbol)
+    motivos = decidir_a_mano(arbol, previo or arbol, motivos, textos_no_numericos)
     arbol.estado_registro = ESTADO_REGISTRO_EN_REVISION if motivos else ESTADO_REGISTRO_PUBLICADO
     arbol.motivos_revision = SEPARADOR_DE_LINEAS.join(str(motivo) for motivo in motivos)
     _normalizar_co2_simulado(arbol)

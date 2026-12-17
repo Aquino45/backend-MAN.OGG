@@ -13,6 +13,7 @@ from django.urls import reverse
 from simple_history.admin import SimpleHistoryAdmin
 from unfold.admin import ModelAdmin
 
+from apps.censo.admin.acciones_revision import ACCIONES_DE_REVISION, AccionesDeRevisionAdmin
 from apps.censo.admin.calidad import (
     FIELDSET_ESTADO_REGISTRO,
     CalidadDelRegistroAdmin,
@@ -47,6 +48,7 @@ FormularioDeAcciones = type(
 
 @admin.register(Arbol)
 class ArbolAdmin(
+    AccionesDeRevisionAdmin,
     ChipsDeEstado,
     ColumnasDeEspecie,
     UbicacionDelArbolAdmin,
@@ -99,7 +101,7 @@ class ArbolAdmin(
         "motivo_eliminacion",
     )
     action_form = FormularioDeAcciones
-    actions = ["mandar_a_la_papelera"]
+    actions = ["mandar_a_la_papelera", *ACCIONES_DE_REVISION]
     fieldsets = (
         FIELDSET_ESTADO_REGISTRO,
         (

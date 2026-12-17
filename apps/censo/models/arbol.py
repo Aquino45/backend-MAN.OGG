@@ -63,6 +63,10 @@ class Arbol(models.Model):
     `estado_registro` y `motivos_revision` los pone la regla de calidad (nunca se editan a mano):
     un árbol nuevo nace «en revisión» y solo sale en la API cuando la regla lo publica.
 
+    Un editor puede aprobar a mano un árbol en revisión (`aprobado_en`, `aprobado_por`,
+    `motivos_aprobados`) o enviar a revisión uno publicado (`motivo_revision_manual`). La
+    aprobación vale mientras no cambien los datos que mira la regla (`huella_aprobacion`).
+
     `co2_simulado` dice que el CO₂ es una estimación que se reemplazará por el dato real. El CO₂
     de la planilla es dato real, así que entra en falso; sin ningún CO₂ también queda en falso
     (lo asegura la regla de calidad).
@@ -171,6 +175,31 @@ class Arbol(models.Model):
     )
     motivos_revision = models.TextField(
         blank=True, default="", editable=False, verbose_name="motivos de la revisión"
+    )
+    aprobado_en = models.DateTimeField(
+        null=True, blank=True, editable=False, verbose_name="aprobado a mano el"
+    )
+    aprobado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        editable=False,
+        on_delete=models.SET_NULL,
+        related_name="arboles_aprobados",
+        verbose_name="aprobado a mano por",
+    )
+    huella_aprobacion = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
+        editable=False,
+        verbose_name="huella de la aprobación",
+    )
+    motivos_aprobados = models.TextField(
+        blank=True, default="", editable=False, verbose_name="motivos que tenía al aprobarse"
+    )
+    motivo_revision_manual = models.TextField(
+        blank=True, default="", editable=False, verbose_name="motivo de la revisión manual"
     )
     creado_en = models.DateTimeField(auto_now_add=True, verbose_name="creado el")
     actualizado_en = models.DateTimeField(auto_now=True, verbose_name="actualizado el")

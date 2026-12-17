@@ -6,6 +6,7 @@ lo muestra. El índice avisa cuántos registros están en revisión y si falta c
 
 from django.contrib import admin, messages
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 from django.utils.text import Truncator
 
@@ -38,6 +39,11 @@ from config.constantes.calidad import (
 )
 from config.constantes.catalogos import ETIQUETAS_DE_CAMPOS_CON_AYUDA
 from config.constantes.general import SEPARADOR_DE_LINEAS
+from config.constantes.revision_manual import (
+    FORMATO_BLOQUE_APROBADO,
+    FORMATO_BLOQUE_MANUAL,
+    TEXTO_SIN_MOTIVOS_ACTIVOS,
+)
 
 FIELDSET_ESTADO_REGISTRO = (
     ETIQUETA_BLOQUE_ESTADO_REGISTRO,
@@ -61,6 +67,21 @@ class FiltroEstadoRegistro(admin.SimpleListFilter):
         return queryset
 
 
+def _constancia_manual(arbol):
+    """Quién aprobó a mano (y con qué motivos), o por qué se envió a revisión, si aplica."""
+    if arbol.aprobado_en is not None:
+        usuario = arbol.aprobado_por.get_username() if arbol.aprobado_por_id else "—"
+        fecha = timezone.localtime(arbol.aprobado_en).strftime("%d/%m/%Y %H:%M")
+        motivos = " · ".join(lineas_de(arbol.motivos_aprobados)) or TEXTO_SIN_MOTIVOS_ACTIVOS
+        texto = FORMATO_BLOQUE_APROBADO.format(usuario=usuario, fecha=fecha, motivos=motivos)
+        return format_html("<p>{}</p>", texto)
+    if arbol.motivo_revision_manual:
+        return format_html(
+            "<p>{}</p>", FORMATO_BLOQUE_MANUAL.format(motivo=arbol.motivo_revision_manual)
+        )
+    return ""
+
+
 class CalidadDelRegistroAdmin:
     """Mezcla para el admin de árboles: columnas, bloque de solo lectura y recálculo al guardar."""
 
@@ -79,13 +100,15 @@ class CalidadDelRegistroAdmin:
             return TEXTO_ESTADO_SE_CALCULA_AL_GUARDAR
         motivos = lineas_de(arbol.motivos_revision)
         if not motivos:
-            return format_html(
+            estado = format_html(
                 "<strong>{}</strong>. {}", arbol.get_estado_registro_display(), TEXTO_SIN_MOTIVOS
             )
-        lista = format_html_join("", "<li>{}</li>", ((motivo,) for motivo in motivos))
-        return format_html(
-            "<strong>{}</strong><ul>{}</ul>", arbol.get_estado_registro_display(), lista
-        )
+        else:
+            lista = format_html_join("", "<li>{}</li>", ((motivo,) for motivo in motivos))
+            estado = format_html(
+                "<strong>{}</strong><ul>{}</ul>", arbol.get_estado_registro_display(), lista
+            )
+        return format_html("{}{}", estado, _constancia_manual(arbol))
 
     def save_model(self, request, obj, form, change):
         """Aplica la regla antes de guardar y avisa si el árbol quedó publicado o qué le falta."""

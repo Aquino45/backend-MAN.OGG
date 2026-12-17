@@ -177,7 +177,8 @@ def _evaluar_fila(numero_fila, datos, planilla, sector, orden_en_sector, catalog
         ValorNoValido(codigo, ENCABEZADO_POR_CAMPO[campo], texto) for campo, texto in no_resueltos
     ]
     candidato = Arbol(codigo=codigo, **fila.valores)
-    motivos = aplicar(candidato, catalogo, sector.geom, fila.textos_no_numericos)
+    previo = Arbol.todos.filter(codigo=codigo).first()
+    motivos = aplicar(candidato, catalogo, sector.geom, fila.textos_no_numericos, previo)
     for campo, valor in valores_fuera_del_catalogo(candidato, catalogo):
         ya_avisado = any(v.columna == ENCABEZADO_POR_CAMPO[campo] for v in fila.fuera_de_catalogo)
         if not ya_avisado:
