@@ -5,24 +5,29 @@ from pathlib import Path
 
 from django.conf import settings
 from django.http import Http404
+from django.views.decorators.cache import never_cache
 from django.views.static import serve
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
 from apps.censo.api.serializers import (
+    ArbolParaPlacaSerializer,
     ArbolResumenColeccionSerializer,
     ArbolSerializer,
+    RangoDeCodigosSerializer,
     SectorColeccionSerializer,
 )
 from apps.censo.selectores import (
     arbol_por_codigo,
     arboles_de_sector,
+    arboles_para_placas,
     conteos_por_sector_y_especie,
     es_foto_publicada,
     fotos_de_arboles,
     sectores_con_total,
 )
+from apps.core.sesion_admin import AutenticacionPorToken, SoloAdmin
 from config.constantes.fotos import CARPETA_FOTOS
 from config.constantes.general import PATRON_CODIGO_ARBOL
 
@@ -69,3 +74,19 @@ def arbol(request, codigo):
     if arbol_encontrado is None:
         raise NotFound()
     return Response(ArbolSerializer(arbol_encontrado, context=_contexto_con_fotos(request)).data)
+
+
+@never_cache
+@api_view(["GET"])
+@authentication_classes([AutenticacionPorToken])
+@permission_classes([SoloAdmin])
+def arboles_para_placas_de_un_sector(request, sector_id):
+    """Los árboles de un sector para sus placas, también los no publicados. Solo admin."""
+    rango = RangoDeCodigosSerializer(data=request.query_params, context={"sector_id": sector_id})
+    rango.is_valid(raise_exception=True)
+    arboles = arboles_para_placas(sector_id, rango.validated_data["codigos"])
+    if arboles is None:
+        raise NotFound()
+    return Response(
+        {"sector": sector_id, "arboles": ArbolParaPlacaSerializer(arboles, many=True).data}
+    )

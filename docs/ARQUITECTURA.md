@@ -3,7 +3,7 @@
 Este archivo manda sobre dónde va cada cosa en el back. **Antes de crear un archivo, ubícalo aquí.** Si no encaja en ninguna capa, se detiene el trabajo y se pregunta; nunca inventa una carpeta nueva.
 
 ## 1. Idea en una línea
-API REST de solo lectura (v1), en capas: **controlador delgado → servicio/selector → modelo**. Django + DRF + GeoDjango sobre PostGIS. El contrato `contrato/openapi.yaml` define la forma de cada respuesta. Es un **monolito modular**: un solo desplegable con fronteras internas que se verifican solas (§ 4 quater); el porqué está en [`decisiones/0001-monolito-modular.md`](decisiones/0001-monolito-modular.md).
+API REST (v1) de solo lectura para los datos del censo, en capas: **controlador delgado → servicio/selector → modelo**. Django + DRF + GeoDjango sobre PostGIS. El contrato `contrato/openapi.yaml` define la forma de cada respuesta. Es un **monolito modular**: un solo desplegable con fronteras internas que se verifican solas (§ 4 quater); el porqué está en [`decisiones/0001-monolito-modular.md`](decisiones/0001-monolito-modular.md).
 
 ## 2. Equivalencias con Spring (para quien viene de Java)
 | Spring | Aquí | Archivo |
@@ -31,9 +31,10 @@ backend/
 │   └── constantes/            ← constantes de negocio, un módulo por dominio (MAYÚSCULAS, con docstring)
 ├── apps/
 │   ├── core/                  ← lo técnico y compartido; no conoce al censo
-│   │   ├── api/               ← views.py, urls.py (salud)
+│   │   ├── api/               ← views.py, urls.py, serializers.py (salud y sesión de admin)
 │   │   ├── excepciones.py     ← formato único de errores
 │   │   ├── seguridad.py       ← permisos y throttling por defecto
+│   │   ├── sesion_admin.py    ← token de administración de la API: emitirlo, leerlo y exigirlo
 │   │   ├── normalizacion.py   ← comparar textos (sin mayúsculas, tildes ni espacios de más); no toca la BD
 │   │   └── migrations/        ← 0001_esquema (crea el esquema de la BD)
 │   └── censo/                 ← el dominio del censo
@@ -47,6 +48,7 @@ backend/
 │       │   ├── arboles.py     ← publicados(), sectores_con_total(), conteos_por_sector_y_especie(), arboles_de_sector(id), arbol_por_codigo(cod), fotos_de_arboles()
 │       │   ├── catalogo.py    ← conteos del catálogo para el panel
 │       │   ├── textos.py      ← texto_de(arbol, campo), RELACIONES_DEL_ARBOL
+│       │   ├── placas.py      ← arboles_para_placas(sector, códigos): solo admin, con los no publicados
 │       │   └── capsulas.py    ← armar_capsulas(), buscar_ficha(): armado puro de lo leído
 │       ├── servicios/         ← escrituras y lógica, un módulo por acción
 │       │   ├── importar_sectores.py, importar_planilla.py
@@ -151,8 +153,9 @@ Nada de esto depende de la memoria de nadie: si una regla se rompe, el CI falla.
 5. **Ruta** en `api/urls.py`, incluida desde `config/urls.py`.
 6. **Test de API** con `APIClient`: 200 con la forma del contrato y 404 con `{"detail": …}`.
 
-## 6. Seguridad mínima (sin login de usuarios en la v1)
+## 6. Seguridad mínima
 - **API de solo lectura por defecto:** `DEFAULT_PERMISSION_CLASSES` solo permite métodos seguros (GET, HEAD, OPTIONS), aunque una vista se olvide de declararlo.
+- **Administración (`/api/v1/admin/…`):** las cuentas del panel entran en `POST /admin/sesion` y reciben un token firmado que vence (`apps/core/sesion_admin.py`); las rutas de admin usan `AutenticacionPorToken` y `SoloAdmin`. Ese `POST` es el único de la API.
 - **Throttling** para anónimos, con la tasa en `.env` (`API_LIMITE_ANONIMO`, por ejemplo `120/min`).
 - **Errores:** un formato único `{"detail": "…"}` en español; nunca trazas. En producción, `DEBUG=false`.
 - **Producción, desde `.env`:** `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` y `CSRF_TRUSTED_ORIGINS`.

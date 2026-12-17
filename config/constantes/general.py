@@ -32,3 +32,12 @@ BYTES_POR_MB = 1024 * 1024
 
 LARGO_TEXTO = 255
 """Largo máximo de los textos cortos de los modelos (nombres, catálogos, archivos)."""
+
+FORMATO_PREFIJO_CODIGO = "S{sector:02d}-"
+"""Con qué empieza el código de los árboles de un sector."""
+
+PATRON_EXTREMO_DE_RANGO = r"([A-Z]?)([0-9]{1,3})"
+"""Un extremo de un rango de códigos sin el sector: letra opcional y hasta 3 dígitos."""
+
+DIGITOS_DEL_CODIGO = 3
+"""Dígitos del número de un código de árbol."""

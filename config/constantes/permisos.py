@@ -78,3 +78,6 @@ ve."""
 PERMISO_EDITAR_MARCA_UBICACION = "change_sector"
 """Quien puede quitar o poner a mano la marca de ubicación corregida en el panel: quien edita las
 fronteras de los sectores, que hoy es solo el Administrador."""
+
+PERMISO_VER_ARBOLES = "censo.view_arbol"
+"""Con este permiso (y acceso al panel) una cuenta es admin para la API."""

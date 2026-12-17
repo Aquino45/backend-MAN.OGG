@@ -13,7 +13,7 @@ Fuentes: [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editi
 | La disponibilidad de la API pública | El mapa del sitio depende de ella | API de solo lectura |
 | Los respaldos | Traen todos los datos, también las cuentas | Fuera del repo; cifrados si salen de la PC (`docs/OPERACION.md` § 6) |
 
-**Quién usa qué.** El público lee la API sin identificarse. El panel lo usan pocas personas con cuenta. No hay API de escritura ni registro de usuarios.
+**Quién usa qué.** El público lee la API sin identificarse. El panel lo usan pocas personas con cuenta, que además pueden entrar por la API (§ 5 bis) para generar las placas. No hay API de escritura de datos ni registro de usuarios.
 
 ## 2. Amenazas contra el OWASP API Security Top 10 (2023)
 «Este ticket» es BE-030. «M2» es trabajo que queda escrito para después, con su razón.
@@ -64,6 +64,15 @@ Hoy no hay quién use un token: la API pública no se identifica y el panel usa 
 4. **Permisos por rol** en cada vista de escritura (los mismos grupos Administrador y Editor), más límites de pedidos por usuario.
 5. Antes de escribir código: un ticket de contrato que describa las rutas de acceso y sus errores (401 y 403), y los casos de uso de accesos ampliados.
 
+## 5 bis. Acceso de administración por la API (BE-admin-placas)
+Para el generador de placas del front hay un acceso más simple que el del § 5, porque solo sirve para **leer** (`codigo`, nombre común y estado, también de árboles no publicados):
+
+- `POST /api/v1/admin/sesion` usa las cuentas del panel, con el mismo bloqueo de `django-axes` (usuario + IP), el mismo registro de accesos y el límite de pedidos para anónimos.
+- El token va firmado con `SECRET_KEY`, vale `MINUTOS_DE_SESION_DE_ADMIN_API` y viaja en `Authorization: Bearer`; no hay cookies, así que no aplica CSRF. Las respuestas llevan `no-store`.
+- Deja de valer al vencer, al cambiar la clave, al desactivar la cuenta o al quitarle el panel o el permiso.
+- **Lo que no hace:** no se puede revocar un token suelto (cerrar sesión es descartarlo) y no hay renovación. Antes de que la API escriba datos, se implementa el § 5.
+- En producción exige HTTPS, como el panel.
+
 ## 6. Segundo factor para el panel (propuesta, no implementado)
 Un código de un solo uso (TOTP, con una aplicación de autenticación) después de la contraseña, obligatorio para el Administrador y opcional para el Editor, con códigos de respaldo impresos. Queda para M2: necesita decidir cómo se recupera una cuenta que perdió su teléfono, y eso es una decisión de operación, no de código.
 
@@ -104,6 +113,7 @@ Todas son opcionales: si no están en el `.env`, vale el valor por defecto, que 
 | API: 405 a las escrituras, límites por tipo de ruta | `tests/core/test_seguridad.py`, `tests/core/test_limites_por_ruta.py` |
 | Ningún campo interno ni ruta fuera del contrato | `tests/censo/test_api_sin_campos_internos.py` |
 | La planilla subida es un Excel de verdad | `tests/censo/test_subida_de_planilla.py` |
+| Acceso de administración por la API y listado para placas | `tests/core/test_sesion_admin.py`, `tests/censo/test_placas.py` |
 | Accesos de punta a punta | `tests/casos_de_uso/test_cu07_accesos.py` |
 | Dependencias con fallos conocidos | `pip-audit`, job `seguridad` del CI |
 | Dependencias al día | `.github/dependabot.yml`, una vez por semana |

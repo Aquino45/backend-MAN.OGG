@@ -12,5 +12,10 @@ urlpatterns = [
         name="arboles-de-sector",
     ),
     path("conteos", views.conteos, name="conteos"),
+    path(
+        "admin/sectores/<int:sector_id>/arboles",
+        views.arboles_para_placas_de_un_sector,
+        name="arboles-para-placas",
+    ),
     path("arboles/<str:codigo>", views.arbol, name="arbol"),
 ]

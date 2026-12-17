@@ -6,10 +6,18 @@ Las coordenadas salen en GeoJSON, `[longitud, latitud]`, con `DECIMALES_COORDENA
 suma las coordenadas UTM tal como están guardadas, en metros, con `DECIMALES_UTM`.
 """
 
+import re
+
 from rest_framework import serializers
 
 from config.constantes.catalogos import CAMPO_ORIGEN, CAMPOS_DE_ESPECIE
-from config.constantes.general import DECIMALES_COORDENADAS, DECIMALES_UTM
+from config.constantes.general import (
+    DECIMALES_COORDENADAS,
+    DECIMALES_UTM,
+    DIGITOS_DEL_CODIGO,
+    FORMATO_PREFIJO_CODIGO,
+    PATRON_EXTREMO_DE_RANGO,
+)
 
 
 def _posicion(longitud, latitud):
@@ -225,3 +233,49 @@ class ArbolSerializer(serializers.Serializer):
 
     def get_foto_miniatura_url(self, arbol):
         return _url_de_foto(self, arbol, "miniatura")
+
+
+class RangoDeCodigosSerializer(serializers.Serializer):
+    """Entrada del listado para placas: `desde` y `hasta` juntos, o ninguno.
+
+    Al validar deja en `codigos` los del rango con el prefijo del sector (`sector_id` va en el
+    contexto), o `None` si no se pidió rango.
+    """
+
+    desde = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
+    hasta = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
+
+    def validate(self, datos):
+        if "desde" not in datos and "hasta" not in datos:
+            return {"codigos": None}
+        primero = _extremo(datos.get("desde", ""))
+        ultimo = _extremo(datos.get("hasta", ""))
+        if primero is None or ultimo is None:
+            raise serializers.ValidationError(
+                "Escribe «desde» y «hasta» como una letra opcional y hasta 3 dígitos (A034, 262)."
+            )
+        if primero[0] != ultimo[0]:
+            raise serializers.ValidationError("Los dos extremos deben llevar la misma letra.")
+        if primero[1] > ultimo[1]:
+            raise serializers.ValidationError("«desde» no puede ser mayor que «hasta».")
+        prefijo = FORMATO_PREFIJO_CODIGO.format(sector=self.context["sector_id"]) + primero[0]
+        numeros = range(primero[1], ultimo[1] + 1)
+        return {"codigos": [f"{prefijo}{numero:0{DIGITOS_DEL_CODIGO}d}" for numero in numeros]}
+
+
+def _extremo(texto):
+    """`(letra, número)` de un extremo del rango, o `None` si está mal escrito."""
+    partes = re.fullmatch(PATRON_EXTREMO_DE_RANGO, texto.upper())
+    return (partes[1], int(partes[2])) if partes else None
+
+
+class ArbolParaPlacaSerializer(serializers.BaseSerializer):
+    """Una fila del listado para placas."""
+
+    def to_representation(self, fila):
+        return {
+            "codigo": fila["codigo"],
+            "nombre_comun": fila["nombre_comun"],
+            "estado": fila["estado_registro"],
+            "sin_ubicacion": fila["ubicacion"] is None,
+        }
