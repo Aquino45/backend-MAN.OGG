@@ -47,8 +47,6 @@ class ReportePlanilla:
     publicados: int = 0
     en_revision: list[RegistroEnRevision] = field(default_factory=list)
     duplicados: list[FilaDuplicada] = field(default_factory=list)
-    ejemplo_sin_cambios: list[str] = field(default_factory=list)
-    ejemplo_reemplazados: list[str] = field(default_factory=list)
     catalogo_sin_cargar: str | None = None
     avisos: list[str] = field(default_factory=list)
     ubicaciones_del_panel: list[str] = field(default_factory=list)
@@ -67,7 +65,7 @@ def importar_planilla(ruta, seco=False):
         for fila in evaluacion.filas
     }
     with transaction.atomic():
-        resultado = aplicar_decisiones(evaluacion, decisiones)
+        resultado = aplicar_decisiones(evaluacion, decisiones, conservar_existentes=True)
         if seco:
             transaction.set_rollback(True)
     reporte = ReportePlanilla(
@@ -78,8 +76,6 @@ def importar_planilla(ruta, seco=False):
         actualizados=resultado.actualizados,
         publicados=len(resultado.publicados),
         en_revision=resultado.en_revision,
-        ejemplo_sin_cambios=resultado.ejemplo_sin_cambios,
-        ejemplo_reemplazados=resultado.ejemplo_reemplazados,
         catalogo_sin_cargar=evaluacion.catalogo_sin_cargar,
         avisos=evaluacion.avisos,
         ubicaciones_del_panel=resultado.ubicaciones_del_panel,

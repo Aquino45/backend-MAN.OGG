@@ -31,7 +31,7 @@ from tests.censo.ayuda_css import (
     sin_comentarios,
     variables_del_tema,
 )
-from tests.censo.conftest import CLAVE_PRUEBA, arbol_de_ejemplo, cliente_de
+from tests.censo.conftest import CLAVE_PRUEBA, arbol_de_prueba, cliente_de
 from tests.censo.test_admin import datos_de_alta
 from tests.censo.test_carga_planilla import lote_mixto, punto  # noqa: F401
 from tests.censo.test_panel_geometrias import configuracion_del_mapa
@@ -225,7 +225,7 @@ def test_el_texto_y_los_chips_cumplen_el_contraste_aa(tema, pares):
 
 
 def test_los_formularios_con_mapa_responden_200_con_el_widget(cliente_administrador, sectores):
-    arbol = arbol_de_ejemplo("S01-A001")
+    arbol = arbol_de_prueba("S01-A001")
     rutas = [
         reverse("admin:censo_arbol_change", args=[arbol.pk]),
         reverse("admin:censo_arbol_add"),
@@ -256,7 +256,7 @@ def test_el_resultado_de_la_carga_responde_200(lote_mixto, cliente_administrador
 
 
 def test_la_papelera_pide_el_motivo_manda_y_restaura(cliente_administrador, sectores):
-    arbol = arbol_de_ejemplo("S01-A001")
+    arbol = arbol_de_prueba("S01-A001")
 
     pantalla = cliente_administrador.get(reverse("admin:censo_arbol_delete", args=[arbol.pk]))
     assert pantalla.status_code == 200
@@ -276,7 +276,7 @@ def test_la_papelera_pide_el_motivo_manda_y_restaura(cliente_administrador, sect
 
 
 def test_el_historial_y_la_vuelta_a_una_version_responden_200(cliente_administrador, sectores):
-    arbol = arbol_de_ejemplo("S01-A001")
+    arbol = arbol_de_prueba("S01-A001")
     arbol.observaciones = "Cambio"
     arbol.save()
     version = arbol.history.last()
@@ -313,7 +313,7 @@ def test_las_pantallas_de_un_lote_real_estan_dentro_de_la_carga_con_botones(
 def test_el_formulario_del_arbol_trae_las_coordenadas_iniciales_y_el_js_del_mapa(
     cliente_administrador, sectores
 ):
-    arbol = arbol_de_ejemplo("S01-A001")
+    arbol = arbol_de_prueba("S01-A001")
 
     respuesta = cliente_administrador.get(reverse("admin:censo_arbol_change", args=[arbol.pk]))
 
@@ -325,7 +325,7 @@ def test_el_formulario_del_arbol_trae_las_coordenadas_iniciales_y_el_js_del_mapa
 
 
 def test_el_historial_revierte_de_verdad_el_valor(cliente_administrador, sectores):
-    arbol = arbol_de_ejemplo("S01-A010", observaciones="Molle")
+    arbol = arbol_de_prueba("S01-A010", observaciones="Molle")
     arbol.observaciones = "Palma real"
     arbol.save()
     version = arbol.history.filter(observaciones="Molle").get()
@@ -338,7 +338,7 @@ def test_el_historial_revierte_de_verdad_el_valor(cliente_administrador, sectore
 
 
 def test_el_editor_no_ve_ni_hace_lo_que_no_le_toca(cliente_editor, sectores):
-    arbol = arbol_de_ejemplo("S01-A001")
+    arbol = arbol_de_prueba("S01-A001")
     mover_a_papelera(arbol, User.objects.create(username="otra-persona"), "Duplicado")
 
     lista = cliente_editor.get(reverse("admin:censo_arbolenpapelera_changelist"))

@@ -21,16 +21,6 @@
   color: var(--chip-revision-fg);
 }
 
-.chip--ejemplo {
-  background: var(--chip-ejemplo-bg);
-  color: var(--chip-ejemplo-fg);
-}
-
-.chip--censo {
-  background: var(--chip-censo-bg);
-  color: var(--chip-censo-fg);
-}
-
 .chip--destacado {
   background: var(--chip-destacado-bg);
   color: var(--chip-destacado-fg);

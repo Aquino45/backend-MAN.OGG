@@ -4,6 +4,18 @@
 <p class="help">{{ textos.ayuda_revision }}</p>
 <form method="post">
   {% csrf_token %}
+  <div id="marcar-todos-bloque" class="carga-marcar-todos" hidden
+       data-formato-contador="{{ textos.formato_contador_marcados }}"
+       data-formato-anuncio="{{ textos.formato_anuncio_marcados }}"
+       data-formato-repetidos="{{ textos.formato_aviso_repetidos }}">
+    <span>
+      <input type="checkbox" id="marcar-todos">
+      <label for="marcar-todos">{{ textos.etiqueta_marcar_todos }}</label>
+    </span>
+    <span id="contador-marcados">{{ contador_marcados }}</span>
+    <span id="anuncio-marcados" class="aria-solo" role="status" aria-live="polite" aria-atomic="true"></span>
+    <span id="aviso-repetidos" aria-live="polite"></span>
+  </div>
   <table>
     <thead>
       <tr>
@@ -38,7 +50,7 @@
           {% endfor %}
         </td>
         <td>
-          <input type="checkbox" name="{{ revisada.nombre_conservar }}" id="id_{{ revisada.nombre_conservar }}"{% if revisada.conservar %} checked{% endif %}>
+          <input type="checkbox" class="carga-conservar" data-codigo="{{ revisada.fila.codigo }}" name="{{ revisada.nombre_conservar }}" id="id_{{ revisada.nombre_conservar }}"{% if revisada.conservar %} checked{% endif %}>
           <label for="id_{{ revisada.nombre_conservar }}" class="vCheckboxLabel">{{ textos.etiqueta_conservar }} {{ revisada.fila.codigo }}</label>
         </td>
       </tr>
@@ -50,4 +62,52 @@
     <a class="button" href="{% url 'admin:censo_lotecarga_resumen' lote.pk %}">{{ textos.boton_volver }}</a>
   </p>
 </form>
+<script>
+(function () {
+  var bloque = document.getElementById('marcar-todos-bloque');
+  var maestra = document.getElementById('marcar-todos');
+  if (!bloque || !maestra) { return; }
+  var cajas = Array.prototype.slice.call(document.querySelectorAll('input.carga-conservar'));
+  var contador = document.getElementById('contador-marcados');
+  var anuncio = document.getElementById('anuncio-marcados');
+  var aviso = document.getElementById('aviso-repetidos');
+  var primeras = [];
+  var vistos = {};
+  cajas.forEach(function (caja) {
+    var codigo = caja.getAttribute('data-codigo');
+    var esPrimera = !vistos[codigo];
+    vistos[codigo] = true;
+    primeras.push(esPrimera);
+  });
+  function poner(formato, valores) {
+    return formato.replace(/\{(\w+)\}/g, function (_, clave) { return valores[clave]; });
+  }
+  function actualizar(anunciar) {
+    var marcados = cajas.filter(function (caja) { return caja.checked; }).length;
+    var completo = cajas.every(function (caja, i) { return caja.checked === primeras[i]; });
+    maestra.checked = completo && marcados > 0;
+    maestra.indeterminate = marcados > 0 && !completo;
+    contador.textContent = poner(bloque.getAttribute('data-formato-contador'),
+      { marcados: marcados, total: cajas.length });
+    if (anunciar) {
+      anuncio.textContent = poner(bloque.getAttribute('data-formato-anuncio'), { marcados: marcados });
+    }
+  }
+  maestra.addEventListener('change', function () {
+    var repetidos = 0;
+    cajas.forEach(function (caja, i) {
+      caja.checked = maestra.checked && primeras[i];
+      if (maestra.checked && !primeras[i]) { repetidos += 1; }
+    });
+    aviso.textContent = repetidos ? poner(bloque.getAttribute('data-formato-repetidos'),
+      { repetidos: repetidos }) : '';
+    actualizar(true);
+  });
+  cajas.forEach(function (caja) {
+    caja.addEventListener('change', function () { aviso.textContent = ''; actualizar(true); });
+  });
+  actualizar(false);
+  bloque.removeAttribute('hidden');
+})();
+</script>
 {% endblock %}

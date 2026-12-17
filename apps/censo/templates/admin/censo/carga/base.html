@@ -6,6 +6,11 @@
   .carga-problema { outline: 2px solid var(--error-fg); outline-offset: 2px; padding: 4px; margin: 6px 0; }
   .carga-codigos { margin: 0 0 12px; }
   .carga-acciones form { display: inline-block; margin-right: 8px; }
+  .aria-solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .carga-marcar-todos { margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .carga-marcar-todos[hidden] { display: none; }
+  .carga-marcar-todos label { font-weight: bold; }
+  .carga-marcar-todos input:focus-visible { outline: 3px solid var(--primary, currentColor); outline-offset: 2px; }
 </style>
 {% endblock %}
 {% block bodyclass %}{{ block.super }} carga-planilla{% endblock %}

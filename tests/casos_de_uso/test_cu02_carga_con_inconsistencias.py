@@ -11,6 +11,7 @@ import pytest
 from apps.censo.models import Arbol, Sector
 from config.constantes.calidad import ESTADO_REGISTRO_EN_REVISION, ESTADO_REGISTRO_PUBLICADO
 from config.constantes.carga import PREFIJO_CAMPO_CARGA, PREFIJO_CONSERVAR_CARGA
+from config.constantes.general import SRID_UTM_CENSO
 from tests.casos_de_uso.ayudas import (
     cargar_lote,
     codigos_publicos,
@@ -28,7 +29,8 @@ NUEVO_LISTO = "S01-A001"
 VACIO = "S01-A002"
 INCONSISTENTES_NUEVOS = ["S01-A003", "S01-A006"]
 REPETIDO = "S01-A005"
-DAP_CORREGIDO = "30.5"
+FUERA_DEL_SECTOR_M = 1000
+"""Desplazamiento al este que saca el punto del sector 1: la fila queda inconsistente."""
 
 
 @pytest.fixture
@@ -47,14 +49,14 @@ def con_un_arbol_ya_registrado(punto, cliente_administrador, tmp_path):
 
 
 def filas_con_problemas(punto):
-    """Un vacío, tres mal escritos (uno ya registrado) y un código repetido dos veces."""
+    """Un vacío, tres con la coordenada fuera del sector (uno ya registrado) y un repetido."""
     return [
         fila(codigo=VACIO),
-        fila_buena(punto, INCONSISTENTES_NUEVOS[0], 2, dap_cm="muerto"),
-        fila_buena(punto, YA_REGISTRADO, 3, dap_cm="muerto", observaciones="Del archivo"),
+        fila_buena(punto, INCONSISTENTES_NUEVOS[0], FUERA_DEL_SECTOR_M + 2),
+        fila_buena(punto, YA_REGISTRADO, FUERA_DEL_SECTOR_M + 3, observaciones="Del archivo"),
         fila_buena(punto, REPETIDO, 4),
         fila_buena(punto, REPETIDO, 5, observaciones="Otro molle"),
-        fila_buena(punto, INCONSISTENTES_NUEVOS[1], 6, dap_cm="muerto"),
+        fila_buena(punto, INCONSISTENTES_NUEVOS[1], FUERA_DEL_SECTOR_M + 6),
     ]
 
 
@@ -73,16 +75,17 @@ def test_con_si_se_revisan_las_filas_y_solo_lo_elegido_entra(
     assert f"Se detectaron {len(filas) - 1} registros inconsistentes o duplicados" in resumen
     assert Arbol.objects.count() == 1  # subir no guarda nada
 
-    # «Sí»: la pantalla de revisión ofrece corregir el DAP y conservar cada fila con problema
+    # «Sí»: la pantalla de revisión ofrece corregir la coordenada y conservar cada fila con problema
     revision = cliente_administrador.get(ruta_lote("revisar", lote)).content.decode()
     pk_corregido = pk_de_fila(lote, INCONSISTENTES_NUEVOS[0])
-    assert f'name="{PREFIJO_CAMPO_CARGA}{pk_corregido}-dap_cm"' in revision
+    assert f'name="{PREFIJO_CAMPO_CARGA}{pk_corregido}-utm_este_m"' in revision
     assert NUEVO_LISTO not in revision
 
     # se elige: el primero corregido, el ya registrado sin corregir y el primer repetido
+    este_corregido = round(punto[0] + 2, 2)
     elegidas = {
         f"{PREFIJO_CONSERVAR_CARGA}{pk_corregido}": "on",
-        f"{PREFIJO_CAMPO_CARGA}{pk_corregido}-dap_cm": DAP_CORREGIDO,
+        f"{PREFIJO_CAMPO_CARGA}{pk_corregido}-utm_este_m": str(este_corregido),
         f"{PREFIJO_CONSERVAR_CARGA}{pk_de_fila(lote, YA_REGISTRADO)}": "on",
         f"{PREFIJO_CONSERVAR_CARGA}{pk_de_fila(lote, REPETIDO, 0)}": "on",
     }
@@ -100,7 +103,10 @@ def test_con_si_se_revisan_las_filas_y_solo_lo_elegido_entra(
     assert estados[YA_REGISTRADO] == ESTADO_REGISTRO_EN_REVISION
     assert all(estados[codigo] == ESTADO_REGISTRO_PUBLICADO for codigo in publicados)
     assert VACIO not in estados and INCONSISTENTES_NUEVOS[1] not in estados
-    assert str(Arbol.todos.get(codigo=INCONSISTENTES_NUEVOS[0]).dap_cm) == f"{DAP_CORREGIDO}00"
+    ubicacion = Arbol.todos.get(codigo=INCONSISTENTES_NUEVOS[0]).ubicacion
+    assert ubicacion.transform(SRID_UTM_CENSO, clone=True).x == pytest.approx(
+        este_corregido, abs=0.05
+    )
 
 
 def test_con_no_la_base_queda_igual_y_se_avisa_que_no_entro(

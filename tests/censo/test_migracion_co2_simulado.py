@@ -48,7 +48,7 @@ def _arbol_viejo(apps_viejas, codigo, **extra):
 def test_marca_como_simulado_todo_arbol_con_algun_co2_y_solo_esos(esquema_viejo):
     _arbol_viejo(esquema_viejo, "S01-A001", co2_almacenado_kg=10, co2_captura_anual_kg=2)
     _arbol_viejo(esquema_viejo, "S01-A002", co2_captura_anual_kg=2)
-    _arbol_viejo(esquema_viejo, "S01-A003", demo=True, co2_almacenado_kg=5)
+    _arbol_viejo(esquema_viejo, "S01-A003", co2_almacenado_kg=5)
     _arbol_viejo(esquema_viejo, "S01-A004")
 
     apps_nuevas = _migrar_a(DESPUES)

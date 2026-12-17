@@ -55,7 +55,7 @@ def test_el_administrador_que_quita_la_marca_deja_la_fecha_en_null(cliente_admin
     Arbol.todos.filter(pk=arbol.pk).update(
         ubicacion_editada_en_panel=True, fecha_ubicacion_editada=ANTES
     )
-    datos = datos_del_arbol(ubicacion=en_el_widget(arbol.ubicacion), demo="")
+    datos = datos_del_arbol(ubicacion=en_el_widget(arbol.ubicacion))
     datos.pop("ubicacion_editada_en_panel", None)
 
     cliente_administrador.post(ruta_de_cambio(arbol), datos)
@@ -68,7 +68,7 @@ def test_el_administrador_que_quita_la_marca_deja_la_fecha_en_null(cliente_admin
 
 def test_el_administrador_que_pone_la_marca_llena_la_fecha(cliente_administrador, arbol):
     datos = datos_del_arbol(
-        ubicacion=en_el_widget(arbol.ubicacion), ubicacion_editada_en_panel="on", demo=""
+        ubicacion=en_el_widget(arbol.ubicacion), ubicacion_editada_en_panel="on"
     )
 
     cliente_administrador.post(ruta_de_cambio(arbol), datos)
@@ -95,7 +95,7 @@ def test_poner_la_marca_sobre_una_fecha_vieja_deja_la_de_ahora(cliente_administr
         ubicacion_editada_en_panel=False, fecha_ubicacion_editada=ANTES
     )
     datos = datos_del_arbol(
-        ubicacion=en_el_widget(arbol.ubicacion), ubicacion_editada_en_panel="on", demo=""
+        ubicacion=en_el_widget(arbol.ubicacion), ubicacion_editada_en_panel="on"
     )
 
     cliente_administrador.post(ruta_de_cambio(arbol), datos)
@@ -116,7 +116,7 @@ def test_mover_el_pin_y_quitar_la_marca_a_la_vez_deja_la_marca_quitada(
     )
     movida = arbol.ubicacion.clone()
     movida.x += 5
-    datos = datos_del_arbol(ubicacion=en_el_widget(movida), demo="")
+    datos = datos_del_arbol(ubicacion=en_el_widget(movida))
     datos.pop("ubicacion_editada_en_panel", None)
 
     cliente_administrador.post(ruta_de_cambio(arbol), datos)
@@ -129,9 +129,7 @@ def test_mover_el_pin_y_quitar_la_marca_a_la_vez_deja_la_marca_quitada(
 def test_mover_el_pin_y_poner_la_marca_a_la_vez_deja_la_marca_puesta(cliente_administrador, arbol):
     movida = arbol.ubicacion.clone()
     movida.x += 5
-    datos = datos_del_arbol(
-        ubicacion=en_el_widget(movida), ubicacion_editada_en_panel="on", demo=""
-    )
+    datos = datos_del_arbol(ubicacion=en_el_widget(movida), ubicacion_editada_en_panel="on")
 
     cliente_administrador.post(ruta_de_cambio(arbol), datos)
 

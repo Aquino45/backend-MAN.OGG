@@ -18,14 +18,11 @@ from django.utils import timezone
 from apps.censo.models import Arbol, AyudaCampo, Especie, Sector, ValorCatalogo
 from config.constantes.calidad import (
     ESTADO_REGISTRO_EN_REVISION,
-    MOTIVO_HISTORIAL_COMPLETAR_EJEMPLO,
     MOTIVO_HISTORIAL_RECALCULO_CALIDAD,
 )
 from config.constantes.panel import CAMPO_MOTIVO_ELIMINACION
 from tests.casos_de_uso.ayudas import (
     RUTA_CAPSULAS,
-    RUTA_COMPLETAR,
-    RUTA_DEMO,
     RUTA_SECTORES,
     SRID_DEL_WIDGET,
     alta_en_el_panel,
@@ -224,33 +221,8 @@ def test_importar_planilla_deja_su_fila_con_la_fuente_de_la_fila(sectores, espec
     assert Arbol.todos.get(codigo=CODIGO).observaciones == OBSERVACION_NUEVA
 
 
-def test_cargar_demo_deja_su_fila_con_la_fuente_del_ejemplo(sectores, especie_molle):
-    ejemplos = leer_json(RUTA_DEMO)
-    antes = ultima_fila(Arbol)
-
-    call_command("cargar_demo", str(RUTA_DEMO), verbosity=0)
-    altas = [f for f in filas_desde(Arbol, antes) if f.history_type == "+"]
-    ultimo = ultima_fila(Arbol)
-    call_command("cargar_demo", str(RUTA_DEMO), verbosity=0)
-
-    assert len(altas) == len(ejemplos)
-    exigir_origen(altas, "+", "fuente")
-    exigir_origen(filas_desde(Arbol, ultimo), "~", "fuente")
-
-
-def test_completar_ejemplo_deja_su_motivo_en_cada_cambio(sectores, especie_molle):
-    call_command("cargar_demo", str(RUTA_DEMO), verbosity=0)
-    antes = ultima_fila(Arbol)
-
-    call_command("completar_ejemplo", str(RUTA_COMPLETAR), verbosity=0)
-
-    cambios = filas_desde(Arbol, antes)
-    exigir_origen(cambios, "~")
-    assert {f.history_change_reason for f in cambios} == {MOTIVO_HISTORIAL_COMPLETAR_EJEMPLO}
-
-
 def test_recalcular_calidad_deja_su_motivo_en_cada_cambio(sectores):
-    arbol_evaluado(CODIGO, demo=True, brigada=None)
+    arbol_evaluado(CODIGO)
     Arbol.todos.filter(codigo=CODIGO).update(estado_registro=ESTADO_REGISTRO_EN_REVISION)
     antes = ultima_fila(Arbol)
 

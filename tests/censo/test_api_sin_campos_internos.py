@@ -79,7 +79,7 @@ def nombres_de_los_modelos():
 def api_con_datos(sectores, especie_molle, usuario_administrador):
     """Un árbol publicado, uno en revisión y uno en la papelera, con historial y con usuario."""
     arbol_evaluado("S01-A001", fuente=FUENTE_PANEL)
-    en_revision = arbol_evaluado("S01-A002", fuente=FUENTE_PANEL, dap_cm=None)
+    en_revision = arbol_evaluado("S01-A002", fuente=FUENTE_PANEL, ubicacion=None)
     assert en_revision.estado_registro == ESTADO_REGISTRO_EN_REVISION
     borrado = arbol_evaluado("S01-A003", fuente=FUENTE_PANEL)
     papelera.mover_a_papelera(borrado, usuario_administrador, MOTIVO)

@@ -54,7 +54,7 @@ def test_la_ubicacion_corregida_en_el_panel_sobrevive_a_reimportar_la_planilla(
     # se corrige el punto en el panel (UTM) y la API lo refleja
     arbol = Arbol.objects.get(codigo=CODIGO)
     corregido = punto_utm(origen.x + DESPLAZAMIENTO_M, origen.y)
-    datos = formulario_de_arbol(CODIGO, 1, corregido, demo="", co2_simulado="", fuente=arbol.fuente)
+    datos = formulario_de_arbol(CODIGO, 1, corregido, co2_simulado="", fuente=arbol.fuente)
     respuesta = cliente_administrador.post(ruta_de_cambio(CODIGO), datos)
 
     assert respuesta.status_code == 302

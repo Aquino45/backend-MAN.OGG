@@ -23,8 +23,6 @@ from tests.censo.test_admin import formulario_completo
 RAIZ_DATOS = Path(__file__).resolve().parents[2] / "datos"
 RUTA_SECTORES = RAIZ_DATOS / "sectores" / "sectores-utm18s-v0.geojson"
 RUTA_CAPSULAS = RAIZ_DATOS / "capsulas" / "capsulas-v0.json"
-RUTA_DEMO = RAIZ_DATOS / "demo" / "arboles-demo-v0.json"
-RUTA_COMPLETAR = RAIZ_DATOS / "demo" / "completar-ejemplo-v1.json"
 SRID_DEL_WIDGET = 3857
 # Los textos de una fila completa, con los valores que sí están en el catálogo de las cápsulas.
 TEXTOS_CATALOGADOS = {
@@ -132,15 +130,11 @@ def punto_en_sector(sector_id, desplazamiento_m=0):
 
 
 def formulario_de_arbol(codigo, sector_id=1, ubicacion=None, **extra):
-    """Lo que manda el formulario del panel para un árbol completo; sin `ubicacion`, queda sin ella.
-
-    Es de ejemplo (`demo`, que solo cambia el Administrador): así no pide brigada.
-    """
+    """Datos del formulario del panel para un árbol completo; sin `ubicacion`, queda sin ella."""
     datos = {
         "codigo": codigo,
         "sector": sector_id,
         "fuente": FUENTE_PANEL,
-        "demo": "on",
         "co2_simulado": "on",
     }
     datos.update(formulario_completo())

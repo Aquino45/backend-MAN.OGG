@@ -1,0 +1,358 @@
+{
+  "version": "1.0.0",
+  "estado": "fichas que faltaban, recortadas a lo que dice su fuente; las revisa el stakeholder en el panel",
+  "fuente": "documento de contenido «Historia y datos curiosos por especie, parte 2», comprobado contra sus enlaces el 10/12/2026",
+  "fichas": [
+    {
+      "nombre_cientifico": "Tecoma stans",
+      "nombre_comun": "Huaranhuay",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Tecoma stans es un arbusto o árbol pequeño de flores amarillas en racimos. Es nativo de América, desde el sur de Estados Unidos hasta el norte de Argentina. Es el emblema floral de las Bahamas. Identificación por confirmar.",
+      "datos_curiosos": [
+        "Sus flores amarillas atraen a colibríes."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Tecoma_stans"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Confianza media: También se llama huaranhuay a Tecoma sambucifolia",
+        "Nombre científico del documento: Tecoma stans (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Acacia sp.",
+      "nombre_comun": "Acacia",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Acacia incluye cerca de mil especies, la mayoría de Australia. En 2005 se decidió que el nombre Acacia lo conservaran las australianas, y otros grupos pasaron a Vachellia y Senegalia. Identificación por confirmar.",
+      "datos_curiosos": [
+        "«Acacia» se usa en el habla común para plantas de varios géneros."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Acacia"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: (a nivel de género)",
+        "Nombre científico del documento: Acacia sp. (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Populus sp.",
+      "nombre_comun": "Álamo",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Populus agrupa los álamos, árboles de crecimiento rápido nativos de Eurasia, Norteamérica y África. Identificación por confirmar.",
+      "datos_curiosos": [
+        "Sus hojas se mueven con muy poco viento."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Populus"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Aviso del documento: (No sé cuál especie hay en el campus.)",
+        "Confianza baja: (a nivel de género)",
+        "Nombre científico del documento: Populus sp. (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Ficus elastica",
+      "nombre_comun": "Árbol del caucho",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Ficus elastica es una higuera del sur y sureste de Asia que da látex y se llama «árbol del caucho», aunque el caucho industrial se obtiene de otra planta, Hevea brasiliensis. Identificación por confirmar.",
+      "datos_curiosos": [
+        "Sus hojas son grandes y brillantes.",
+        "Se cultiva como planta de interior."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Ficus_elastica"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: Nombre ambiguo",
+        "Nombre científico del documento: Ficus elastica (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Cupressus sp.",
+      "nombre_comun": "Ciprés",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Cupressus sempervirens es el ciprés mediterráneo, de forma erguida y estrecha, muy asociado al paisaje de Italia. Se planta como cortina contra el viento y como ornamental en cementerios y parques. Identificación por confirmar.",
+      "datos_curiosos": [
+        "Puede alcanzar los 35 metros de altura."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Cupressus_sempervirens"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: Especie por confirmar",
+        "Nombre científico del documento: Cupressus sp. (probable Cupressus sempervirens; por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Prunus domestica o Spondias purpurea",
+      "nombre_comun": "Ciruela",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "«Ciruela» es un nombre ambiguo. Spondias purpurea es un árbol tropical de Mesoamérica, distinto del ciruelo europeo (Prunus domestica). Identificación por confirmar.",
+      "datos_curiosos": [
+        "Es pariente del mango."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Plum",
+        "Wikipedia — https://en.wikipedia.org/wiki/Spondias_purpurea"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Aviso del documento: (Hasta no saber cuál es, no conviene dar historia.)",
+        "Confianza baja: Nombre ambiguo",
+        "Nombre científico del documento: Prunus domestica o Spondias purpurea (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Dracaena sp.",
+      "nombre_comun": "Dracaena",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Dracaena es un género de árboles y arbustos. Su nombre viene del griego drakaina, «dragona». El drago (Dracaena draco) produce una resina roja llamada «sangre de drago». Identificación por confirmar.",
+      "datos_curiosos": [
+        "Varias especies se usan como plantas de interior."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Dracaena_(plant)"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Aviso del documento: (No sé qué especie es la del campus.)",
+        "Confianza baja: (a nivel de género)",
+        "Nombre científico del documento: Dracaena sp. (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Vachellia caven",
+      "nombre_comun": "Espinillo",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Vachellia caven (antes Acacia caven), llamada «espinillo» o «espino», es un árbol espinoso de flores amarillas, nativo de Argentina, Bolivia, Chile, Paraguay, Uruguay y el sur de Brasil. Identificación por confirmar.",
+      "datos_curiosos": [
+        "Sus flores amarillas se usan en perfumería."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Vachellia_caven"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Aviso del documento: (No sé cuál es la del campus.)",
+        "Confianza baja: Nombre ambiguo",
+        "Nombre científico del documento: Vachellia caven (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "No determinado: Espino",
+      "nombre_comun": "Espino",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Vachellia macracantha es un árbol de la familia de las leguminosas. Identificación por confirmar.",
+      "datos_curiosos": [],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Vachellia_macracantha"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: Nombre ambiguo",
+        "Nombre científico del documento: No determinado (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Fraxinus sp.",
+      "nombre_comun": "Fresno",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Fraxinus agrupa decenas de especies de árboles de Europa, Asia y Norteamérica, conocidos como fresnos. Su madera, resistente y elástica, se usa para mangos de herramientas. Identificación por confirmar.",
+      "datos_curiosos": [
+        "En Norteamérica un escarabajo plaga, el barrenador esmeralda del fresno, ha matado millones de fresnos.",
+        "Sus frutos tienen un ala."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Fraxinus"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Aviso del documento: (No sé cuál especie hay en el campus, ni cómo llegó.)",
+        "Confianza baja: (a nivel de género)",
+        "Nombre científico del documento: Fraxinus sp. (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Arecaceae",
+      "nombre_comun": "Palmera",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "«Palmera» solo indica la familia (Arecaceae), de unas 2 600 especies, casi todas tropicales y subtropicales. Identificación por confirmar.",
+      "datos_curiosos": [
+        "Las palmas no forman anillos anuales en el tronco."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Arecaceae"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: (a nivel de familia)",
+        "Nombre científico del documento: Arecaceae (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Beaucarnea recurvata",
+      "nombre_comun": "Pata de Elefante",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Es nativa de México y tiene la base del tronco hinchada. No es una palma, sino de la familia de los espárragos (Asparagaceae). Es popular como planta ornamental. Identificación por confirmar.",
+      "datos_curiosos": [
+        "Su base almacena agua.",
+        "Crece muy lentamente."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Beaucarnea_recurvata"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Ficha provisional de confianza baja: se publica a propósito hasta confirmar la especie.",
+        "Confianza baja: «Pata de elefante» también es Yucca gigantea: confirmar",
+        "Nombre científico del documento: Beaucarnea recurvata (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Taxodium mucronatum",
+      "nombre_comun": "Sabino",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "En México, «sabino» o «ahuehuete» es el ciprés de Moctezuma, árbol nacional de ese país; el famoso Árbol del Tule, en Oaxaca, es de esta especie. Es un árbol de ribera. «Ahuehuete» viene del náhuatl y se traduce como «viejo del agua». Identificación por confirmar.",
+      "datos_curiosos": [
+        "El Árbol del Tule tiene uno de los troncos más gruesos del mundo."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Taxodium_mucronatum"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Aviso del documento: (No verifiqué su uso en el Perú.)",
+        "Confianza media: «Sabino» también se usa para Juniperus sabina: confirmar",
+        "Nombre científico del documento: Taxodium mucronatum (por confirmar)",
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Ficus benjamina",
+      "nombre_comun": "Ficus benjamina",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es nativo de Asia y Australia. Es un árbol muy usado en parques y como planta de interior. Es el árbol oficial de la ciudad de Bangkok.",
+      "datos_curiosos": [
+        "Sus raíces pueden levantar veredas."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Ficus_benjamina"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026)."
+      ]
+    },
+    {
+      "nombre_cientifico": "Roystonea regia",
+      "nombre_comun": "Palma real",
+      "alias": [],
+      "esperar_planilla": false,
+      "historia": "Es una palma del Caribe, muy abundante en Cuba, donde es el árbol nacional. Su nombre científico honra al general estadounidense Roy Stone. Se planta como ornamental en zonas tropicales y subtropicales. Identificación por confirmar.",
+      "datos_curiosos": [
+        "Su tronco es liso y puede superar los 20 metros."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Roystonea_regia"
+      ],
+      "confianza": "media",
+      "provisional": false,
+      "publicada": true,
+      "notas_revision": [
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026).",
+        "Nombre científico del documento: Roystonea regia (por confirmar)"
+      ]
+    },
+    {
+      "nombre_cientifico": "Ficus sp.",
+      "nombre_comun": "Ficus",
+      "alias": [],
+      "esperar_planilla": true,
+      "historia": "Ficus es un género de más de 800 especies de árboles, arbustos y trepadoras, entre ellas la higuera. Muchas especies tienen una relación muy cerrada con avispas pequeñas que las polinizan. Identificación por confirmar.",
+      "datos_curiosos": [
+        "Los «frutos» del higo son en realidad inflorescencias cerradas."
+      ],
+      "fuentes": [
+        "Wikipedia — https://en.wikipedia.org/wiki/Ficus"
+      ],
+      "confianza": "baja",
+      "provisional": true,
+      "publicada": true,
+      "notas_revision": [
+        "Texto recortado a lo que afirma la fuente citada (comprobado el 10/12/2026).",
+        "Nombre científico del documento: Ficus sp. (por confirmar)"
+      ]
+    }
+  ]
+}
