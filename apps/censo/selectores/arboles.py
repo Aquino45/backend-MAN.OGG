@@ -25,19 +25,21 @@ from config.constantes.general import SRID_MAPA
 
 
 def publicados():
-    """Los árboles que salen en la web: vigentes y con el registro publicado.
+    """Los árboles que salen en la web: vigentes, con el registro publicado y vivos.
 
-    Es el único lugar donde se decide qué ve el público; las lecturas de la API parten de aquí.
+    Un muerto con datos válidos se publica, pero no sale en el mapa, ni en la lista, ni en el total
+    del sector, ni tiene cartilla pública: solo se cuenta en `/conteos`. Es el único lugar donde
+    se decide qué ve el público; las lecturas de la API parten de aquí.
     """
-    return Arbol.objects.filter(estado_registro=ESTADO_REGISTRO_PUBLICADO)
+    return Arbol.objects.filter(estado_registro=ESTADO_REGISTRO_PUBLICADO, es_muerto=False)
 
 
 def sectores_con_total():
     """Los sectores del campus por `id`, con su total de árboles y su polígono para el mapa.
 
-    Cuenta solo los árboles publicados, en una sola consulta. Los de la papelera y los que están
-    en revisión no cuentan: el conteo por la relación inversa no pasa por `publicados()`, así que
-    el mismo criterio se repite aquí.
+    Cuenta solo los árboles publicados y vivos, en una sola consulta. Los de la papelera, los
+    muertos y los que están en revisión no cuentan: el conteo por la relación inversa no pasa por
+    `publicados()`, así que el mismo criterio se repite aquí.
     """
     return Sector.objects.annotate(
         total_arboles=Count(
@@ -45,6 +47,7 @@ def sectores_con_total():
             filter=Q(
                 arboles__eliminado_en__isnull=True,
                 arboles__estado_registro=ESTADO_REGISTRO_PUBLICADO,
+                arboles__es_muerto=False,
             ),
         ),
         geom_mapa=Transform("geom", SRID_MAPA),
