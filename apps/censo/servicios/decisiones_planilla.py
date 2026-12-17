@@ -67,8 +67,9 @@ def _guardar_fila(fila, catalogo, resultado, conservar_existentes=False):
         if _es_otra_ubicacion(fila.valores["ubicacion"], existente.ubicacion):
             resultado.ubicaciones_del_panel.append(codigo)
     candidato = Arbol(codigo=codigo, **valores)
-    motivos = aplicar(candidato, catalogo, fila.valores["sector"].geom, fila.textos_no_numericos)
-    if fila.duplicado_por_ubicacion:
+    sector_geom = fila.valores["sector"].geom
+    motivos = aplicar(candidato, catalogo, sector_geom, fila.textos_no_numericos, existente)
+    if fila.duplicado_por_ubicacion and candidato.aprobado_en is None:
         motivos = [*motivos, fila.duplicado]
         candidato.estado_registro = ESTADO_REGISTRO_EN_REVISION
         candidato.motivos_revision = SEPARADOR_DE_LINEAS.join(str(m) for m in motivos)
